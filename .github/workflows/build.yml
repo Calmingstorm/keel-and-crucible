@@ -1,0 +1,37 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the formatting check compares against origin/main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Build (with the formatting check)
+        run: ./gradlew build -x test
+      - name: GameTests
+        run: ./gradlew runGameTestServer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keel-and-crucible
+          path: build/libs/*.jar
+          retention-days: 15

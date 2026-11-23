@@ -1,45 +1,32 @@
-<p align="center"><img src="https://raw.githubusercontent.com/GregTechCEu/Branding/refs/heads/master/gregtech_ceu_modern_logo_large_modern.png" alt="Logo"></p>
-<h1 align="center">GregTech CEu: Modern</h1>
-<p align="center">GregTech:CEu for modern Minecraft versions MinecraftForge (1.20.1) & NeoForge (1.21.1+).</p>
-<h1 align="center">
-    <a href="https://www.curseforge.com/minecraft/mc-mods/gregtechceu-modern"><img src="https://img.shields.io/badge/Available%20for-MC%201.20.1+%20-informational?style=for-the-badge" alt="Supported Versions"></a>
-    <a href="https://github.com/GregTechCEu/GregTech-Modern/blob/1.20.1/LICENSE"><img src="https://img.shields.io/github/license/GregTechCEu/GregTech?style=for-the-badge" alt="License"></a>
-    <a href="https://discord.gg/bWSWuYvURP"><img src="https://img.shields.io/discord/701354865217110096?color=5464ec&label=Discord&style=for-the-badge" alt="Discord"></a>
-    <br>
-    <a href="https://www.curseforge.com/minecraft/mc-mods/gregtechceu-modern"><img src="https://cf.way2muchnoise.eu/890405.svg?badge_style=for_the_badge" alt="CurseForge"></a>
-    <a href="https://modrinth.com/mod/gregtechceu-modern"><img src="https://img.shields.io/modrinth/dt/gregtechceu-modern?logo=modrinth&label=&suffix=%20&style=for-the-badge&color=2d2d2d&labelColor=5ca424&logoColor=1c1c1c" alt="Modrinth"></a>
-    <a href="https://github.com/GregTechCEu/GregTech-Modern/releases"><img src="https://img.shields.io/github/downloads/GregTechCEu/GregTech-Modern/total?sort=semver&logo=github&label=&style=for-the-badge&color=2d2d2d&labelColor=545454&logoColor=FFFFFF" alt="GitHub"></a>
-</h1>
+<h1 align="center">Keel &amp; Crucible: A GregTech Fork</h1>
+
+**Keel & Crucible is an independent fork of [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern) for
+[The Wrecked Coast](https://wreckedcoast.calmingstorm.net). Install it instead of, not alongside, GTCEu Modern. Report
+bugs to [our issue tracker](https://github.com/Calmingstorm/keel-and-crucible/issues), not upstream.**
+
+The mod id stays `gtceu`, so GregTech's data, KubeJS scripts and addons work unchanged. This is the Forge 1.20.1 line:
+it follows upstream's `1.20.1` branch and adds the same changes as the NeoForge 1.21.1 line on `main`.
+
+## Changes from GregTech CEu Modern
+
+Based on GregTech CEu Modern's `1.20.1` branch at
+[`6b8af7f`](https://github.com/GregTechCEu/GregTech-Modern/commit/6b8af7f259aad70ec3c19ee56363c6e86165c59d)
+(2026-11-21, version 8.0.0). Keel & Crucible's changes, newest first:
+
+- 2026-11-23: its own name, version (`8.0.0-kc.1`), jar name, links and build workflow (the formatting check
+  compares against this repository's `main`); upstream's project automation (publishing, labels, issue templates,
+  code owners) removed.
+
+## License and credit
+
+GregTech CEu Modern is licensed under the GNU LGPL 3.0, and so is this fork; see [LICENSE](LICENSE). All credit for
+GregTech CEu Modern goes to its authors and contributors; their credits are kept below, from upstream's README.
+
+---
+
+## From upstream's README
 
 ### [Wiki](https://gregtechceu.github.io/GregTech-Modern/)
-
-## Developers
-
-To add GTCEu: Modern (GTM) to your project as a dependency, add the following to your `build.gradle`:
-```groovy
-repositories {
-    maven {
-        name = 'GTCEu Maven'
-        url = 'https://maven.gtceu.com'
-        content {
-            includeGroup 'com.gregtechceu.gtceu'
-        }
-    }
-}
-```
-Then, you can add it as a dependency, with `${mc_version}` being your Minecraft version target and `${gtm_version}` being the version of GTM you want to use.
-```groovy
-dependencies {
-	// Forge (see below block as well if you use Forge Gradle)
-	implementation fg.deobf("com.gregtechceu.gtceu:gtceu-${mc_version}:${gtm_version}")
-
-	// NeoForge
-	implementation "com.gregtechceu.gtceu:gtceu-${mc_version}:${gtm_version}"
-
-	// Architectury
-	modImplementation "com.gregtechceu.gtceu:gtceu-${mc_version}:${gtm_version}"
-}
-```
 
 ### IDE Requirements (when using IntelliJ IDEA)
 
