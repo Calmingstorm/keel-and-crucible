@@ -4,8 +4,10 @@
 [The Wrecked Coast](https://wreckedcoast.calmingstorm.net). Install it instead of, not alongside, GTCEu Modern. Report
 bugs to [our issue tracker](https://github.com/Calmingstorm/keel-and-crucible/issues), not upstream.**
 
-The mod id stays `gtceu`, so GregTech's data, KubeJS scripts and addons work unchanged. This is the Forge 1.20.1 line:
-it follows upstream's `1.20.1` branch and adds the same changes as the NeoForge 1.21.1 line on `main`.
+The mod id stays `gtceu`, so GregTech's data and KubeJS scripts work unchanged, as do addons whose version ranges
+include the fork's version (an addon that accepts `8.0.0` or later loads; one pinned to exactly `8.0.0` doesn't).
+This is the Forge 1.20.1 line: it follows upstream's `1.20.1` branch and adds the same changes as the NeoForge 1.21.1
+line on `main`.
 
 ## Changes from GregTech CEu Modern
 

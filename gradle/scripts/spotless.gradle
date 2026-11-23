@@ -3,7 +3,9 @@
 // Can be locally toggled via spotless:off/spotless:on comments
 spotless {
     encoding 'UTF-8'
-    ratchetFrom 'origin/mc/1.20.1'
+    // A pull request checks what it changes against mc/1.20.1; a push to mc/1.20.1 checks its pushed commits against
+    // the tip before the push (the workflow passes it), since origin/mc/1.20.1 is then the tested commit itself.
+    ratchetFrom System.getenv('SPOTLESS_RATCHET_FROM') ?: 'origin/mc/1.20.1'
 
     format 'misc', {
         target '.gitignore'
