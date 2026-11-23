@@ -3,7 +3,9 @@
 // Can be locally toggled via spotless:off/spotless:on comments
 spotless {
     encoding 'UTF-8'
-    ratchetFrom 'origin/main'
+    // A pull request checks what it changes against main; a push to main checks its pushed commits against the tip
+    // before the push (the workflow passes it), since origin/main is then the tested commit itself.
+    ratchetFrom System.getenv('SPOTLESS_RATCHET_FROM') ?: 'origin/main'
 
     format 'misc', {
         target '.gitignore'

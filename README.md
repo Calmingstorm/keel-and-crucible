@@ -4,8 +4,9 @@
 [The Wrecked Coast](https://wreckedcoast.calmingstorm.net). Install it instead of, not alongside, GTCEu Modern. Report
 bugs to [our issue tracker](https://github.com/Calmingstorm/keel-and-crucible/issues), not upstream.**
 
-The mod id stays `gtceu`, so GregTech's data, KubeJS scripts and addons work unchanged. Keel & Crucible follows
-upstream's `1.21` branch and adds only what The Wrecked Coast needs.
+The mod id stays `gtceu`, so GregTech's data and KubeJS scripts work unchanged, as do addons whose version ranges
+include the fork's version (an addon that accepts `8.0.0` or later loads; one pinned to exactly `8.0.0` doesn't).
+Keel & Crucible follows upstream's `1.21` branch and adds only what The Wrecked Coast needs.
 
 ## Changes from GregTech CEu Modern
 

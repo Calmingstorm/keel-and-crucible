@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,6 +28,8 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Build (with the formatting check)
+        env:
+          SPOTLESS_RATCHET_FROM: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
         run: ./gradlew build -x test
       - name: GameTests
         run: ./gradlew runGameTestServer
