@@ -1,4 +1,4 @@
-Keel & Crucible 8.0.0-kc.2
+Keel & Crucible 8.0.0-kc.3
 ===========================
 
 Keel & Crucible is an independent fork of GregTech CEu Modern by the
@@ -33,8 +33,15 @@ capability lookup and transfer time. Disabled converters and native bridges
 reject transfers even through previously cached energy capabilities.
 2026-11-24: Audited third-party resource provenance, replaced artwork and
 recordings without verified commercial redistribution rights, regenerated the
-bitmap font from its licensed source and updated notices. This change retains
-the kc.2 version; identify these resources by source commit, not version alone.
+bitmap font from its licensed source and updated notices. This change was made
+under the kc.2 version and is first released in 8.0.0-kc.3: a kc.2 JAR built
+before it has the old resources (fork PR #5).
+2026-11-24: Limited GregTech's generated smelting and blasting recipes to the
+items GregTech itself registers, so a furnace's cached recipe no longer cooks
+another mod's material into GregTech's result; added GameTests (fork PR #4).
+2026-11-24: Matched GregTech's sound subtitle keys to the bundled translations,
+so subtitles show in every bundled language; added a release check (fork PR #6).
+2026-11-24: Bumped to 8.0.0-kc.3.
 
 Embedded third-party libraries
 ------------------------------
