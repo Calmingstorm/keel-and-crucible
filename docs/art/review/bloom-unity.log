@@ -1,0 +1,248 @@
+[24Nov2026 16:35:04.177] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeclientdev, --version, 21.1.248, --assetIndex, 17, --assetsDir, /home/odin/.gradle/caches/neoformruntime/assets, --gameDir, ., --fml.fmlVersion, 4.0.43, --fml.mcVersion, 1.21.1, --fml.neoForgeVersion, 21.1.248, --fml.neoFormVersion, 20240808.144430]
+[24Nov2026 16:35:04.180] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: JVM identified as Ubuntu OpenJDK 64-Bit Server VM 21.0.13.1+2-1-24.04.1-Ubuntu
+[24Nov2026 16:35:04.181] [main/INFO] [cpw.mods.modlauncher.Launcher/MODLAUNCHER]: ModLauncher 11.0.5+main.901c6ea8 starting: java version 21.0.13.1 by Ubuntu; OS Linux arch amd64 version 7.0.0-42-generic
+[24Nov2026 16:35:04.255] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[24Nov2026 16:35:04.340] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.6
+[24Nov2026 16:35:04.366] [main/INFO] [EARLYDISPLAY/]: Trying GL version 4.5
+[24Nov2026 16:35:04.383] [main/INFO] [EARLYDISPLAY/]: Requested GL version 4.5 got version 4.5
+[24Nov2026 16:35:04.429] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=union:/home/odin/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.15.2+mixin.0.8.7/2af2f021d8e02a0220dc27a7a72b4666d66d44ca/sponge-mixin-0.15.2+mixin.0.8.7.jar%23124!/ Service=ModLauncher Env=CLIENT
+[24Nov2026 16:35:04.504] [pool-2-thread-1/INFO] [EARLYDISPLAY/]: GL info: llvmpipe (LLVM 20.1.2, 256 bits) GL version 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5, Mesa
+[24Nov2026 16:35:04.683] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 6 dependencies adding them to mods collection
+[24Nov2026 16:35:04.684] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Configuration 3.1.1 (configuration)
+		Keel & Crucible: A GregTech Fork 8.0.0-kc.2 (gtceu)
+		Minecraft 1.21.1 (minecraft)
+		ModularUI 3.3.1-SNAPSHOT (modularui)
+		NeoForge 21.1.248 (neoforge)
+[24Nov2026 16:35:05.030] [main/INFO] [mixin/]: Compatibility level set to JAVA_17
+[24Nov2026 16:35:05.032] [main/INFO] [mixin/]: Compatibility level set to JAVA_21
+[24Nov2026 16:35:05.035] [main/INFO] [cpw.mods.modlauncher.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeclientdev' with arguments [--version, 21.1.248, --gameDir, ., --assetsDir, /home/odin/.gradle/caches/neoformruntime/assets, --assetIndex, 17]
+[24Nov2026 16:35:05.045] [main/INFO] [mixin/]: Attempting to load Hot-Swap agent
+[24Nov2026 16:35:05.058] [main/WARN] [mixin/]: Reference map 'modularui.refmap.json' for modularui.mixins.json could not be read. If this is a development environment you can ignore this message
+[24Nov2026 16:35:05.059] [main/WARN] [mixin/]: Reference map 'configuration.refmap.json' for configuration.mixins.json could not be read. If this is a development environment you can ignore this message
+[24Nov2026 16:35:05.065] [main/WARN] [mixin/]: Reference map 'gtceu.refmap.json' for gtceu.mixins.json could not be read. If this is a development environment you can ignore this message
+[24Nov2026 16:35:05.065] [main/WARN] [mixin/]: Reference map 'gtceu.refmap.json' for mixin_configs/gtceu-neoforge.mixins.json could not be read. If this is a development environment you can ignore this message
+[24Nov2026 16:35:05.291] [main/WARN] [mixin/]: Error loading class: dev/emi/emi/api/EmiApi (java.lang.ClassNotFoundException: dev.emi.emi.api.EmiApi)
+[24Nov2026 16:35:05.292] [main/WARN] [mixin/]: @Mixin target dev.emi.emi.api.EmiApi was not found gtceu.mixins.json:emi.EmiApiAccessor from mod gtceu
+[24Nov2026 16:35:05.292] [main/WARN] [mixin/]: Error loading class: dev/emi/emi/network/FillRecipeC2SPacket (java.lang.ClassNotFoundException: dev.emi.emi.network.FillRecipeC2SPacket)
+[24Nov2026 16:35:05.293] [main/WARN] [mixin/]: @Mixin target dev.emi.emi.network.FillRecipeC2SPacket was not found gtceu.mixins.json:emi.FillRecipePacketMixin from mod gtceu
+[24Nov2026 16:35:05.293] [main/WARN] [mixin/]: Error loading class: dev/emi/emi/api/stack/FluidEmiStack (java.lang.ClassNotFoundException: dev.emi.emi.api.stack.FluidEmiStack)
+[24Nov2026 16:35:05.293] [main/WARN] [mixin/]: @Mixin target dev.emi.emi.api.stack.FluidEmiStack was not found gtceu.mixins.json:emi.FluidEmiStackMixin from mod gtceu
+[24Nov2026 16:35:05.294] [main/WARN] [mixin/]: Error loading class: mezz/jei/neoforge/platform/FluidHelper (java.lang.ClassNotFoundException: mezz.jei.neoforge.platform.FluidHelper)
+[24Nov2026 16:35:05.294] [main/WARN] [mixin/]: @Mixin target mezz.jei.neoforge.platform.FluidHelper was not found gtceu.mixins.json:jei.FluidHelperMixin from mod gtceu
+[24Nov2026 16:35:05.342] [main/WARN] [mixin/]: Error loading class: mezz/jei/gui/recipes/RecipesGui (java.lang.ClassNotFoundException: mezz.jei.gui.recipes.RecipesGui)
+[24Nov2026 16:35:05.343] [main/WARN] [mixin/]: @Mixin target mezz.jei.gui.recipes.RecipesGui was not found gtceu.mixins.json:jei.RecipesGuiAccessor from mod gtceu
+[24Nov2026 16:35:05.343] [main/WARN] [mixin/]: Error loading class: mezz/jei/library/render/FluidTankRenderer (java.lang.ClassNotFoundException: mezz.jei.library.render.FluidTankRenderer)
+[24Nov2026 16:35:05.343] [main/WARN] [mixin/]: @Mixin target mezz.jei.library.render.FluidTankRenderer was not found gtceu.mixins.json:jei.FluidTankRendererMixin from mod gtceu
+[24Nov2026 16:35:05.373] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.3).
+[24Nov2026 16:35:06.333] [Datafixer Bootstrap/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 229 Datafixer optimizations took 166 milliseconds
+[24Nov2026 16:35:09.743] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[24Nov2026 16:35:09.744] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[24Nov2026 16:35:09.745] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[24Nov2026 16:35:09.746] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[24Nov2026 16:35:09.747] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[24Nov2026 16:35:09.854] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/odin/projects/kc-art-clearance-odin/build/moddev/artifacts/neoforge-21.1.248.jar%23175!/assets/.mcassetsroot' uses unexpected schema
+[24Nov2026 16:35:09.854] [Render thread/WARN] [net.minecraft.server.packs.VanillaPackResourcesBuilder/]: Assets URL 'union:/home/odin/projects/kc-art-clearance-odin/build/moddev/artifacts/neoforge-21.1.248.jar%23175!/data/.mcassetsroot' uses unexpected schema
+[24Nov2026 16:35:09.868] [Render thread/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[24Nov2026 16:35:09.873] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev
+[24Nov2026 16:35:09.963] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.3.3+5
+[24Nov2026 16:35:09.974] [Yggdrasil Key Fetcher/ERROR] [com.mojang.authlib.yggdrasil.YggdrasilServicesKeyInfo/]: Failed to request yggdrasil public key
+com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://api.minecraftservices.com/publickeys due to api.minecraftservices.com
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:108) ~[authlib-6.0.54.jar%23102!/:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:57) ~[authlib-6.0.54.jar%23102!/:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilServicesKeyInfo.fetch(YggdrasilServicesKeyInfo.java:114) ~[authlib-6.0.54.jar%23102!/:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilServicesKeyInfo$1.run(YggdrasilServicesKeyInfo.java:89) ~[authlib-6.0.54.jar%23102!/:?]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572) ~[?:?]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[?:?]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+Caused by: java.net.UnknownHostException: api.minecraftservices.com
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:567) ~[?:?]
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:351) ~[?:?]
+	at java.base/java.net.Socket.connect(Socket.java:751) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.connect(SSLSocketImpl.java:304) ~[?:?]
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:178) ~[?:?]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:539) ~[?:?]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:644) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsClient.<init>(HttpsClient.java:265) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsClient.New(HttpsClient.java:378) ~[?:?]
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.getNewHttpClient(AbstractDelegateHttpsURLConnection.java:196) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1305) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1146) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:1075) ~[?:?]
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:181) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1707) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1632) ~[?:?]
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:531) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307) ~[?:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:84) ~[authlib-6.0.54.jar%23102!/:?]
+	... 9 more
+[24Nov2026 16:35:09.974] [Download-1/WARN] [com.mojang.authlib.yggdrasil.YggdrasilMinecraftSessionService/]: Couldn't look up profile properties for 380df991-f603-344c-a090-369bad2a924a
+com.mojang.authlib.exceptions.MinecraftClientException: Failed to read from https://sessionserver.mojang.com/session/minecraft/profile/380df991f603344ca090369bad2a924a?unsigned=false due to sessionserver.mojang.com
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:108) ~[authlib-6.0.54.jar%23102!/:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:57) ~[authlib-6.0.54.jar%23102!/:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilMinecraftSessionService.fetchProfileUncached(YggdrasilMinecraftSessionService.java:201) ~[authlib-6.0.54.jar%23102!/:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.yggdrasil.YggdrasilMinecraftSessionService.fetchProfile(YggdrasilMinecraftSessionService.java:171) ~[authlib-6.0.54.jar%23102!/:?]
+	at TRANSFORMER/minecraft@1.21.1/net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:426) ~[neoforge-21.1.248.jar%23175!/:?]
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1583) [?:?]
+Caused by: java.net.UnknownHostException: sessionserver.mojang.com
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:567) ~[?:?]
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:351) ~[?:?]
+	at java.base/java.net.Socket.connect(Socket.java:751) ~[?:?]
+	at java.base/sun.security.ssl.SSLSocketImpl.connect(SSLSocketImpl.java:304) ~[?:?]
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:178) ~[?:?]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:539) ~[?:?]
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:644) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsClient.<init>(HttpsClient.java:265) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsClient.New(HttpsClient.java:378) ~[?:?]
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.getNewHttpClient(AbstractDelegateHttpsURLConnection.java:196) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1305) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1146) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:1075) ~[?:?]
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:181) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1707) ~[?:?]
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1632) ~[?:?]
+	at java.base/java.net.HttpURLConnection.getResponseCode(HttpURLConnection.java:531) ~[?:?]
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getResponseCode(HttpsURLConnectionImpl.java:307) ~[?:?]
+	at MC-BOOTSTRAP/authlib@6.0.54/com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:84) ~[authlib-6.0.54.jar%23102!/:?]
+	... 8 more
+[24Nov2026 16:35:10.272] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.1.248, for MC 1.21.1
+[24Nov2026 16:35:10.291] [modloading-worker-0/WARN] [Modular UI/]: GLFW: Failed to create standard cursor shape 221194. Falling back to default pointer.
+[24Nov2026 16:35:10.292] [modloading-worker-0/WARN] [Modular UI/]: GLFW: Failed to create standard cursor shape 221192. Falling back to default pointer.
+[24Nov2026 16:35:10.292] [modloading-worker-0/WARN] [Modular UI/]: GLFW: Failed to create standard cursor shape 221191. Falling back to default pointer.
+[24Nov2026 16:35:10.309] [modloading-worker-0/INFO] [Configuration/FileWatching]: Registered configuration config for auto-sync function
+[24Nov2026 16:35:10.334] [modloading-worker-0/INFO] [Configuration/FileWatching]: Registered gtceu config for auto-sync function
+[24Nov2026 16:35:10.336] [modloading-worker-0/INFO] [GTCEu/]: High-Tier is Enabled.
+[24Nov2026 16:35:11.289] [modloading-sync-worker/INFO] [GTCEu/]: Firing material register late event
+[24Nov2026 16:35:11.411] [modloading-sync-worker/WARN] [GTCEu/]: FluidStorageKey{gtceu:liquid} already has an associated fluid for material gtceu:water
+[24Nov2026 16:35:11.421] [modloading-sync-worker/WARN] [GTCEu/]: FluidStorageKey{gtceu:liquid} already has an associated fluid for material gtceu:lava
+[24Nov2026 16:35:11.421] [modloading-sync-worker/WARN] [GTCEu/]: FluidStorageKey{gtceu:liquid} already has an associated fluid for material gtceu:milk
+[24Nov2026 16:35:12.389] [Render thread/INFO] [net.neoforged.neoforge.gametest.GameTestHooks/]: Enabled Gametest Namespaces: [gtceu]
+[24Nov2026 16:35:12.536] [Render thread/INFO] [net.minecraft.server.packs.resources.ReloadableResourceManager/]: Reloading ResourceManager: gtceu:dynamic_assets, vanilla, mod_resources, mod/modularui, mod/configuration, mod/gtceu, mod/neoforge
+[24Nov2026 16:35:12.609] [Worker-Main-2/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_all_no_pua-15.1.05.hex, loading
+[24Nov2026 16:35:12.628] [Worker-Main-1/INFO] [net.minecraft.client.gui.font.providers.UnihexProvider/]: Found unifont_jp_patch-15.1.05.hex, loading
+[24Nov2026 16:35:12.932] [Render thread/INFO] [GTCEu/]: GregTech Model loading took 379ms
+[24Nov2026 16:35:13.404] [Worker-Main-1/INFO] [Modular UI/]: Reloading Themes...
+[24Nov2026 16:35:13.405] [Worker-Main-1/INFO] [Modular UI/]: Found themes.json's at [mod/modularui]
+[24Nov2026 16:35:13.843] [Worker-Main-2/WARN] [net.minecraft.client.resources.model.ModelBakery/]: Unable to load model: 'modularui:item/test_item' referenced from: modularui:item/test_item: java.io.FileNotFoundException: modularui:models/item/test_item.json
+[24Nov2026 16:35:15.731] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.boiler', args=[]} for sound event: gtceu:boiler
+[24Nov2026 16:35:15.732] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.sus', args=[]} for sound event: gtceu:sus
+[24Nov2026 16:35:15.732] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.computation', args=[]} for sound event: gtceu:computation
+[24Nov2026 16:35:15.732] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.assembler', args=[]} for sound event: gtceu:assembler
+[24Nov2026 16:35:15.732] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.chainsaw', args=[]} for sound event: gtceu:chainsaw
+[24Nov2026 16:35:15.732] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.compressor', args=[]} for sound event: gtceu:compressor
+[24Nov2026 16:35:15.732] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.centrifuge', args=[]} for sound event: gtceu:centrifuge
+[24Nov2026 16:35:15.732] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.mortar', args=[]} for sound event: gtceu:mortar
+[24Nov2026 16:35:15.732] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.screwdriver', args=[]} for sound event: gtceu:screwdriver
+[24Nov2026 16:35:15.733] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.saw', args=[]} for sound event: gtceu:saw
+[24Nov2026 16:35:15.733] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.miner', args=[]} for sound event: gtceu:miner
+[24Nov2026 16:35:15.733] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.turbine', args=[]} for sound event: gtceu:turbine
+[24Nov2026 16:35:15.733] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.wrench', args=[]} for sound event: gtceu:wrench
+[24Nov2026 16:35:15.733] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.portal_opening', args=[]} for sound event: gtceu:portal_opening
+[24Nov2026 16:35:15.733] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.replicator', args=[]} for sound event: gtceu:replicator
+[24Nov2026 16:35:15.733] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.arc', args=[]} for sound event: gtceu:arc
+[24Nov2026 16:35:15.733] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.combustion', args=[]} for sound event: gtceu:combustion
+[24Nov2026 16:35:15.734] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.portable_scanner', args=[]} for sound event: gtceu:portable_scanner
+[24Nov2026 16:35:15.734] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.macerator', args=[]} for sound event: gtceu:macerator
+[24Nov2026 16:35:15.734] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.jet_engine', args=[]} for sound event: gtceu:jet_engine
+[24Nov2026 16:35:15.734] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.spray_can', args=[]} for sound event: gtceu:spray_can
+[24Nov2026 16:35:15.734] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.metal_pipe', args=[]} for sound event: gtceu:metal_pipe
+[24Nov2026 16:35:15.734] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.mixer', args=[]} for sound event: gtceu:mixer
+[24Nov2026 16:35:15.734] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.fire', args=[]} for sound event: gtceu:fire
+[24Nov2026 16:35:15.734] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.forge_hammer', args=[]} for sound event: gtceu:forge_hammer
+[24Nov2026 16:35:15.735] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.bath', args=[]} for sound event: gtceu:bath
+[24Nov2026 16:35:15.735] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.soft_hammer', args=[]} for sound event: gtceu:soft_hammer
+[24Nov2026 16:35:15.735] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.science', args=[]} for sound event: gtceu:science
+[24Nov2026 16:35:15.735] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.wirecutter', args=[]} for sound event: gtceu:wirecutter
+[24Nov2026 16:35:15.735] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.chemical', args=[]} for sound event: gtceu:chemical
+[24Nov2026 16:35:15.735] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.file', args=[]} for sound event: gtceu:file
+[24Nov2026 16:35:15.735] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.portal_closing', args=[]} for sound event: gtceu:portal_closing
+[24Nov2026 16:35:15.735] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.motor', args=[]} for sound event: gtceu:motor
+[24Nov2026 16:35:15.735] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.drill', args=[]} for sound event: gtceu:drill
+[24Nov2026 16:35:15.736] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.cut', args=[]} for sound event: gtceu:cut
+[24Nov2026 16:35:15.736] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.furnace', args=[]} for sound event: gtceu:furnace
+[24Nov2026 16:35:15.736] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.electrolyzer', args=[]} for sound event: gtceu:electrolyzer
+[24Nov2026 16:35:15.736] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.cooling', args=[]} for sound event: gtceu:cooling
+[24Nov2026 16:35:15.736] [Render thread/ERROR] [net.minecraft.client.sounds.SoundManager/]: Missing subtitle translation{key='subtitle.gtceu.plunger', args=[]} for sound event: gtceu:plunger
+[24Nov2026 16:35:15.736] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:item.goat_horn.play
+[24Nov2026 16:35:15.737] [Render thread/WARN] [net.minecraft.client.sounds.SoundEngine/]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[24Nov2026 16:35:15.743] [Render thread/INFO] [com.mojang.blaze3d.audio.Library/]: OpenAL initialized on device No Output
+[24Nov2026 16:35:15.744] [Render thread/INFO] [net.minecraft.client.sounds.SoundEngine/SOUNDS]: Sound engine started
+[24Nov2026 16:35:15.834] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 2048x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[24Nov2026 16:35:15.931] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[24Nov2026 16:35:15.932] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[24Nov2026 16:35:15.933] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[24Nov2026 16:35:15.934] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[24Nov2026 16:35:15.939] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[24Nov2026 16:35:15.939] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[24Nov2026 16:35:15.940] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[24Nov2026 16:35:15.940] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[24Nov2026 16:35:15.984] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[24Nov2026 16:35:15.985] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[24Nov2026 16:35:15.986] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[24Nov2026 16:35:15.986] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[24Nov2026 16:35:15.986] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 8192x4096x0 minecraft:textures/atlas/gui.png-atlas
+[24Nov2026 16:35:16.085] [Render thread/WARN] [net.minecraft.client.renderer.ShaderInstance/]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[24Nov2026 16:35:16.166] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 16x16x0 modularui:textures/atlas/gui.png-atlas
+[24Nov2026 16:35:16.166] [Render thread/INFO] [net.minecraft.client.renderer.texture.TextureAtlas/]: Created: 16x16x0 gtceu:textures/atlas/gui.png-atlas
+[24Nov2026 16:35:16.167] [Render thread/INFO] [net.neoforged.neoforge.client.entity.animation.json.AnimationLoader/]: Loaded 0 entity animations
+[24Nov2026 16:35:27.681] [Render thread/INFO] [GTCEu/]: GregTech Data loading took 4201ms
+[24Nov2026 16:35:29.426] [Render thread/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 39200 recipes
+[24Nov2026 16:35:29.840] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1434 advancements
+[24Nov2026 16:35:29.857] [Render thread/WARN] [net.minecraft.core.MappedRegistry/]: Not all defined tags for registry ResourceKey[minecraft:root / minecraft:block] are present in data pack: c:mineable/crowbar, c:mineable/hammer, c:mineable/knife, c:mineable/saw
+[24Nov2026 16:35:30.390] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Starting integrated minecraft server version 1.21.1
+[24Nov2026 16:35:30.390] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[24Nov2026 16:35:30.550] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Preparing start region for dimension minecraft:overworld
+[24Nov2026 16:35:30.673] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Preparing spawn area: 0%
+[24Nov2026 16:35:30.700] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[24Nov2026 16:35:30.702] [Server thread/WARN] [net.neoforged.neoforge.common.TagConventionLogWarning/]: 
+   Dev warning - Legacy Tags detected. Please migrate your 'forge' namespace tags to the 'c' namespace! See net.neoforged.neoforge.common.Tags.java for all tags.
+   NOTE: Many tags have been moved around or renamed. Some new ones were added so please review the new tags.
+    And make sure you follow tag conventions for new tags! The convention is `c` with nouns generally being plural and adjectives being singular.
+   You can disable this message in NeoForge's common config by setting `logLegacyTagWarnings` to "SILENCED" or see individual tags with "DEV_VERBOSE".
+
+[24Nov2026 16:35:30.740] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing view distance to 5, from 10
+[24Nov2026 16:35:30.741] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Changing simulation distance to 5, from 0
+[24Nov2026 16:35:30.800] [Render thread/WARN] [io.netty.util.internal.MacAddressUtil/]: Failed to find a usable hardware address from the network interfaces; using random bytes: 7c:89:6b:78:b3:0e:db:f1
+[24Nov2026 16:35:30.840] [progressListener/INFO] [net.minecraft.server.level.progress.LoggerChunkProgressListener/]: Time elapsed: 267 ms
+[24Nov2026 16:35:31.371] [Server thread/INFO] [net.minecraft.server.players.PlayerList/]: Dev[local:E:c3aa697b] logged in with entity id 1 at (0.5, 120.0, 8.5)
+[24Nov2026 16:35:31.407] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev joined the game
+[24Nov2026 16:35:33.655] [Render thread/WARN] [net.minecraft.client.multiplayer.ClientPacketListener/]: Ignoring chat session from Dev due to missing Services public key
+[24Nov2026 16:35:33.657] [Render thread/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 2 advancements
+[24Nov2026 16:35:35.992] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Not Secure] [Dev] BLOOM_PROOF cyan left lit bloom=true
+[24Nov2026 16:35:36.042] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Dev] BLOOM_PROOF cyan left lit bloom=true
+[24Nov2026 16:35:37.437] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Not Secure] [Dev] BLOOM_PROOF cyan right lit bloom=false
+[24Nov2026 16:35:37.439] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Dev] BLOOM_PROOF cyan right lit bloom=false
+[24Nov2026 16:35:38.848] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Not Secure] [Dev] BLOOM_PROOF orange left lit bloom=true
+[24Nov2026 16:35:38.850] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Dev] BLOOM_PROOF orange left lit bloom=true
+[24Nov2026 16:35:40.218] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Not Secure] [Dev] BLOOM_PROOF orange right lit bloom=false
+[24Nov2026 16:35:40.276] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] [Dev] BLOOM_PROOF orange right lit bloom=false
+[24Nov2026 16:35:41.361] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: [Dev: Teleported Dev to 0.500000, 120.000000, 8.500000]
+[24Nov2026 16:35:41.416] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Teleported Dev to 0.500000, 120.000000, 8.500000
+[24Nov2026 16:35:44.269] [Render thread/INFO] [net.minecraft.client.gui.components.ChatComponent/]: [System] [CHAT] Saved screenshot as 2026-11-24_16.35.44.png
+[24Nov2026 16:35:44.453] [Server thread/INFO] [net.minecraft.client.server.IntegratedServer/]: Saving and pausing game...
+[24Nov2026 16:35:44.470] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[KC3 Art Gallery]'/minecraft:overworld
+[24Nov2026 16:35:44.474] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[KC3 Art Gallery]'/minecraft:the_end
+[24Nov2026 16:35:44.474] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[KC3 Art Gallery]'/minecraft:the_nether
+[24Nov2026 16:35:45.276] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Stopping!
+[24Nov2026 16:35:45.354] [Server thread/INFO] [net.minecraft.server.network.ServerGamePacketListenerImpl/]: Dev lost connection: Disconnected
+[24Nov2026 16:35:45.355] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Dev left the game
+[24Nov2026 16:35:45.367] [Server thread/INFO] [net.minecraft.server.network.ServerCommonPacketListenerImpl/]: Stopping singleplayer server as player logged out
+[24Nov2026 16:35:45.416] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[24Nov2026 16:35:45.416] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[24Nov2026 16:35:45.417] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[24Nov2026 16:35:45.446] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[KC3 Art Gallery]'/minecraft:overworld
+[24Nov2026 16:35:45.552] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[KC3 Art Gallery]'/minecraft:the_end
+[24Nov2026 16:35:45.557] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[KC3 Art Gallery]'/minecraft:the_nether
+[24Nov2026 16:35:45.603] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (KC3 Art Gallery): All chunks are saved
+[24Nov2026 16:35:45.603] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[24Nov2026 16:35:45.603] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[24Nov2026 16:35:45.603] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
