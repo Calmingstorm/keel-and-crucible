@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.sound;
 
+import com.gregtechceu.gtceu.GTCEu;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -44,6 +46,8 @@ public abstract class SoundEntry {
     public abstract SoundEvent getMainEvent();
 
     public String getSubtitleKey() {
+        // Match the bundled translations without changing the keys generated for addons.
+        if (GTCEu.MOD_ID.equals(id.getNamespace())) return GTCEu.MOD_ID + ".subtitle." + id.getPath();
         return id.toLanguageKey("subtitle");
     }
 
