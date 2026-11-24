@@ -135,8 +135,8 @@ public final class MaterialRecipeHandler {
             if (oreProperty != null) {
                 Holder<Material> smeltingResult = oreProperty.getDirectSmeltResult();
                 if (smeltingResult != null) {
-                    VanillaRecipeHelper.addSmeltingRecipe(provider, id + "_ingot",
-                            ChemicalHelper.getTag(dust, material), ChemicalHelper.get(ingot, smeltingResult));
+                    MaterialCookingRecipes.addSmelting(provider, id + "_ingot", dust.value(), material,
+                            ChemicalHelper.get(ingot, smeltingResult));
                 }
             }
 
@@ -156,9 +156,9 @@ public final class MaterialRecipeHandler {
                 if (blastTemp <= 0) {
                     // smelting magnetic dusts is handled elsewhere
                     if (!material.hasFlag(IS_MAGNETIC)) {
-                        // do not register inputs by tag prefix here. Let other mods register their own dust -> ingots
-                        VanillaRecipeHelper.addSmeltingRecipe(provider, "smelt_" + id + "_to_ingot",
-                                ChemicalHelper.getTag(dust, material), ingotStack);
+                        MaterialCookingRecipes.addSmelting(provider, "smelt_" + id + "_to_ingot", dust.value(),
+                                material,
+                                ingotStack);
                     }
                 } else {
                     IngotProperty ingotProperty = material.getPropertyOrThrow(PropertyKey.INGOT);
@@ -186,8 +186,9 @@ public final class MaterialRecipeHandler {
                 if (smeltingResult != null) {
                     ItemStack ingotStack = ChemicalHelper.get(ingot, smeltingResult);
                     if (!ingotStack.isEmpty()) {
-                        VanillaRecipeHelper.addSmeltingRecipe(provider, "smelt_" + id + "_to_ingot",
-                                ChemicalHelper.getTag(dust, material), ingotStack);
+                        MaterialCookingRecipes.addSmelting(provider, "smelt_" + id + "_to_ingot", dust.value(),
+                                material,
+                                ingotStack);
                     }
                 }
             }

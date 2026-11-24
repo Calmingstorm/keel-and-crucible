@@ -106,7 +106,8 @@ public class FurnaceRecipeTest {
             var recipe = holder.value();
             var type = recipe.getType();
             if (!GTCEu.MOD_ID.equals(holder.id().getNamespace()) ||
-                    (type != RecipeType.SMELTING && type != RecipeType.BLASTING)) continue;
+                    (type != RecipeType.SMELTING && type != RecipeType.BLASTING))
+                continue;
             var result = recipe.getResultItem(registries);
             if (!result.is(ingots) && !result.is(dusts)) continue;
 
