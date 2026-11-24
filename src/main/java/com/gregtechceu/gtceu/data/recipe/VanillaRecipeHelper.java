@@ -117,14 +117,13 @@ public class VanillaRecipeHelper {
 
     public static void addBlastingRecipe(RecipeOutput provider, @NotNull ResourceLocation regName,
                                          Ingredient input, ItemStack output, float experience) {
-        SimpleCookingRecipeBuilder.smelting(regName).input(input).output(output).cookingTime(200).experience(experience)
+        SimpleCookingRecipeBuilder.blasting(regName).input(input).output(output).cookingTime(200).experience(experience)
                 .save(provider);
     }
 
     public static void addBlastingRecipe(RecipeOutput provider, @NotNull ResourceLocation regName,
                                          TagKey<Item> input, ItemStack output, float experience) {
-        SimpleCookingRecipeBuilder.smelting(regName).input(input).output(output).cookingTime(200).experience(experience)
-                .save(provider);
+        addBlastingRecipe(provider, regName, Ingredient.of(input), output, experience);
     }
 
     public static void addBlastingRecipe(RecipeOutput provider, @NotNull String regName, ItemStack input,

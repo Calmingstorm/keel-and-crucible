@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.IngotProperty
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
-import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -57,9 +56,9 @@ public final class PolarizingRecipeHandler {
                     .EUt(getVoltageMultiplier(material))
                     .save(provider);
 
-            VanillaRecipeHelper.addSmeltingRecipe(provider,
+            MaterialCookingRecipes.addSmelting(provider,
                     "demagnetize_" + magneticMaterial.value().getName() + "_" + prefix,
-                    ChemicalHelper.getTag(prefix, magneticMaterial),
+                    prefix.value(), magneticMaterial.value(),
                     ChemicalHelper.get(prefix, material)); // de-magnetizing
         }
     }
