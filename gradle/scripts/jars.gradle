@@ -1,6 +1,9 @@
 tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
+    // Do not inherit permissions from the checkout, build outputs, or dependency cache.
+    dirPermissions { unix('rwxr-xr-x') }
+    filePermissions { unix('rw-r--r--') }
 }
 
 tasks.named('jar', Jar) {
