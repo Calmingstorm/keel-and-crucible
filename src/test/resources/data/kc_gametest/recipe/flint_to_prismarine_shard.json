@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "minecraft:flint"
+  },
+  "result": {
+    "id": "minecraft:prismarine_shard"
+  },
+  "cookingtime": 20
+}
