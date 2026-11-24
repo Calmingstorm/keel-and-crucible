@@ -15,6 +15,10 @@ Based on GregTech CEu Modern's `1.20.1` branch at
 [`6b8af7f`](https://github.com/GregTechCEu/GregTech-Modern/commit/6b8af7f259aad70ec3c19ee56363c6e86165c59d)
 (2026-11-21, version 8.0.0). Keel & Crucible's changes, newest first:
 
+- 2026-11-24: `8.0.0-kc.3` releases the asset audit and the two fixes below.
+- 2026-11-24: GregTech's sounds show their subtitles: their keys now match the bundled translations (#6).
+- 2026-11-24: GregTech's generated furnace and blast-furnace recipes take only GregTech's own items, so a furnace
+  that cooked GregTech's item no longer cooks another mod's member of the same tag into GregTech's result (#4).
 - 2026-11-24: The [asset audit](docs/art/README.md) replaces borrowed art and sound without verified commercial
   redistribution rights and records the grants for assets retained. This change does not bump the version.
 - 2026-11-24: `8.0.0-kc.2` pins the release inputs, packages notices and checks that two clean builds give the

@@ -1,6 +1,6 @@
 # Art clearance for the rewarded pack
 
-Baseline: [`aafe479db`](https://github.com/Calmingstorm/keel-and-crucible/tree/aafe479db242ebbda29de33c76dbca9b5a84b9a6). The version remains `8.0.0-kc.2` pending a separate release bump. Use the **commit**, not the version string, to distinguish these resources from the old ones.
+Baseline: [`aafe479db`](https://github.com/Calmingstorm/keel-and-crucible/tree/aafe479db242ebbda29de33c76dbca9b5a84b9a6). First released in `8.0.0-kc.3`. Use the **commit**, not the version string, to distinguish these resources from the old ones.
 
 | Audit | What to look for |
 | --- | --- |
