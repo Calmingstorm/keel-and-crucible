@@ -3,8 +3,6 @@
   "ingredient": {
     "item": "minecraft:flint"
   },
-  "result": {
-    "id": "minecraft:prismarine_shard"
-  },
+  "result": "minecraft:prismarine_shard",
   "cookingtime": 20
 }

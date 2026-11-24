@@ -1,4 +1,4 @@
-"""Verify the *delivered* jar against the checked-in notices. No Gradle cache required."""
+"""Check notices, nested dependencies and test-resource isolation in the delivered jar."""
 
 import hashlib
 import json
@@ -21,6 +21,11 @@ def check(path):
     legal = [ROOT / name for name in ("LICENSE", "COPYING", "NOTICE")]
     legal.extend(p for p in (ROOT / "licenses").rglob("*") if p.is_file())
     with zipfile.ZipFile(path) as jar:
+        test_resources = ROOT / "src/test/resources"
+        fixtures = {p.relative_to(test_resources).as_posix() for p in test_resources.rglob("*") if p.is_file()}
+        leaked = fixtures.intersection(jar.namelist())
+        if leaked:
+            sys.exit(f"GameTest resources in release jar: {sorted(leaked)}")
         for name in re.findall(r"`((?:licenses/|assets/)[^`]+\.txt)`", notice):
             if name not in jar.namelist():
                 sys.exit(f"Missing license referenced by NOTICE: {name}")
