@@ -5746,7 +5746,7 @@
     "behavior.prospector.mode.ores": "§a礦探勘模式§r",
     "behavior.prospector.tooltip.modes": "可用模式：",
     "behavior.prospector.tooltip.radius": "掃描半徑：%s",
-    "metaitem.record.sus.tooltip": "§7Leonz - Among Us Drip",
+    "metaitem.record.sus.tooltip": "§7Night Shift",
     "metaitem.terminal.tooltip": "工欲善其事，必先利其器。",
     "metaitem.terminal.tooltip.creative": "§b創造模式",
     "metaitem.terminal.tooltip.hardware": "§a硬體：%d",
