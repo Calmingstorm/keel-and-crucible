@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.capability.compat;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -25,6 +26,8 @@ public class EUToFEProvider implements IEnergyContainer {
 
     @Override
     public long acceptEnergyFromNetwork(Direction facing, long voltage, long amperage) {
+        // Callers may still hold the bridge they looked up before the setting was turned off.
+        if (!ConfigHolder.INSTANCE.compat.energy.nativeEUToFE) return 0;
         int receive = 0;
 
         // Try to use the internal buffer before consuming a new packet
@@ -109,7 +112,7 @@ public class EUToFEProvider implements IEnergyContainer {
 
     @Override
     public long changeEnergy(long delta) {
-        if (delta == 0) return 0;
+        if (!ConfigHolder.INSTANCE.compat.energy.nativeEUToFE || delta == 0) return 0;
         else if (delta < 0) return FeCompat.extractEu(energyStorage, -delta, false);
         else return FeCompat.insertEu(energyStorage, delta, false);
     }
@@ -152,7 +155,7 @@ public class EUToFEProvider implements IEnergyContainer {
 
     @Override
     public boolean inputsEnergy(Direction facing) {
-        return energyStorage.canReceive();
+        return ConfigHolder.INSTANCE.compat.energy.nativeEUToFE && energyStorage.canReceive();
     }
 
     /**

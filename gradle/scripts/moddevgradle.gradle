@@ -5,8 +5,12 @@ static def isJetBrainsRuntime() {
 }
 
 neoForge {
-    // Specify NeoForge version
-    version = libs.versions.neoForge.get()
+    // Use the same named Minecraft binary in javac on developer machines and in CI.
+    // Source-attached IDE development can opt into the recompiled classpath.
+    enable { settings ->
+        settings.version = libs.versions.neoForge.get()
+        settings.disableRecompilation = !providers.gradleProperty('recompileMinecraft').isPresent()
+    }
 
     parchment {
         minecraftVersion = libs.versions.minecraft.get()
