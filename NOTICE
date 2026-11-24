@@ -80,7 +80,7 @@ git history or third-party examples used privately for comparison.
 
 * GregTech: Refreshed, copyright 2023 ULSTICK. Modern incorporated the pack
   with consistency edits and additions by Ghostipedia. Verified retained
-  artwork includes the modern wooden forms, certificate and steam grinder;
+  artwork includes the modern wooden forms, certificate, heating coils and steam grinder;
   their historical GTNH, Crops++ and GregTech++ credits do not themselves
   license the older artwork. MIT (`licenses/GregTech-Refreshed-MIT.txt`).
   https://github.com/ULSTICK/GregTechRefreshed/tree/50248f3516977eb545abe735e3662f8e97ab4c24
@@ -108,6 +108,10 @@ git history or third-party examples used privately for comparison.
 Historical credits (not new grants): ZedTech GTCEu and Zederrian Technology
 (Zerrens, brachy84, Puzzlebark and contributors); IMPACT's Primitive Water
 Pump; GTNH's accelerator and engine; TTFTCUTS and Rosethorns' material art.
+The IMPACT-attributed Super Tank lock/void controls and the NPU-linked suits
+and jetpacks were also redrawn. NPU's NoDerivs terms did not clear the edited
+sheets. See docs/art/machine-sources.md, other.md and equipment.md in the
+source distribution for the historical files and asset-specific terms.
 This revision replaces identified noncommercial or unverified derivatives,
 including both long-distance pipe casings and their connected tiles. Copies
 that also occur in a restricted pack are retained only on independent source
