@@ -1,0 +1,16 @@
+block_id	resolved_blockstate_model	stone_host	texture_layers
+gtceu:lead_block	gtceu:block/material_sets/dull/block	-	gtceu:block/material_sets/dull/block, gtceu:block/material_sets/dull/block_secondary
+gtceu:nickel_block	gtceu:block/material_sets/dull/block	-	gtceu:block/material_sets/dull/block, gtceu:block/material_sets/dull/block_secondary
+gtceu:platinum_block	gtceu:block/material_sets/shiny/block	-	gtceu:block/material_sets/shiny/block, gtceu:block/material_sets/shiny/block_secondary
+gtceu:ruby_block	gtceu:block/material_sets/emerald/block	-	gtceu:block/material_sets/emerald/block, gtceu:block/material_sets/emerald/block_secondary
+gtceu:raw_lead_block	gtceu:block/material_sets/dull/raw_ore_block	-	gtceu:block/material_sets/dull/raw_ore_block, gtceu:block/material_sets/dull/raw_ore_block_secondary
+gtceu:raw_nickel_block	gtceu:block/material_sets/metallic/raw_ore_block	-	gtceu:block/material_sets/metallic/raw_ore_block, gtceu:block/material_sets/metallic/raw_ore_block_secondary
+gtceu:raw_platinum_block	gtceu:block/material_sets/shiny/raw_ore_block	-	gtceu:block/material_sets/shiny/raw_ore_block, gtceu:block/material_sets/shiny/raw_ore_block_secondary
+gtceu:raw_ruby_block	gtceu:block/material_sets/shiny/raw_ore_block	-	gtceu:block/material_sets/shiny/raw_ore_block, gtceu:block/material_sets/shiny/raw_ore_block_secondary
+gtceu:lead_ore	gtceu:block/material_sets/dull/ores/stone/ore	minecraft:block/stone	gtceu:block/material_sets/dull/ore, gtceu:block/material_sets/dull/ore_layer2
+gtceu:nickel_ore	gtceu:block/material_sets/metallic/ores/stone/ore	minecraft:block/stone	gtceu:block/material_sets/dull/ore, gtceu:block/material_sets/dull/ore_layer2
+gtceu:platinum_ore	gtceu:block/material_sets/shiny/ores/stone/ore	minecraft:block/stone	gtceu:block/material_sets/dull/ore, gtceu:block/material_sets/dull/ore_layer2
+gtceu:ruby_ore	gtceu:block/material_sets/ruby/ores/stone/ore	minecraft:block/stone	gtceu:block/material_sets/diamond/ore, gtceu:block/material_sets/diamond/ore_layer2
+gtceu:iron_ore	gtceu:block/material_sets/metallic/ores/stone/ore	minecraft:block/stone	gtceu:block/material_sets/dull/ore, gtceu:block/material_sets/dull/ore_layer2
+gtceu:copper_ore	gtceu:block/material_sets/bright/ores/stone/ore	minecraft:block/stone	gtceu:block/material_sets/dull/ore, gtceu:block/material_sets/dull/ore_layer2
+gtceu:gold_ore	gtceu:block/material_sets/shiny/ores/stone/ore	minecraft:block/stone	gtceu:block/material_sets/dull/ore, gtceu:block/material_sets/dull/ore_layer2

@@ -18,6 +18,8 @@ Baseline: [`aafe479db`](https://github.com/Calmingstorm/keel-and-crucible/tree/a
 
 Rear, left to right: Primitive Pump and Pump Deck, LV World Accelerator, Extreme Combustion Engine. In front are connected bare long-distance item and fluid pipes. This is a native Minecraft screenshot of idle controllers in a disposable NeoForge 21.1.248 development world, not a montage or a test of formed multiblocks.
 
+The [client review evidence](review/README.md) includes the full log for this screenshot, daylight material renders, bloom comparisons, and a recording of a running machine.
+
 **Inactive files still ship.** `textures/block/cover/cover_interface_{computer,energy,fluid,item,machine}_button.png.disabled`, `cover_interface_machine_{off,on}_proxy.png.disabled` in that directory, and `textures/item/clipboard/page.png.enable_me_when_added_fix_size_to_be_power_of_2` are PNGs despite their suffixes. They trace to Modern's `a170ddfbe` import, with subsequent #16 edits to three buttons. No distinct upstream grant was verified for the inherited drawings. [Eight original drafts](../../tools/art/parked_sprites.py) retain the old filenames and dimensions rather than shipping uncleared pixels that Minecraft happens not to load.
 
 The original drawings and sound-design sources are in [`tools/art/`](../../tools/art/). Gradle packages the checked-in resources; it does not regenerate art, download comparison packs or require the art toolchain. The reviewer's before/after sheets are kept separately from the mod and the distributable source tree. Use [NOTICE](../../NOTICE) for the terms shipped to recipients. This review is about this fork's assets, not permission to redistribute Minecraft itself, upstream modpack archives, comparison images or earlier builds.
