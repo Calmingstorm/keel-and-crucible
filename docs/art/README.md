@@ -1,6 +1,6 @@
 # Art clearance for the rewarded pack
 
-Baseline: [`aafe479db`](https://github.com/Calmingstorm/keel-and-crucible/tree/aafe479db242ebbda29de33c76dbca9b5a84b9a6). First released in `8.0.0-kc.3`. Use the **commit**, not the version string, to distinguish these resources from the old ones.
+Baseline, before the audit: [`aafe479db`](https://github.com/Calmingstorm/keel-and-crucible/tree/aafe479db242ebbda29de33c76dbca9b5a84b9a6). The audit merged at [`bc58c915e`](https://github.com/Calmingstorm/keel-and-crucible/tree/bc58c915ea188290d39fb2d0362171abbb35e794) and is first released in `8.0.0-kc.3` ([`790ca2b63`](https://github.com/Calmingstorm/keel-and-crucible/tree/790ca2b6335dd5b23dce51de8bc2af73d01ff4e9)). Use the **source commit**, not the version string or the build time, to tell these resources from the old ones: a kc.2 JAR built from the baseline `aafe479db` has the old assets; a kc.2 JAR built from `bc58c915e` has the audited ones.
 
 | Audit | What to look for |
 | --- | --- |
