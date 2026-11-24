@@ -14,6 +14,8 @@ Based on GregTech CEu Modern's `1.21` branch at
 [`2918b17`](https://github.com/GregTechCEu/GregTech-Modern/commit/2918b1729a102b207d56013a15571e22e600a433)
 (2026-11-22, version 8.0.0). Keel & Crucible's changes, newest first:
 
+- 2026-11-24: `8.0.0-kc.2` pins the release inputs, packages notices and checks that two clean builds give the
+  same release jar. See [reproducibility](docs/reproducibility.md) and [third-party rights](NOTICE).
 - 2026-11-23: an energy converter moves no energy, and offers no energy capability for a cable to attach to, while
   `compat.energy.enableFEConverters` is off (upstream only drops its recipes, so a converter placed by command or
   carried in still bridged Forge Energy into GregTech).
@@ -25,6 +27,17 @@ Based on GregTech CEu Modern's `1.21` branch at
 
 GregTech CEu Modern is licensed under the GNU LGPL 3.0, and so is this fork; see [LICENSE](LICENSE). All credit for
 GregTech CEu Modern goes to its authors and contributors; their credits are kept below, from upstream's README.
+
+The LGPL covers the fork's code, not every third-party texture, font or nested dependency. See [NOTICE](NOTICE)
+for the individual terms. When distributing binaries, provide recipients the corresponding source, including
+the build files and exact dependency sources; a link to a private repository is not sufficient. For this fork,
+use `git archive --format=tar.gz --prefix=keel-and-crucible/ <release-commit>` rather than the Gradle
+`-sources.jar`, which is not a complete buildable tree.
+
+**Public pack release gate:** The ZedTech-derived textures carry noncommercial and share-alike terms.
+Permission to redistribute the exact IMPACT pump and Crops++ certificate assets has not been verified.
+Confirm the applicable grants for the intended distribution, obtain permission, or replace the affected art
+before publishing. Shipping attribution alone does not resolve those questions.
 
 ---
 

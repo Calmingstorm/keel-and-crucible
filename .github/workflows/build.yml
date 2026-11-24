@@ -23,18 +23,29 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '21.0.13+9'
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-      - name: Build (with the formatting check)
+      - name: Clean release build and Spotless
         env:
           SPOTLESS_RATCHET_FROM: ${{ github.event_name == 'push' && github.event.before || 'origin/main' }}
-        run: ./gradlew build -x test
+        run: |
+          umask 0022
+          ./gradlew --no-daemon --no-build-cache clean build spotlessCheck stageReleaseJar
+          python3 tools/check-release.py build/release/*.jar
+          cp build/release/*.jar "$RUNNER_TEMP/first.jar"
       - name: GameTests
         run: ./gradlew runGameTestServer
+      - name: Rebuild with a different umask and compare release bytes
+        run: |
+          umask 0002
+          ./gradlew --no-daemon --no-build-cache clean build stageReleaseJar
+          sha256sum "$RUNNER_TEMP/first.jar" build/release/*.jar
+          cmp "$RUNNER_TEMP/first.jar" build/release/*.jar
       - uses: actions/upload-artifact@v4
         with:
           name: keel-and-crucible
-          path: build/libs/*.jar
+          path: build/release/*.jar
+          if-no-files-found: error
           retention-days: 15

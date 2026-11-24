@@ -1,3 +1,21 @@
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    // Do not inherit permissions from the checkout, build outputs, or dependency cache.
+    dirPermissions { unix('rwxr-xr-x') }
+    filePermissions { unix('rw-r--r--') }
+}
+
+tasks.named('jar', Jar) {
+    from(rootDir) { include 'LICENSE', 'COPYING', 'NOTICE', 'licenses/**' }
+}
+
+// Stage exactly the distributable NeoForge jar, never sources/slim/dev artifacts.
+tasks.register('stageReleaseJar', Sync) {
+    from tasks.named('jar', Jar).flatMap { it.archiveFile }
+    into layout.buildDirectory.dir('release')
+}
+
 tasks.register('slimJar', Jar) {
     dependsOn("classes")
     archiveClassifier = "slim"

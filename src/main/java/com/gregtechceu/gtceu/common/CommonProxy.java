@@ -440,10 +440,10 @@ public class CommonProxy {
         }, quantumTanks.filter(Objects::nonNull).map(MachineEntry::asItem).toArray(Item[]::new));
 
         for (Block block : BuiltInRegistries.BLOCK) {
-            if (ConfigHolder.INSTANCE.compat.energy.nativeEUToFE &&
-                    event.isBlockRegistered(Capabilities.EnergyStorage.BLOCK, block)) {
+            if (event.isBlockRegistered(Capabilities.EnergyStorage.BLOCK, block)) {
                 event.registerBlock(GTCapability.CAPABILITY_ENERGY_CONTAINER,
                         (level, pos, state, blockEntity, side) -> {
+                            if (!ConfigHolder.INSTANCE.compat.energy.nativeEUToFE) return null;
                             IEnergyStorage forgeEnergy = level.getCapability(Capabilities.EnergyStorage.BLOCK, pos,
                                     state, blockEntity, side);
                             if (forgeEnergy != null) {

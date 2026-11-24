@@ -87,6 +87,12 @@ public class ConverterTrait extends NotifiableEnergyContainer {
     }
 
     @Override
+    public long changeEnergy(long delta) {
+        // The block capability is hidden when disabled, but a caller may already hold it.
+        return enabled() ? super.changeEnergy(delta) : 0;
+    }
+
+    @Override
     public void serverTick() {
         if (!enabled()) {
             return; // Keel & Crucible: switched off, it moves nothing either way

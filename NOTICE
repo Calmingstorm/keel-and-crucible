@@ -1,0 +1,107 @@
+Keel & Crucible 8.0.0-kc.2
+===========================
+
+Keel & Crucible is an independent fork of GregTech CEu Modern by the
+GregTech CEu Modern authors and contributors. It retains the `gtceu` mod ID.
+Upstream source: https://github.com/GregTechCEu/GregTech-Modern
+Fork point: upstream branch `1.21`, version 8.0.0, 2026-11-22,
+commit 2918b1729a102b207d56013a15571e22e600a433.
+https://github.com/GregTechCEu/GregTech-Modern/tree/2918b1729a102b207d56013a15571e22e600a433
+Fork source: https://github.com/Calmingstorm/keel-and-crucible
+
+The fork's code is distributed under the GNU Lesser General Public License
+version 3 (`LICENSE`), which incorporates the GNU General Public License
+version 3 (`COPYING`). Bundled third-party libraries and assets retain the
+terms of their respective licenses. The fork repository URL does not replace
+providing the exact corresponding source, including build scripts, to binary
+recipients; distribute that source alongside the binary or make it available
+to the same recipients as required by the licenses.
+
+Dated fork changes (relative to the fork point)
+-----------------------------------------------
+2026-11-23: Adopted the Keel & Crucible name, release version 8.0.0-kc.1,
+artifact name and links. Replaced upstream project/publishing automation with
+fork build and formatting checks (fork PR #1).
+2026-11-23: Made existing converters inert and removed their external energy
+capabilities when `compat.energy.enableFEConverters` is disabled; added
+regression tests (fork PR #2).
+2026-11-24: Bumped to 8.0.0-kc.2, made release archives reproducible, pinned
+the Gradle distribution and the ModularUI build, added bundled legal notices
+and texts, and added energy-boundary regression tests and release CI checks.
+Fixed the live native EU-to-FE bridge to check the current setting at
+capability lookup and transfer time. Disabled converters and native bridges
+reject transfers even through previously cached energy capabilities.
+
+Embedded third-party libraries
+------------------------------
+The SHA-256 values below cover the bytes of the embedded jars, not the outer
+Keel & Crucible archive. Direct dependencies are listed in
+`META-INF/jarjar/metadata.json`.
+
+Registrate (tterrag and contributors)
+  Artifact: com.tterrag.registrate:Registrate:MC1.21-1.3.0+67
+  SHA-256: 510f4041c41739f1d8ea8850ab8364d3e3a5fada8529beed5d9f479e2523db52
+  License: Mozilla Public License 2.0 (`licenses/Registrate-MPL-2.0.txt`)
+  Upstream project: https://github.com/tterrag1098/Registrate
+  Source for this build: https://mvn.devos.one/snapshots/com/tterrag/registrate/Registrate/MC1.21-1.3.0+67/Registrate-MC1.21-1.3.0+67-sources.jar
+
+Configuration (Toma)
+  Artifact: dev.toma.configuration:configuration-1.21.1:3.1.1-neoforge
+  SHA-256: 907d031a236b51bc2d790d6cafd857c1ff148320b5ea855f8e711f9b67c125c8
+  License: MIT (`licenses/Configuration-MIT.txt`)
+  Source and build files: https://github.com/Toma1O6/Configuration/tree/787e0420d3b35f8f015950603e3a50c0df64fb65
+
+ModularUI (brachy and contributors)
+  Artifact: brachy.modularui:modularui-mc1.21.1:3.3.1-20261114.051318-8
+  Published as a timestamped build of 3.3.1-SNAPSHOT; the nested mod's own
+  manifest and mod metadata still say 3.3.1-SNAPSHOT.
+  SHA-256: c9d61e6f4da0020f00cb3db9c07767998d0db61805cf4422c829f8af4df2d50b
+  License: GNU LGPL 3.0 (`LICENSE` and `COPYING`)
+  Source and build files: https://github.com/GregTechCEu/ModularUI-Modern/tree/5436cc0012dae0aecca2fe216dc70906bd199e38
+  Source for this build: https://maven.gtceu.com/brachy/modularui/modularui-mc1.21.1/3.3.1-SNAPSHOT/modularui-mc1.21.1-3.3.1-20261114.051318-8-sources.jar
+
+EvalEx (embedded inside ModularUI, not a direct dependency)
+  Artifact: com.ezylang:EvalEx:3.6.0
+  SHA-256: b80b549e22727f45b62c71efd1d03d46807b86f012cc3001f0d101965bf2dc2c
+  License: Apache License 2.0 (`licenses/EvalEx-Apache-2.0.txt`)
+  Source and build files: https://github.com/ezylang/EvalEx/tree/3.6.0
+
+Texture and font credits
+-----------------------
+Texture credits retained from the upstream README at the fork point:
+https://github.com/GregTechCEu/GregTech-Modern/blob/2918b1729a102b207d56013a15571e22e600a433/README.md#credited-works
+
+* Most textures originated in GregTech: Refreshed by ULSTICK, with consistency
+  edits and additions by Ghostipedia. MIT (`licenses/GregTech-Refreshed-MIT.txt`).
+  https://modrinth.com/resourcepack/gregtech-refreshed
+* Some textures originated in ZedTech GTCEu, with changes by the GTCEu
+  community. Zederrian Technology was created by Zerrens; the GTCEu fork is
+  maintained by brachy84, with additional work by Puzzlebark. The resource
+  pack states CC BY-NC-SA 4.0 (`licenses/ZedTech-CC-BY-NC-SA-4.0.txt`),
+  not LGPL. Upstream GTCEu incorporated and adapted ZedTech artwork,
+  including the LD fluid and item pipe casings (GTCEu commit
+  e769595ce389105061a12bc522d055bf2a1d9a6f).
+  https://github.com/brachy84/zedtech-ceu
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+* New material item textures: TTFTCUTS and Rosethorns.
+* Wooden Forms, World Accelerators and Extreme Combustion Engine: GregTech:
+  New Horizons. https://www.curseforge.com/minecraft/modpacks/gt-new-horizons
+* Primitive Water Pump: IMPACT: GREGTECH EDITION.
+  https://gt-impact.github.io/#/
+* Ender Fluid Link Cover, Auto-Maintenance Hatch, Optical Fiber and Data Bank
+  textures: TecTech. MIT (`licenses/TecTech-MIT.txt`).
+  https://github.com/Technus/TecTech
+* Steam Grinder: GregTech++.
+  https://www.curseforge.com/minecraft/mc-mods/gregtech-gt-gtplusplus
+* Certificate of Not Being a Noob Anymore: Crops++.
+  https://www.curseforge.com/minecraft/mc-mods/berries
+
+Credits alone do not grant redistribution rights. Before publicly distributing
+this build, verify the applicable grants for the exact borrowed assets,
+including the Crops++ certificate art and IMPACT Primitive Water Pump art.
+
+The Monocraft bitmap font assets (`assets/gtceu/textures/font/`) derive from
+Monocraft by Idrees Hassan, copyright (c) 2022 Idrees Hassan. Upstream GTCEu
+adapted the font to Minecraft bitmap sheets. The font assets remain under
+the SIL Open Font License 1.1 (`assets/gtceu/textures/font/LICENSE.txt`).
+https://github.com/IdreesInc/Monocraft
