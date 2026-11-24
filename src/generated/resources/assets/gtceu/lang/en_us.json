@@ -5871,7 +5871,7 @@
   "metaitem.machine_configuration.mode": "§aConfiguration Mode:§r %s",
   "metaitem.plugin.proxy.tooltips.1": "(Please adjust to proxy mode in the screen)",
   "metaitem.plugin.tooltips.1": "Plugins can be added to the screen for more functionality.",
-  "metaitem.record.sus.tooltip": "§7Leonz - Among Us Drip",
+  "metaitem.record.sus.tooltip": "§7Night Shift",
   "metaitem.terminal.tooltip": "Sharp tools make good work",
   "metaitem.terminal.tooltip.creative": "§bCreative Mode",
   "metaitem.terminal.tooltip.hardware": "§aHardware: %d",

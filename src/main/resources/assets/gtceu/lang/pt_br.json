@@ -5786,7 +5786,7 @@
   "behavior.prospector.mode.ores": "§aModo de Prospecção de Minério§r",
   "behavior.prospector.tooltip.modes": "Modos Disponíveis:",
   "behavior.prospector.tooltip.radius": "Escaneia o alcance em um Raio de %s Chunks",
-  "metaitem.record.sus.tooltip": "§7Leonz - Among Us Drip",
+  "metaitem.record.sus.tooltip": "§7Night Shift",
   "metaitem.terminal.tooltip": "Ferramentas afiadas fazem um bom trabalho",
   "metaitem.terminal.tooltip.creative": "§bModo Criativo",
   "metaitem.terminal.tooltip.hardware": "§aHardware: %d",
