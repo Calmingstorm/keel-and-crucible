@@ -10,10 +10,12 @@ produce or compare release artifacts.
 Compare the whole distributable JAR, not the `slim` or sources JAR. Use the same
 checkout, wrapper distribution, dependency artifacts, and exact Java vendor and
 patch level as the release workflow. Leave `SNAPSHOT` and `VERSION_SUFFIX` unset
-for a release. Build in two clean trees with separate Gradle invocations
+for a release. Use `umask 0022` for the first checkout and build, and `umask 0002`
+for the second. Build in two clean trees with separate Gradle invocations
 (`--no-daemon --no-build-cache`), then compare the staged artifacts with `cmp`
-and `sha256sum`. Equal archive entries are not enough: ZIP timestamps and entry
-order also affect the artifact hash.
+and `sha256sum`. Equal entry contents are not enough: ZIP timestamps, entry order,
+and Unix modes also affect the hash. Archive tasks store directories as `0755`
+and files as `0644` regardless of their permissions on disk.
 
 From each checkout, with Temurin `21.0.13+9` on `PATH` and in `JAVA_HOME`:
 
