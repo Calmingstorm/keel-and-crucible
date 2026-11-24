@@ -34,6 +34,7 @@ jobs:
           umask 0022
           ./gradlew --no-daemon --no-build-cache clean build spotlessCheck stageReleaseJar
           python3 tools/check-release.py build/release/*.jar
+          python3 tools/test-sound-subtitles.py build/release/*.jar
           cp build/release/*.jar "$RUNNER_TEMP/first.jar"
       - name: GameTests
         run: ./gradlew runGameTestServer
