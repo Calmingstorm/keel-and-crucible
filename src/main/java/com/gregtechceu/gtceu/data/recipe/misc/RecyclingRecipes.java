@@ -32,7 +32,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.Map.Entry;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -45,8 +44,15 @@ public class RecyclingRecipes {
 
     // TODO - Work on durations and EUt's
 
+    // Equal amounts can compete for a limited output slot. Use registry IDs, not hash-map order.
+    private static final Comparator<MaterialStack> OUTPUT_MATERIAL_ORDER = Comparator
+            .comparingLong(MaterialStack::amount).reversed()
+            .thenComparing(stack -> stack.material().getResourceLocation());
+
     public static void init(RecipeOutput provider) {
-        for (var entry : ChemicalHelper.getAllItemInfos()) {
+        var entries = ChemicalHelper.getAllItemInfos();
+        entries.sort(Comparator.comparing(entry -> BuiltInRegistries.ITEM.getKey(entry.getFirst().getItem())));
+        for (var entry : entries) {
             ItemStack itemStack = entry.getFirst();
             ItemMaterialInfo materialInfo = entry.getSecond();
             ArrayList<MaterialStack> materialStacks = new ArrayList<>(materialInfo.getMaterials());
@@ -57,18 +63,10 @@ public class RecyclingRecipes {
     public static void registerRecyclingRecipes(RecipeOutput provider, ItemStack input,
                                                 List<MaterialStack> components, boolean ignoreArcSmelting,
                                                 @Nullable Holder<TagPrefix> prefix) {
-        // Gather the valid Materials for use in recycling recipes.
-        // - Filter out Materials that cannot create a Dust
-        // - Filter out Materials that do not equate to at least 1 Nugget worth of Material.
-        // - Sort Materials on a descending material amount
-        List<MaterialStack> materials = components.stream()
-                .filter(stack -> stack.material().hasProperty(PropertyKey.DUST))
-                .filter(stack -> stack.amount() >= M / 9)
-                .sorted(Comparator.comparingLong(ms -> -ms.amount()))
-                .toList();
-
-        // Exit if no Materials matching the above requirements exist.
-        if (materials.isEmpty()) return;
+        // Exit unless at least one material can create a dust and is worth at least a nugget.
+        if (components.stream().noneMatch(stack -> stack.material().hasProperty(PropertyKey.DUST) &&
+                stack.amount() >= M / 9))
+            return;
 
         // Calculate the voltage multiplier based on if a Material has a Blast Property
         int voltageMultiplier = calculateVoltageMultiplier(components);
@@ -494,48 +492,22 @@ public class RecyclingRecipes {
             }
         }
 
-        // Sort the List by total material amount descending.
-        outputs.sort(Comparator.comparingLong(e -> -e.getSecond().amount()));
+        // Keep non-ash outputs before ash and larger amounts first. Equal material/amount pairs
+        // can arise after conversion or stack splitting; choose the same item form before deduplicating.
+        outputs.sort(Comparator.<Pair<ItemStack, MaterialStack>, Boolean>comparing(e -> isAshMaterial(e.getSecond()))
+                .thenComparing(Pair::getSecond, OUTPUT_MATERIAL_ORDER)
+                .thenComparing(e -> BuiltInRegistries.ITEM.getKey(e.getFirst().getItem()))
+                .thenComparingInt(e -> e.getFirst().getCount()));
 
-        // Sort "duplicate" outputs to the end.
-        // For example, if there are blocks of Steel and nuggets of Steel, and the nuggets
-        // are preventing some other output from occupying one of the final slots of the machine,
-        // cut the nuggets out to favor the newer item instead of having 2 slots occupied by Steel.
-        //
-        // There is probably a better way to do this.
-        Map<MaterialStack, ItemStack> temp = new HashMap<>();
-        for (Pair<ItemStack, MaterialStack> t : outputs) {
-            boolean isInMap = false;
-            for (MaterialStack ms : temp.keySet()) {
-                if (ms.material() == t.getSecond().material()) {
-                    isInMap = true;
-                    break;
-                }
+        List<ItemStack> result = new ArrayList<>();
+        Set<MaterialStack> seen = new HashSet<>();
+        for (var output : outputs) {
+            if (result.size() >= maxOutputs) break;
+            if (seen.add(output.getSecond())) {
+                result.add(output.getFirst());
             }
-            if (!isInMap) temp.put(t.getSecond(), t.getFirst());
         }
-        temp.putAll(outputs.stream()
-                .filter(t -> !temp.containsKey(t.getSecond()))
-                .collect(Collectors.toMap(Pair::getSecond, Pair::getFirst)));
-
-        // Filter Ash to the very end of the list, after all others
-        List<ItemStack> ashStacks = temp.entrySet().stream()
-                .filter(e -> isAshMaterial(e.getKey()))
-                .sorted(Comparator.comparingLong(e -> -e.getKey().amount()))
-                .map(Entry::getValue)
-                .toList();
-
-        List<ItemStack> returnValues = temp.entrySet().stream()
-                .sorted(Comparator.comparingLong(e -> -e.getKey().amount()))
-                .filter(e -> !isAshMaterial(e.getKey()))
-                .limit(maxOutputs)
-                .map(Entry::getValue)
-                .collect(Collectors.toList());
-
-        for (int i = 0; i < ashStacks.size() && returnValues.size() < maxOutputs; i++) {
-            returnValues.add(ashStacks.get(i));
-        }
-        return returnValues;
+        return result;
     }
 
     private static void splitStacks(List<Pair<ItemStack, MaterialStack>> list, ItemStack originalStack,

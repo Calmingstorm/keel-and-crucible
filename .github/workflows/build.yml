@@ -36,8 +36,17 @@ jobs:
           python3 tools/check-release.py build/release/*.jar
           python3 tools/test-sound-subtitles.py build/release/*.jar
           cp build/release/*.jar "$RUNNER_TEMP/first.jar"
-      - name: GameTests
-        run: ./gradlew runGameTestServer
+      - name: GameTests and live recipe determinism (two clean JVMs)
+        run: python3 tools/recipe-determinism.py run "$RUNNER_TEMP/recipe-determinism"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: recipe-determinism-diagnostics
+          path: |
+            ${{ runner.temp }}/recipe-determinism/boot-*/recipes.jsonl*
+            ${{ runner.temp }}/recipe-determinism/boot-*/gradle.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Rebuild with a different umask and compare release bytes
         run: |
           umask 0002

@@ -104,7 +104,9 @@ neoForge {
             sourceSet = sourceSets.test
             ideName = "Game Tests"
 
-            gameDirectory.set(file('run/gametest'))
+            gameDirectory.set(file(providers.gradleProperty('recipeSnapshotRunDir').getOrElse('run/gametest')))
+            systemProperties.putAll(providers.gradleProperty('recipeSnapshotFile')
+                    .map { ['kc.recipeSnapshotFile': it] }.orElse([:]))
             systemProperty('neoforge.enabledGameTestNamespaces', project.mod_id)
             environment('TEST', 'true')
         }
