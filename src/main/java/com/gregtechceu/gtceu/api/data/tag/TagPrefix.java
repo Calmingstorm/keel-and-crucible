@@ -58,7 +58,6 @@ import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
 import java.util.function.*;
-import java.util.stream.Collectors;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.Conditions.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
@@ -1274,7 +1273,8 @@ public class TagPrefix {
     }
 
     public void setIgnored(Material material, Collection<Supplier<? extends ItemLike>> items) {
-        ignoredMaterials.computeIfAbsent(material, m -> new HashSet<>()).addAll(items);
+        // Material data reloads replay these suppliers in order, and ChemicalHelper uses the first match.
+        ignoredMaterials.computeIfAbsent(material, m -> new LinkedHashSet<>()).addAll(items);
         if (!items.isEmpty()) {
             ItemMaterialData.registerMaterialEntries(items, this, material);
         }
@@ -1294,12 +1294,12 @@ public class TagPrefix {
             // also add possible item-only entries
             this.setIgnored(material, Arrays.stream(items)
                     .filter(item -> !(item instanceof Block))
-                    .map(item -> (Supplier<ItemLike>) () -> item)
-                    .collect(Collectors.toSet()));
+                    .<Supplier<? extends ItemLike>>map(item -> () -> item)
+                    .toList());
         } else {
             this.setIgnored(material, Arrays.stream(items)
-                    .map(item -> (Supplier<ItemLike>) () -> item)
-                    .collect(Collectors.toSet()));
+                    .<Supplier<? extends ItemLike>>map(item -> () -> item)
+                    .toList());
         }
     }
 
@@ -1309,18 +1309,18 @@ public class TagPrefix {
 
     public void setIgnoredBlock(Material material, Block... blocks) {
         this.setIgnored(material, Arrays.stream(blocks)
-                .map(block -> GTMemoizer.memoizeBlockSupplier(() -> block))
-                .collect(Collectors.toSet()));
+                .<Supplier<? extends ItemLike>>map(block -> GTMemoizer.memoizeBlockSupplier(() -> block))
+                .toList());
     }
 
     public void setIgnoredBlock(Holder<Material> material, Block... blocks) {
         this.setIgnored(material, Arrays.stream(blocks)
-                .map(block -> GTMemoizer.memoizeBlockSupplier(() -> block))
-                .collect(Collectors.toSet()));
+                .<Supplier<? extends ItemLike>>map(block -> GTMemoizer.memoizeBlockSupplier(() -> block))
+                .toList());
     }
 
     public void setIgnored(Material material) {
-        ignoredMaterials.computeIfAbsent(material, m -> new HashSet<>());
+        ignoredMaterials.computeIfAbsent(material, m -> new LinkedHashSet<>());
     }
 
     public void setIgnored(Holder<Material> material) {
