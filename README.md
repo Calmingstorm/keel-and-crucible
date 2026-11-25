@@ -14,6 +14,10 @@ Based on GregTech CEu Modern's `1.21` branch at
 [`2918b17`](https://github.com/GregTechCEu/GregTech-Modern/commit/2918b1729a102b207d56013a15571e22e600a433)
 (2026-11-22, version 8.0.0). Keel & Crucible's changes, newest first:
 
+- 2026-11-24: `8.0.0-kc.4` releases the fix below.
+- 2026-11-24: GregTech's generated recipes are the same on every boot: recycling yields and durations,
+  and the concrete solidifier's output (light concrete), no longer depend on iteration order. CI compares
+  the live recipes of two fresh JVMs (#9).
 - 2026-11-24: `8.0.0-kc.3` releases the asset audit and the two fixes below.
 - 2026-11-24: GregTech's sounds show their subtitles: their keys now match the bundled translations (#6).
 - 2026-11-24: GregTech's generated furnace and blast-furnace recipes take only GregTech's own items, so a furnace

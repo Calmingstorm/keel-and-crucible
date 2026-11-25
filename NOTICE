@@ -1,4 +1,4 @@
-Keel & Crucible 8.0.0-kc.3
+Keel & Crucible 8.0.0-kc.4
 ===========================
 
 Keel & Crucible is an independent fork of GregTech CEu Modern by the
@@ -42,6 +42,11 @@ another mod's material into GregTech's result; added GameTests (fork PR #4).
 2026-11-24: Matched GregTech's sound subtitle keys to the bundled translations,
 so subtitles show in every bundled language; added a release check (fork PR #6).
 2026-11-24: Bumped to 8.0.0-kc.3.
+2026-11-24: Made GregTech's generated recycling and unification recipes the same on every boot:
+each ingredient's materials are counted once, equal amounts are ordered by
+registry ID, and the concrete solidifier always casts light concrete; CI
+compares the live recipes of two fresh JVMs (fork PR #9).
+2026-11-24: Bumped to 8.0.0-kc.4.
 
 Embedded third-party libraries
 ------------------------------
