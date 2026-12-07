@@ -2,21 +2,30 @@ package com.gregtechceu.gtceu.data.recipe;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.GTRecipeSerializer;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.nbt.StringTagVisitor;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
-import io.netty.buffer.Unpooled;
+import com.mojang.serialization.JsonOps;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -24,10 +33,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Captures live recipe data before any GameTest can modify server state. */
@@ -49,6 +58,8 @@ public final class RecipeSnapshot {
     }
 
     private static void writeSnapshot(GameTestServer server, Path file) throws IOException {
+        var registries = server.registryAccess();
+        var ops = RegistryOps.create(JsonOps.INSTANCE, registries);
         List<Entry> entries = new ArrayList<>();
         for (Recipe<?> recipe : server.getRecipeManager().getRecipes()) {
             if (recipe instanceof GTRecipe || GTCEu.MOD_ID.equals(recipe.getId().getNamespace())) {
@@ -82,12 +93,23 @@ public final class RecipeSnapshot {
                 row.addProperty("type", entry.type());
                 row.addProperty("id", recipe.getId().toString());
                 try {
-                    // 1.20.1 recipes have no codec. Record the serializer and the exact bytes it sends to clients,
-                    // which carry every ingredient (tags expanded), result and GT recipe field.
                     var serializer = BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer());
                     if (serializer == null) throw new IllegalStateException("Unregistered recipe serializer");
-                    row.addProperty("serializer", serializer.toString());
-                    row.addProperty("network", networkBytes(recipe));
+                    // Names, not this session's numeric IDs, and tags by name, so two boots compare by content.
+                    JsonObject payload;
+                    if (recipe instanceof GTRecipe gtRecipe) {
+                        var encoded = GTRecipeSerializer.CODEC.encodeStart(ops, gtRecipe)
+                                .getOrThrow(false, message -> {});
+                        if (!(encoded instanceof JsonObject object)) {
+                            throw new IllegalStateException("GT recipe codec did not emit an object");
+                        }
+                        payload = object;
+                    } else {
+                        // 1.20.1's vanilla recipes have no codec: record what defines them.
+                        payload = vanillaPayload(recipe, registries);
+                    }
+                    if (!payload.has("type")) payload.addProperty("type", serializer.toString());
+                    row.add("recipe", canonicalize(payload));
                     if (recipe instanceof GTRecipe gtRecipe) {
                         if (entry.origin().equals("registered")) registeredGtTypes.add(entry.type());
                         row.addProperty("duration", gtRecipe.duration);
@@ -115,17 +137,49 @@ public final class RecipeSnapshot {
         Files.move(partial, file, StandardCopyOption.ATOMIC_MOVE);
     }
 
-    @SuppressWarnings({ "rawtypes", "unchecked" })
-    private static String networkBytes(Recipe<?> recipe) {
-        var buf = new FriendlyByteBuf(Unpooled.buffer());
-        try {
-            ((RecipeSerializer) recipe.getSerializer()).toNetwork(buf, recipe);
-            var bytes = new byte[buf.readableBytes()];
-            buf.readBytes(bytes);
-            return Base64.getEncoder().encodeToString(bytes);
-        } finally {
-            buf.release();
+    private static JsonObject vanillaPayload(Recipe<?> recipe, RegistryAccess registries) {
+        var json = new JsonObject();
+        json.addProperty("class", recipe.getClass().getName());
+        json.addProperty("group", recipe.getGroup());
+        var ingredients = new JsonArray();
+        for (Ingredient ingredient : recipe.getIngredients()) {
+            ingredients.add(ingredient.isEmpty() ? JsonNull.INSTANCE : ingredient.toJson());
         }
+        json.add("ingredients", ingredients);
+        json.add("result", stack(recipe.getResultItem(registries)));
+        if (recipe instanceof CraftingRecipe crafting) json.addProperty("category", crafting.category().name());
+        if (recipe instanceof ShapedRecipe shaped) {
+            json.addProperty("width", shaped.getWidth());
+            json.addProperty("height", shaped.getHeight());
+        }
+        if (recipe instanceof AbstractCookingRecipe cooking) {
+            json.addProperty("cookingTime", cooking.getCookingTime());
+            json.addProperty("experience", cooking.getExperience());
+        }
+        return json;
+    }
+
+    private static JsonObject stack(ItemStack stack) {
+        var json = new JsonObject();
+        json.addProperty("item", String.valueOf(BuiltInRegistries.ITEM.getKey(stack.getItem())));
+        json.addProperty("count", stack.getCount());
+        if (stack.getTag() != null) json.addProperty("nbt", new StringTagVisitor().visit(stack.getTag()));
+        return json;
+    }
+
+    private static JsonElement canonicalize(JsonElement value) {
+        if (value instanceof JsonObject object) {
+            var sorted = new JsonObject();
+            object.entrySet().stream().sorted(Map.Entry.comparingByKey())
+                    .forEach(entry -> sorted.add(entry.getKey(), canonicalize(entry.getValue())));
+            return sorted;
+        }
+        if (value instanceof JsonArray array) {
+            var result = new JsonArray(array.size());
+            array.forEach(element -> result.add(canonicalize(element)));
+            return result;
+        }
+        return value;
     }
 
     private static JsonObject energy(EnergyStack stack) {
