@@ -1,6 +1,8 @@
 package com.gregtechceu.gtceu.data.recipe;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.tag.TagUtil;
 
 import net.minecraft.core.BlockPos;
@@ -123,6 +125,27 @@ public class FurnaceRecipeTest {
         helper.assertTrue(smeltingChecked > 0 && blastingChecked > 0,
                 "Expected gtceu ingot/dust recipes of both types; checked " + smeltingChecked + " smelting and " +
                         blastingChecked + " blasting recipes");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void addonMaterialDustSmeltsToItsOwnIngot(GameTestHelper helper) {
+        // GregTech registers an addon material's items under the addon's namespace. The furnace fix limits inputs
+        // to GregTech's own registrations, not to the gtceu namespace, so the addon's dust must still smelt.
+        var level = helper.getLevel();
+        var material = AddonMaterialFixture.ADDON_METAL;
+        helper.assertTrue(material != null, "The addon material fixture was not registered");
+        var dust = ChemicalHelper.get(TagPrefix.dust, material);
+        var ingot = ChemicalHelper.get(TagPrefix.ingot, material);
+        helper.assertTrue(!dust.isEmpty() && !ingot.isEmpty(), "No generated dust or ingot for the addon material");
+        var dustId = BuiltInRegistries.ITEM.getKey(dust.getItem());
+        helper.assertTrue(AddonMaterialFixture.NAMESPACE.equals(dustId.getNamespace()),
+                "Expected the addon dust under " + AddonMaterialFixture.NAMESPACE + ", got " + dustId);
+        var matches = level.getRecipeManager().getRecipesFor(RecipeType.SMELTING, new SimpleContainer(dust), level);
+        helper.assertTrue(matches.stream().anyMatch(recipe -> GTCEu.MOD_ID.equals(recipe.getId().getNamespace()) &&
+                ItemStack.isSameItem(recipe.getResultItem(level.registryAccess()), ingot)),
+                "No GregTech smelting recipe turns " + dustId + " into its ingot; got " +
+                        matches.stream().map(Recipe::getId).toList());
         helper.succeed();
     }
 
