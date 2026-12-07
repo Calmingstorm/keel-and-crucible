@@ -1,0 +1,24 @@
+Keel & Crucible, Fabric 1.21.1
+==============================
+
+The inherited NOTICE records the fork, asset provenance and NeoForge
+redistribution. Its NeoForge embedded-library list does not describe this
+Fabric jar. The Fabric jar does not embed those binaries.
+
+Registrations: native K&C bootstrap facade, LGPL-3.0-only. No Registrate or
+Porting Lib source, binaries or code copied into the facade.
+
+Toma Configuration: external required mod, Fabric 1.21.1 3.1.1 (MIT as
+declared by the author). Not embedded or redistributed in the K&C artifacts.
+Maven: dev.toma.configuration:configuration-1.21.1:3.1.1-fabric
+Official install: https://modrinth.com/mod/configuration/version/TaKZNDVf
+Source branch reference: https://github.com/Toma1O6/Configuration/tree/787e0420d3b35f8f015950603e3a50c0df64fb65
+See dependency-pins.json in the corresponding Fabric source for both hashes.
+
+ModularUI Modern, brachy and contributors: LGPL version 3. The modified
+Fabric library is a required separate mod jar; K&C does not embed its classes.
+Users can replace it in mods/ with a compatible modified build. See the
+library's NOTICE, LICENSE and COPYING and the patches/build material at
+https://github.com/Calmingstorm/keel-and-crucible/tree/fabric/1.21.1/fabric/modularui
+
+Fabric API is an external required mod (Apache-2.0); it is not bundled here.

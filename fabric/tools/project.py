@@ -147,6 +147,8 @@ def derive(path, raw, entry):
     text = raw.decode('utf-8')
     if kind in ('java', 'slice', 'override'):
         check_loader(text, entry['loader_imports'])
+    if kind == 'java' and 'source_sha256' in entry and sha(raw) != entry['source_sha256']:
+        raise Reject('TOUCHED_PINNED_SOURCE: changed Java input; review the projection')
     if kind == 'review-only':
         if sha(raw) != entry['source_sha256']:
             raise Reject('UNREVIEWED_OMISSION: changed input')

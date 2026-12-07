@@ -1,0 +1,22 @@
+{
+  "modularui-source": {
+    "url": "https://maven.gtceu.com/brachy/modularui/modularui-mc1.21.1/3.3.1-SNAPSHOT/modularui-mc1.21.1-3.3.1-20261114.051318-8-sources.jar",
+    "sha256": "4ed1e3e34dfd658dc856c9d5110b28da3ffb720824333a6f4953df3adb90b116"
+  },
+  "configuration-maven": {
+    "url": "https://repo.repsy.io/mvn/toma/public/dev/toma/configuration/configuration-1.21.1/3.1.1-fabric/configuration-1.21.1-3.1.1-fabric.jar",
+    "sha256": "20a6d4cb1a6a6ecf88859c56b8b6659a0432d9ce00628db11da72d3509f922fe"
+  },
+  "configuration-modrinth": {
+    "url": "https://cdn.modrinth.com/data/3WjjSM5O/versions/TaKZNDVf/configuration-fabric-1.21.1-3.1.1.jar",
+    "sha256": "75afb459040f5d4b3b5d6aaa19f3296d11c344faaaeae85677b4f7984d066242"
+  },
+  "evalex": {
+    "url": "https://repo.maven.apache.org/maven2/com/ezylang/EvalEx/3.6.0/EvalEx-3.6.0.jar",
+    "sha256": "b80b549e22727f45b62c71efd1d03d46807b86f012cc3001f0d101965bf2dc2c"
+  },
+  "fabric-api": {
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.19+1.21.1/fabric-api-0.116.19+1.21.1.jar",
+    "sha256": "45eaea339da225d036151f1781566fd57359679f565e4677e040e448617db86d"
+  }
+}

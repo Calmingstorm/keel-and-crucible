@@ -5,7 +5,12 @@
   "name": "Keel & Crucible Fabric GameTests",
   "environment": "server",
   "entrypoints": {
-    "fabric-gametest": ["com.gregtechceu.gtceu.fabric.gametest.BootstrapGameTest"]
+    "main": ["com.gregtechceu.gtceu.fabric.gametest.RegistrationFixtures"],
+    "fabric-gametest": [
+      "com.gregtechceu.gtceu.fabric.gametest.BootstrapGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.ConfigurationGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.RegistrationGameTest"
+    ]
   },
   "depends": {
     "gtceu": "*",

@@ -6,3 +6,4 @@ pluginManagement {
 }
 
 rootProject.name = 'keel-and-crucible-fabric'
+include 'modularui'

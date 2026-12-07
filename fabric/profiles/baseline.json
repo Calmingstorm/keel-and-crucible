@@ -162,6 +162,47 @@
       "id": "lang.string-map",
       "kind": "resource",
       "output": "resources/assets/gtceu/lang/zh_cn.json"
+    },
+    "src/main/java/com/gregtechceu/gtceu/config/ConfigHolder.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/config/ConfigHolder.java",
+      "source_sha256": "4250e4a38904e825c60ca531ac767e1c8658bb0249b72c707049f965bbf443f2",
+      "rules": [
+        {
+          "id": "f06.config.fabric-mod-id-import",
+          "match": "import com.gregtechceu.gtceu.GTCEu;",
+          "replace": "import com.gregtechceu.gtceu.fabric.GTFabric;"
+        },
+        {
+          "id": "f06.config.drop-unused-api-import",
+          "match": "import com.gregtechceu.gtceu.api.GTCEuAPI;",
+          "replace": ""
+        },
+        {
+          "id": "f06.config.use-common-bloom-enum",
+          "match": "import com.gregtechceu.gtceu.client.bloom.BloomType;",
+          "replace": ""
+        },
+        {
+          "id": "f06.config.fabric-mod-id",
+          "match": "@Config(id = GTCEu.MOD_ID)",
+          "replace": "@Config(id = GTFabric.MOD_ID)"
+        }
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/client/bloom/BloomType.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/config/BloomType.java",
+      "source_sha256": "618e6c562974032be835062be98c4b5830a7b33969469dd3ec4f36ff18f93c54",
+      "rules": [
+        {
+          "id": "f06.config.relocate-bloom-enum",
+          "match": "package com.gregtechceu.gtceu.client.bloom;",
+          "replace": "package com.gregtechceu.gtceu.config;"
+        }
+      ]
     }
   }
 }

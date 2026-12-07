@@ -1,0 +1,75 @@
+plugins { id 'fabric-loom' }
+
+group = 'com.gregtechceu.gtceu.fabric'
+version = '3.3.1-kc.1'
+base.archivesName = 'modularui-fabric-1.21.1'
+
+repositories { mavenCentral() }
+
+def evalEx = 'com.ezylang:EvalEx:3.6.0'
+configurations { pinnedEvalEx }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabricLoaderVersion}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabricApiVersion}"
+    api(evalEx) { transitive = false }
+    include(evalEx) { transitive = false }
+    pinnedEvalEx(evalEx) { transitive = false }
+    compileOnly 'org.jetbrains:annotations:26.0.1'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+    compileOnly 'com.google.j2objc:j2objc-annotations:3.0.0'
+    compileOnly 'org.projectlombok:lombok:1.18.38'
+    annotationProcessor 'org.projectlombok:lombok:1.18.38'
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+loom {
+    accessWidenerPath = file('src/main/resources/modularui.fabric.accesswidener')
+    mixin.useLegacyMixinAp = false
+}
+
+def sourcesJar = layout.buildDirectory.file('pinned/modularui-sources.jar')
+def fetchSource = tasks.register('fetchPinnedSource', Exec) {
+    inputs.files(rootProject.file('tools/pinned_inputs.py'), rootProject.file('dependency-pins.json'))
+    outputs.file(sourcesJar)
+    // Validate cached bytes too; never accept a changed snapshot under the old name.
+    outputs.upToDateWhen { false }
+    commandLine 'python3', rootProject.file('tools/pinned_inputs.py'), 'fetch', 'modularui-source', sourcesJar.get().asFile
+}
+def projection = layout.buildDirectory.dir('projection')
+def projectUi = tasks.register('projectModularUI', Exec) {
+    dependsOn fetchSource
+    inputs.file(sourcesJar)
+    inputs.files(fileTree('tools') { include '*.py' })
+    outputs.dir(projection)
+    environment 'PYTHONDONTWRITEBYTECODE', '1'
+    environment 'PYTHONUTF8', '1'
+    commandLine 'python3', 'tools/project_mui.py', projection.get().dir('java').asFile,
+        projection.get().dir('resources').asFile
+}
+sourceSets.main.java.srcDir(projectUi.map { projection.get().dir('java') })
+sourceSets.main.resources.srcDir(projectUi.map { projection.get().dir('resources') })
+
+def verifyEvalEx = tasks.register('verifyPinnedEvalEx', Exec) {
+    doFirst {
+        commandLine 'python3', rootProject.file('tools/pinned_inputs.py'), 'verify', 'evalex', configurations.pinnedEvalEx.singleFile
+    }
+}
+tasks.named('compileJava') { dependsOn verifyEvalEx }
+tasks.named('remapJar') { dependsOn verifyEvalEx }
+
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+    from('.') { include 'LICENSE', 'COPYING', 'NOTICE', 'licenses/**' }
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    dirPermissions { unix('755') }
+    filePermissions { unix('644') }
+}
+tasks.named('check') { dependsOn tasks.named('validateAccessWidener') }

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "modularui",
+  "version": "${version}",
+  "name": "ModularUI (Keel & Crucible Fabric port)",
+  "description": "Fabric projection of brachy's ModularUI Modern 1.21.1 snapshot.",
+  "authors": ["brachy and ModularUI contributors"],
+  "contact": { "sources": "https://github.com/Calmingstorm/keel-and-crucible/tree/fabric/1.21.1/fabric/modularui" },
+  "license": "LGPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["brachy.modularui.ModularUI"],
+    "client": ["brachy.modularui.client.ModularUIClient"]
+  },
+  "mixins": ["modularui.mixins.json"],
+  "accessWidener": "modularui.fabric.accesswidener",
+  "depends": {
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabricloader": ">=0.16.14",
+    "fabric-api": ">=0.116.19+1.21.1"
+  }
+}
