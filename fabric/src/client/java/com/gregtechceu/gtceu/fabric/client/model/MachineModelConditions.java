@@ -48,7 +48,7 @@ final class MachineModelConditions {
             }
             checks.add(state -> pair[1].equals(value(state, pair[0])));
         }
-        return state -> checks.stream().allMatch(condition -> condition.test(state));
+        return combine(checks, true);
     }
 
     static Predicate<Map<String, String>> multipart(JsonObject when) {
@@ -61,8 +61,7 @@ final class MachineModelConditions {
                 checks.add(multipart(GsonHelper.convertToJsonObject(term, operator)));
             }
             if (checks.isEmpty()) throw new JsonParseException("Empty machine multipart " + operator);
-            return operator.equals("AND") ? state -> checks.stream().allMatch(condition -> condition.test(state)) :
-                    state -> checks.stream().anyMatch(condition -> condition.test(state));
+            return combine(checks, operator.equals("AND"));
         }
         List<Predicate<Map<String, String>>> checks = new ArrayList<>();
         for (var entry : when.entrySet()) {
@@ -76,7 +75,17 @@ final class MachineModelConditions {
                 return actual != null && options.contains(actual) != invert;
             });
         }
-        return state -> checks.stream().allMatch(condition -> condition.test(state));
+        return combine(checks, true);
+    }
+
+    private static Predicate<Map<String, String>> combine(List<Predicate<Map<String, String>>> checks, boolean all) {
+        if (checks.size() == 1) return checks.getFirst();
+        return state -> {
+            for (var check : checks) {
+                if (check.test(state) != all) return !all;
+            }
+            return all;
+        };
     }
 
     private static String value(Map<String, String> state, String key) {

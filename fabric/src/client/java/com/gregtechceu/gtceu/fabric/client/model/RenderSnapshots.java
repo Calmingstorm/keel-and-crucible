@@ -24,6 +24,6 @@ public final class RenderSnapshots {
         BlockState state = level.getBlockState(pos);
         // blockChanged dirties sections that sample this position, including diagonal CTM neighbors at Y/X/Z borders.
         // setBlocksDirty(pos, old, new) is not interchangeable: it can skip identical vanilla blockstates.
-        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
     }
 }

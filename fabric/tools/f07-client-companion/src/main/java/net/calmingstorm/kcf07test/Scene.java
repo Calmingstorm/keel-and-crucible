@@ -54,7 +54,7 @@ public final class Scene implements ModInitializer {
     private static final Block MUFFLER = plain("muffler");
     private static final Block EBF = register("ebf", new SnapshotBlock(BlockBehaviour.Properties.of()));
     private static final Block TANK = register("tank", new Block(BlockBehaviour.Properties.of().noOcclusion()));
-    private static final Block PIPE = register("pipe", new SnapshotBlock(BlockBehaviour.Properties.of().noOcclusion()));
+    static final Block PIPE = register("pipe", new SnapshotBlock(BlockBehaviour.Properties.of().noOcclusion()));
     private static final BlockEntityType<SnapshotEntity> ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             id("scene_snapshot"), BlockEntityType.Builder.of(SnapshotEntity::new, EBF, PIPE).build(null));
     static final Item EBF_ITEM = registerItem("ebf", new BlockItem(EBF, new Item.Properties()));
@@ -143,6 +143,8 @@ public final class Scene implements ModInitializer {
 
         SnapshotEntity(BlockPos pos, BlockState state) { super(ENTITY, pos, state); }
         @Override public BlockRenderSnapshot renderSnapshot() { return snapshot; }
+        // Fabric mixes a concrete compatibility method into BlockEntity; it wins over the interface default.
+        @Override public BlockRenderSnapshot getRenderData() { return renderSnapshot(); }
         String mode() { return mode; }
 
         boolean valid(String value) {

@@ -174,7 +174,7 @@ def run_tints(run):
         run.cmd(f'item replace entity @s hotbar.{slot} with kc_f07_test:{item}')
         time.sleep(.20)
     # Vanilla creative camera has gravity, unlike the spectator poses. Stand on top of the platform.
-    run.photo('item-tint', '0.5 100 -7 0 0', gamemode='creative', hide_hud=False)
+    run.photo('item-tint', '0.5 100 -6.5 0 0', gamemode='creative', hide_hud=False)
 
 
 def main():

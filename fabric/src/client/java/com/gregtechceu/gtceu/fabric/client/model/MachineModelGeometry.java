@@ -123,7 +123,7 @@ record MachineModelGeometry(@Nullable JsonArray elements, BlendMode blend) {
         void emit(QuadEmitter emitter, int paintColor) {
             emitter.fromVanilla(quad, material, cull);
             if (light != 0) emitter.lightmap(light, light, light, light);
-            if (paintColor != -1 && quad.getTintIndex() == 1) {
+            if (paintColor != -1 && (quad.getTintIndex() == 1 || quad.getTintIndex() == -111)) {
                 int argb = 0xff000000 | paintColor;
                 emitter.color(argb, argb, argb, argb).colorIndex(-1);
             }

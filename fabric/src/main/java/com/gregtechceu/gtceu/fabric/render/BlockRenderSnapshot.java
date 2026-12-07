@@ -45,7 +45,7 @@ public record BlockRenderSnapshot(Map<String, String> properties, int paintColor
                         boolean renderPlate) {
 
         public Cover(@Nullable ResourceLocation model, @Nullable BlockState facade) {
-            this(model, facade, null, null, facade == null);
+            this(model, facade, null, null, facade == null || facade.canOcclude());
         }
     }
 }
