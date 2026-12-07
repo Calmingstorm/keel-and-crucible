@@ -31,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.WeakHashMap;
 
 @PrefixGameTestTemplate(false)
@@ -73,9 +74,9 @@ public class EnergyBoundaryTest {
             var furnace = placeFurnace(helper, MIDDLE);
 
             pushFe(helper, LEFT, east, packet);
-            helper.assertValueEqual(furnace.energyContainer.getEnergyStored(), 0L,
+            assertValueEqual(helper, furnace.energyContainer.getEnergyStored(), 0L,
                     "EU in directly adjacent LV furnace");
-            helper.assertValueEqual(source.getEnergyStored(), packet, "FE in the adjacent source");
+            assertValueEqual(helper, source.getEnergyStored(), packet, "FE in the adjacent source");
 
             furnace = placeFurnace(helper, RIGHT);
             helper.setBlock(MIDDLE, GTMachines.ENERGY_CONVERTER_1A[GTValues.LV].getBlock());
@@ -86,15 +87,15 @@ public class EnergyBoundaryTest {
 
             pushFe(helper, LEFT, east, packet);
             trait.serverTick();
-            helper.assertValueEqual(trait.getEnergyStored(), 0L, "EU in the disabled FE-to-EU converter");
-            helper.assertValueEqual(furnace.energyContainer.getEnergyStored(), 0L, "EU behind the disabled converter");
-            helper.assertValueEqual(source.getEnergyStored(), packet, "FE in the source with the converter disabled");
+            assertValueEqual(helper, trait.getEnergyStored(), 0L, "EU in the disabled FE-to-EU converter");
+            assertValueEqual(helper, furnace.energyContainer.getEnergyStored(), 0L, "EU behind the disabled converter");
+            assertValueEqual(helper, source.getEnergyStored(), packet, "FE in the source with the converter disabled");
 
             settings.enableFEConverters = true;
             pushFe(helper, LEFT, east, packet);
             trait.serverTick();
-            helper.assertValueEqual(source.getEnergyStored(), 0, "FE in the source after a successful push");
-            helper.assertValueEqual(furnace.energyContainer.getEnergyStored(), LV, "EU delivered to the LV furnace");
+            assertValueEqual(helper, source.getEnergyStored(), 0, "FE in the source after a successful push");
+            assertValueEqual(helper, furnace.energyContainer.getEnergyStored(), LV, "EU delivered to the LV furnace");
         });
         helper.succeed();
     }
@@ -108,8 +109,8 @@ public class EnergyBoundaryTest {
             var sink = placeFixture(helper, MIDDLE, new EnergyStorage(packet, packet, 0));
             var hatch = placeDynamo(helper, east);
             hatch.energyContainer.serverTick();
-            helper.assertValueEqual(sink.getEnergyStored(), 0, "FE in the sink with both settings off");
-            helper.assertValueEqual(hatch.energyContainer.getEnergyStored(), LV,
+            assertValueEqual(helper, sink.getEnergyStored(), 0, "FE in the sink with both settings off");
+            assertValueEqual(helper, hatch.energyContainer.getEnergyStored(), LV,
                     "EU in the dynamo with both settings off");
 
             settings.nativeEUToFE = true;
@@ -122,15 +123,15 @@ public class EnergyBoundaryTest {
             settings.nativeEUToFE = false;
             helper.assertTrue(GTCapabilityHelper.getEnergyContainer(helper.getLevel(), sinkPos, side) == null,
                     "Disabled native conversion still exposes the EU bridge");
-            helper.assertValueEqual(bridge.acceptEnergyFromNetwork(side, LV, 1), 0L,
+            assertValueEqual(helper, bridge.acceptEnergyFromNetwork(side, LV, 1), 0L,
                     "amperage accepted by stale bridge");
-            helper.assertValueEqual(bridge.changeEnergy(LV), 0L, "EU accepted by stale bridge changeEnergy");
-            helper.assertValueEqual(sink.getEnergyStored(), 0, "FE in the sink after using the stale bridge");
+            assertValueEqual(helper, bridge.changeEnergy(LV), 0L, "EU accepted by stale bridge changeEnergy");
+            assertValueEqual(helper, sink.getEnergyStored(), 0, "FE in the sink after using the stale bridge");
 
             settings.nativeEUToFE = true;
             hatch.energyContainer.serverTick();
-            helper.assertValueEqual(sink.getEnergyStored(), packet, "FE delivered to the adjacent sink");
-            helper.assertValueEqual(hatch.energyContainer.getEnergyStored(), 0L, "EU remaining in the dynamo");
+            assertValueEqual(helper, sink.getEnergyStored(), packet, "FE delivered to the adjacent sink");
+            assertValueEqual(helper, hatch.energyContainer.getEnergyStored(), 0L, "EU remaining in the dynamo");
         });
         helper.succeed();
     }
@@ -156,19 +157,19 @@ public class EnergyBoundaryTest {
             settings.enableFEConverters = false;
             trait.setEnergyStored(LV); // Model energy saved before the converter was disabled.
             hatch.energyContainer.serverTick();
-            helper.assertValueEqual(euInput.changeEnergy(LV), 0L, "EU accepted by stale converter capability");
+            assertValueEqual(helper, euInput.changeEnergy(LV), 0L, "EU accepted by stale converter capability");
             trait.serverTick();
-            helper.assertValueEqual(sink.getEnergyStored(), 0, "FE in the sink behind the disabled converter");
-            helper.assertValueEqual(trait.getEnergyStored(), LV, "EU retained by the disabled converter");
-            helper.assertValueEqual(hatch.energyContainer.getEnergyStored(), LV, "EU retained by the dynamo");
+            assertValueEqual(helper, sink.getEnergyStored(), 0, "FE in the sink behind the disabled converter");
+            assertValueEqual(helper, trait.getEnergyStored(), LV, "EU retained by the disabled converter");
+            assertValueEqual(helper, hatch.energyContainer.getEnergyStored(), LV, "EU retained by the dynamo");
 
             settings.enableFEConverters = true;
             trait.setEnergyStored(0);
             hatch.energyContainer.serverTick();
-            helper.assertValueEqual(trait.getEnergyStored(), LV, "EU delivered by the dynamo to the enabled converter");
+            assertValueEqual(helper, trait.getEnergyStored(), LV, "EU delivered by the dynamo to the enabled converter");
             trait.serverTick();
-            helper.assertValueEqual(sink.getEnergyStored(), packet, "FE delivered by the enabled converter");
-            helper.assertValueEqual(trait.getEnergyStored(), 0L, "EU remaining in the enabled converter");
+            assertValueEqual(helper, sink.getEnergyStored(), packet, "FE delivered by the enabled converter");
+            assertValueEqual(helper, trait.getEnergyStored(), 0L, "EU remaining in the enabled converter");
         });
         helper.succeed();
     }
@@ -216,5 +217,11 @@ public class EnergyBoundaryTest {
         if (target != null) {
             source.extractEnergy(target.receiveEnergy(source.extractEnergy(limit, true), false), false);
         }
+    }
+
+    // 1.20.1's GameTestHelper has no assertValueEqual; same check and message as the 1.21 helper.
+    private static void assertValueEqual(GameTestHelper helper, Object actual, Object expected, String name) {
+        helper.assertTrue(Objects.equals(actual, expected),
+                "Expected " + name + " to be " + expected + ", but was " + actual);
     }
 }
