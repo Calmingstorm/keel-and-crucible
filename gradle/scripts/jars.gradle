@@ -36,7 +36,7 @@ sourcesJar {
 }
 
 base {
-    archivesName = "keel-and-crucible-${libs.versions.minecraft.get()}"
+    archivesName = "keel-and-crucible-neoforge-${libs.versions.minecraft.get()}"
 }
 
 afterEvaluate {
