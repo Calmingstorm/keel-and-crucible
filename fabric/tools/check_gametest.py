@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Reject a missing/incomplete Fabric 1.21.1 vanilla GameTest XML report."""
+
+import argparse
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+EXPECTED = {
+    'bootstrapgametest.commoninit',
+    'bootstrapgametest.requiredresourceinjection',
+    'bootstrapgametest.widenedcraftinginput',
+}
+
+
+def verify(path):
+    cases = ET.parse(path).findall('.//testcase')
+    seen = set()
+    for case in cases:
+        name = case.attrib['name']
+        if name in seen:
+            raise ValueError(f'duplicate GameTest result: {name}')
+        seen.add(name)
+        if any(case.find(tag) is not None for tag in ('failure', 'error', 'skipped')):
+            raise ValueError(f'GameTest did not pass: {name}')
+    if missing := EXPECTED - seen:
+        raise ValueError(f'missing GameTest results: {sorted(missing)}')
+    return sorted(seen)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('report', type=Path)
+    try:
+        cases = verify(parser.parse_args().report)
+    except (OSError, ValueError, KeyError, ET.ParseError) as exc:
+        parser.exit(1, f'GameTest verification failed: {exc}\n')
+    print(f'Fabric dedicated GameTests passed ({len(cases)}): {", ".join(cases)}')

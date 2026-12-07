@@ -1,0 +1,172 @@
+{
+  "baseline": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
+  "native_commit": "ba1e475974ed4c489ef77a22e28452538cbda248",
+  "entries": {
+    "src/main/java/com/gregtechceu/gtceu/api/block/property/GTBlockStateProperties.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/block/property/GTBlockStateProperties.java",
+      "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/capability/recipe/FluidRecipeCapability.java": {
+      "kind": "slice",
+      "loader_imports": [
+        "net.neoforged.neoforge.fluids.FluidStack",
+        "net.neoforged.neoforge.fluids.crafting.*"
+      ],
+      "output": "fixtureJava/net/calmingstorm/kcproof/replay/FluidRecipeCapability.java",
+      "outside_sha256": "f098379efb637119cd7b7e41f7ee5601d8802a846034b0531042e5d1cb773262",
+      "prefix": "package net.calmingstorm.kcproof.replay;\n\nimport static net.calmingstorm.kcproof.replay.ReplayFixture.*;\nimport net.calmingstorm.kcproof.compat.FluidStack;\nimport it.unimi.dsi.fastutil.objects.*;\nimport java.util.*;\n\npublic final class FluidRecipeCapability {\n    public static final Object CAP = new Object();\n    ",
+      "required_imports": [
+        {
+          "id": "fluid.import.compat-stack",
+          "match": "import net.neoforged.neoforge.fluids.FluidStack;"
+        },
+        {
+          "id": "fluid.import.excluded-crafting-wildcard",
+          "match": "import net.neoforged.neoforge.fluids.crafting.*;"
+        }
+      ],
+      "rules": [
+        {
+          "id": "fluid.group-inputs.public",
+          "match": "public static List<? extends Object2LongMap<FluidStack>> getInputContentsByGroup(IRecipeCapabilityHolder holder) {",
+          "method": true
+        },
+        {
+          "id": "fluid.group-inputs.collect",
+          "match": "private static void addHandlersContentsToGroup(Object2LongOpenHashMap<FluidStack> inventory, List<IRecipeHandler<?>> handlers) {",
+          "method": true
+        }
+      ],
+      "scope": "Grouping methods only; the existing crafting wildcard is admitted for reviewed excluded code, never emitted"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/capability/recipe/ItemRecipeCapability.java": {
+      "id": "scope.outside-spike",
+      "kind": "review-only",
+      "reason": "Item counterpart; not compiled or behavior-tested here",
+      "source_sha256": "6725082ce522e9676e4e74f845ddfe7d166cc02620bcf3a06410e00c136ce7f2"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/machine/trait/recipe/RecipeHandlerGroup.java": {
+      "id": "scope.outside-spike",
+      "kind": "review-only",
+      "reason": "Production group implementation outside fixture scope",
+      "source_sha256": "113dc568b7e44aed0836dd64dccf6c16a3efe9871894c250e6bdf3ca2ce2d697"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/transfer/fluid/CustomFluidTank.java": {
+      "kind": "java",
+      "loader_imports": [
+        "net.neoforged.neoforge.common.util.INBTSerializable",
+        "net.neoforged.neoforge.fluids.FluidStack",
+        "net.neoforged.neoforge.fluids.capability.templates.FluidTank"
+      ],
+      "output": "fixtureJava/com/gregtechceu/gtceu/api/transfer/fluid/CustomFluidTank.java",
+      "rules": [
+        {
+          "id": "tank.import.INBTSerializable",
+          "match": "import net.neoforged.neoforge.common.util.INBTSerializable;",
+          "replace": "import net.calmingstorm.kcproof.compat.INBTSerializable;"
+        },
+        {
+          "id": "tank.import.FluidStack",
+          "match": "import net.neoforged.neoforge.fluids.FluidStack;",
+          "replace": "import net.calmingstorm.kcproof.compat.FluidStack;"
+        },
+        {
+          "id": "tank.import.FluidTank",
+          "match": "import net.neoforged.neoforge.fluids.capability.templates.FluidTank;",
+          "replace": "import net.calmingstorm.kcproof.compat.FluidTank;"
+        },
+        {
+          "id": "tank.remove-accessor-annotations-imports",
+          "match": "import lombok.Getter; import lombok.Setter; import org.jetbrains.annotations.NotNull;",
+          "replace": ""
+        },
+        {
+          "id": "tank.expand-listener-accessors",
+          "match": "@Getter @Setter protected @NotNull Runnable onContentsChanged = () -> {};",
+          "replace": "protected Runnable onContentsChanged = () -> {};\n\n    public Runnable getOnContentsChanged() { return onContentsChanged; }\n\n    public void setOnContentsChanged(Runnable listener) { onContentsChanged = listener; }"
+        }
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/transfer/fluid/IFluidHandlerModifiable.java": {
+      "kind": "java",
+      "loader_imports": [
+        "net.neoforged.neoforge.fluids.FluidStack",
+        "net.neoforged.neoforge.fluids.capability.IFluidHandler"
+      ],
+      "output": "fixtureJava/com/gregtechceu/gtceu/api/transfer/fluid/IFluidHandlerModifiable.java",
+      "rules": [
+        {
+          "id": "tank.import.FluidStack",
+          "match": "import net.neoforged.neoforge.fluids.FluidStack;",
+          "replace": "import net.calmingstorm.kcproof.compat.FluidStack;"
+        },
+        {
+          "id": "tank.import.IFluidHandler",
+          "match": "import net.neoforged.neoforge.fluids.capability.IFluidHandler;",
+          "replace": "import net.calmingstorm.kcproof.compat.IFluidHandler;"
+        }
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/GTMachines.java": {
+      "id": "scope.outside-spike",
+      "kind": "review-only",
+      "reason": "Production machine registration outside scope",
+      "source_sha256": "12f6ed0774d22764a593890393549438ba6b05517c7f28be797b88fdd47d62cf"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/machine/trait/LatheRecipeLogic.java": {
+      "kind": "slice",
+      "loader_imports": [],
+      "output": "fixtureJava/net/calmingstorm/kcproof/replay/LatheRecipeLogic.java",
+      "outside_sha256": "e4509580b7ebbd6d701bef95ae2fd7d94227e987dce5bb7571f2544e68558f31",
+      "prefix": "package net.calmingstorm.kcproof.replay;\n\nimport static net.calmingstorm.kcproof.replay.ReplayFixture.*;\n\n\npublic final class LatheRecipeLogic extends RecipeLogic {\n    ",
+      "required_imports": [],
+      "rules": [
+        {
+          "id": "lathe.lubricated-marker",
+          "match": "public static final String LUBRICATED_ROD = \"lubricated_rod\";"
+        },
+        {
+          "id": "lathe.marker-check",
+          "match": "private static boolean isLubricatedRod(GTRecipe recipe) {",
+          "method": true
+        },
+        {
+          "id": "lathe.find-hook",
+          "match": "@Override public void findAndHandleRecipe() {",
+          "method": true
+        }
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/machine/trait/customlogic/FormingPressLogic.java": {
+      "id": "scope.outside-spike",
+      "kind": "review-only",
+      "reason": "Production forming press outside scope",
+      "source_sha256": "4b619ce005e1b47e057a80d5dda34f22bc5a361f68fc4f575ca2b5aed726ea4e"
+    },
+    "src/main/java/com/gregtechceu/gtceu/integration/jade/provider/GTFluidStorageProvider.java": {
+      "id": "jade.quantum-creative.display-policy",
+      "kind": "override",
+      "loader_imports": [
+        "net.neoforged.neoforge.fluids.FluidStack"
+      ],
+      "output": "fixtureJava/net/calmingstorm/kcproof/replay/TankDisplayPolicy.java",
+      "owned": "owned/fixtures/TankDisplayPolicy-baseline.java",
+      "owned_sha256": "f0f5c2669096dfdee33269fa8914b268fd73b5b0e88dd0a46ecd71499d0ebea8",
+      "scope": "Quantum/Creative display policy only; no shipped Jade integration",
+      "source_sha256": "e5ef9dc1d52cb66fed7609176e9eff5760bae83a9b44179d0d032ebdde53058c"
+    },
+    "src/main/java/com/gregtechceu/gtceu/utils/GTMath.java": {
+      "id": "scope.outside-spike",
+      "kind": "review-only",
+      "reason": "Production arithmetic helper outside scope",
+      "source_sha256": "3db6d5711decaab7ca1f2324b0cc2fe07aa4c24691ebf17b117ae9ff54fce6a2"
+    },
+    "src/main/resources/assets/gtceu/lang/zh_cn.json": {
+      "id": "lang.string-map",
+      "kind": "resource",
+      "output": "resources/assets/gtceu/lang/zh_cn.json"
+    }
+  }
+}

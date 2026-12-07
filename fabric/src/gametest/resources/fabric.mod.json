@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "gtceu_fabric_gametest",
+  "version": "1.0.0",
+  "name": "Keel & Crucible Fabric GameTests",
+  "environment": "server",
+  "entrypoints": {
+    "fabric-gametest": ["com.gregtechceu.gtceu.fabric.gametest.BootstrapGameTest"]
+  },
+  "depends": {
+    "gtceu": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

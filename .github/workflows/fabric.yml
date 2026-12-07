@@ -1,0 +1,46 @@
+name: Fabric 1.21.1
+
+on:
+  pull_request:
+    branches: [fabric/1.21.1]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fabric-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fabric:
+    # Campaign task branches live in this repository. Do not run external-fork code on this runner.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, server-2]
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: fabric
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the projector checks the reviewed native commit's Git objects
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21.0.13+9'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Build, inspect the remapped JAR, and run dedicated GameTests
+        run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyGameTests
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fabric-bootstrap-evidence
+          path: |
+            fabric/build/gametest.xml
+            fabric/build/test-results/test/*.xml
+            fabric/build/run/gameTest/logs/latest.log
+            fabric/build/projection/ledger.json
+          if-no-files-found: ignore
+          retention-days: 7
