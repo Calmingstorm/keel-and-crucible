@@ -15,6 +15,8 @@ Based on GregTech CEu Modern's `1.20.1` branch at
 [`6b8af7f`](https://github.com/GregTechCEu/GregTech-Modern/commit/6b8af7f259aad70ec3c19ee56363c6e86165c59d)
 (2026-11-21, version 8.0.0). Keel & Crucible's changes, newest first:
 
+- 2026-11-23: an energy converter moves no energy while `compat.energy.enableFEConverters` is off (upstream
+  only drops its recipes, so a converter placed by command or carried in still bridged Forge Energy into GregTech).
 - 2026-11-23: its own name, version (`8.0.0-kc.1`), jar name, links and build workflow (the formatting check
   compares against this repository's `main`); upstream's project automation (publishing, labels, issue templates,
   code owners) removed.
