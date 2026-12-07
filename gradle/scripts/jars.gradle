@@ -1,3 +1,18 @@
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.named('jar', Jar) {
+    from(rootDir) { include 'LICENSE', 'COPYING', 'NOTICE', 'licenses/**' }
+}
+
+// Stage exactly the distributable NeoForge jar, never sources/slim/dev artifacts.
+tasks.register('stageReleaseJar', Sync) {
+    from tasks.named('jar', Jar).flatMap { it.archiveFile }
+    into layout.buildDirectory.dir('release')
+}
+
 tasks.register('slimJar', Jar) {
     dependsOn("classes")
     archiveClassifier = "dev-slim"

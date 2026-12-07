@@ -21,9 +21,13 @@ repositories {
         }
     }
 
-    maven {
+    def gtceuMaven = maven {
         name = 'GTCEu Maven'
         url = 'https://maven.gtceu.com'
+    }
+    exclusiveContent {
+        forRepositories(gtceuMaven)
+        filter { includeGroup('brachy.modularui') }
     }
 
     maven { // JEI
