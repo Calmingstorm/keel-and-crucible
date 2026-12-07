@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "gtceu",
+  "version": "${version}",
+  "name": "Keel & Crucible",
+  "description": "Fabric bootstrap for Keel & Crucible. Not a gameplay release.",
+  "license": "LGPL-3.0-only",
+  "contact": {
+    "sources": "https://github.com/Calmingstorm/keel-and-crucible",
+    "issues": "https://github.com/Calmingstorm/keel-and-crucible/issues"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.gregtechceu.gtceu.fabric.GTFabric"],
+    "client": ["com.gregtechceu.gtceu.fabric.GTFabricClient"]
+  },
+  "mixins": [
+    "gtceu.fabric.mixins.json",
+    { "config": "gtceu.fabric.client.mixins.json", "environment": "client" }
+  ],
+  "accessWidener": "gtceu.fabric.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": ">=0.116.19+1.21.1"
+  }
+}

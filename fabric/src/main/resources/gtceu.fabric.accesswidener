@@ -1,0 +1,3 @@
+accessWidener v2 named
+# Narrow translation of the 1.21.1 root AT entry used by DummyCraftingInput.
+accessible method net/minecraft/world/item/crafting/CraftingInput <init> (IILjava/util/List;)V

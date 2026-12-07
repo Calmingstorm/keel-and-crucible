@@ -1,0 +1,122 @@
+import net.fabricmc.loom.LoomGradleExtension
+import net.fabricmc.loom.api.mappings.layered.MappingsNamespace
+
+plugins {
+    id 'fabric-loom' version '1.10.5'
+}
+
+group = 'com.gregtechceu.gtceu'
+version = '8.0.0-kc.4'
+base.archivesName = 'keel-and-crucible-fabric-1.21.1'
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+loom {
+    splitEnvironmentSourceSets()
+    accessWidenerPath = file('src/main/resources/gtceu.fabric.accesswidener')
+    // Loom remaps the Mixin targets/selectors directly; no legacy annotation processor/refmap.
+    mixin.useLegacyMixinAp = false
+    mods {
+        gtceu {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+def gameTestReport = layout.buildDirectory.file('gametest.xml')
+fabricApi.configureTests {
+    createSourceSet = true
+    modId = 'gtceu_fabric_gametest'
+    enableGameTests = true
+    enableClientGameTests = false
+    clearRunDirectory = true
+    eula = true // disposable GameTest world only
+}
+loom.runs.named('client') { runDir 'build/run/client' }
+loom.runs.named('server') { runDir 'build/run/server' }
+loom.runs.named('gameTest') {
+    name 'Fabric dedicated GameTest'
+    vmArg '-Xmx2G'
+    vmArg '-Dmixin.debug.countInjections=true'
+    vmArg "-Dfabric-api.gametest.report-file=${gameTestReport.get().asFile}"
+}
+tasks.named('runGameTest') {
+    doFirst { delete gameTestReport.get().asFile }
+}
+
+def projection = layout.buildDirectory.dir('projection')
+def projectSource = tasks.register('projectSource', Exec) {
+    outputs.dir projection
+    // Check the canonical HEAD/index/worktree on every build. A cache hit must not bypass review.
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/baseline.json',
+            '--out', projection.get().asFile
+}
+sourceSets.main.java.srcDir(projectSource.map { projection.get().dir('java') })
+sourceSets.main.resources.srcDir(projectSource.map { projection.get().dir('resources') })
+
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+    from('..') { include 'NOTICE', 'LICENSE', 'COPYING', 'licenses/**' }
+    from('../src/main/resources') {
+        include 'assets/gtceu/textures/font/LICENSE.txt',
+                'assets/gtceu/textures/font/ascii_mono.png',
+                'assets/gtceu/textures/font/nonlatin_european_mono.png',
+                'assets/gtceu/font/monocraft.json',
+                'assets/gtceu/font/include/monocraft.json',
+                'assets/gtceu/font/include/mono_space.json'
+    }
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    dirPermissions { unix('755') }
+    filePermissions { unix('644') }
+}
+
+tasks.register('verifyProjection', Exec) {
+    dependsOn projectSource
+    commandLine 'python3', 'tools/check_projection.py'
+}
+
+tasks.register('verifyTools', Exec) {
+    commandLine 'python3', '-m', 'unittest', 'discover', '-s', 'tools'
+}
+
+def namedJar = tasks.named('jar', Jar)
+def remappedJar = tasks.named('remapJar')
+tasks.register('verifyFabricJar', Exec) {
+    dependsOn namedJar, remappedJar, tasks.named('validateAccessWidener')
+    doFirst {
+        def clientJar = LoomGradleExtension.get(project).getMinecraftJarsCollection(MappingsNamespace.INTERMEDIARY)
+                .files.find { it.name.startsWith('minecraft-clientonly-intermediary-') }
+        if (clientJar == null) {
+            throw new GradleException('Loom did not provide a split intermediary client-only Minecraft JAR')
+        }
+        commandLine 'python3', 'tools/check_jar.py', remappedJar.get().archiveFile.get().asFile,
+                '--named-jar', namedJar.get().archiveFile.get().asFile, '--minecraft-client-jar', clientJar,
+                '--profile', 'bootstrap'
+        sourceSets.client.output.classesDirs.each { args '--client-classes', it }
+    }
+}
+
+tasks.named('check') { dependsOn 'verifyProjection', 'verifyTools', 'verifyFabricJar' }
+tasks.register('verifyGameTests', Exec) {
+    group = 'verification'
+    description = 'Run dedicated Fabric GameTests and require the expected results in the XML report.'
+    dependsOn 'runGameTest'
+    commandLine 'python3', 'tools/check_gametest.py', gameTestReport.get().asFile
+}
