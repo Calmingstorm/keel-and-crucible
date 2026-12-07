@@ -166,7 +166,8 @@ public class EnergyBoundaryTest {
             settings.enableFEConverters = true;
             trait.setEnergyStored(0);
             hatch.energyContainer.serverTick();
-            assertValueEqual(helper, trait.getEnergyStored(), LV, "EU delivered by the dynamo to the enabled converter");
+            assertValueEqual(helper, trait.getEnergyStored(), LV,
+                    "EU delivered by the dynamo to the enabled converter");
             trait.serverTick();
             assertValueEqual(helper, sink.getEnergyStored(), packet, "FE delivered by the enabled converter");
             assertValueEqual(helper, trait.getEnergyStored(), 0L, "EU remaining in the enabled converter");

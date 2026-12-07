@@ -1,12 +1,14 @@
-Keel & Crucible 8.0.0-kc.4
-===========================
+Keel & Crucible 8.0.0-kc.4, Forge 1.20.1 line
+=============================================
 
 Keel & Crucible is an independent fork of GregTech CEu Modern by the
 GregTech CEu Modern authors and contributors. It retains the `gtceu` mod ID.
 Upstream source: https://github.com/GregTechCEu/GregTech-Modern
-Fork point: upstream branch `1.21`, version 8.0.0, 2026-11-22,
-commit 2918b1729a102b207d56013a15571e22e600a433.
-https://github.com/GregTechCEu/GregTech-Modern/tree/2918b1729a102b207d56013a15571e22e600a433
+Fork point of this line: upstream branch `1.20.1`, version 8.0.0, 2026-11-21,
+commit 6b8af7f259aad70ec3c19ee56363c6e86165c59d.
+https://github.com/GregTechCEu/GregTech-Modern/tree/6b8af7f259aad70ec3c19ee56363c6e86165c59d
+(The NeoForge 1.21.1 line on `main` forks upstream branch `1.21` at
+2918b1729a102b207d56013a15571e22e600a433.)
 Fork source: https://github.com/Calmingstorm/keel-and-crucible
 
 The fork's code is distributed under the GNU Lesser General Public License
@@ -47,6 +49,10 @@ each ingredient's materials are counted once, equal amounts are ordered by
 registry ID, and the concrete solidifier always casts light concrete; CI
 compares the live recipes of two fresh JVMs (fork PR #9).
 2026-11-24: Bumped to 8.0.0-kc.4.
+2026-12-07: Carried every change above to Minecraft Forge 1.20.1 on upstream's
+`1.20.1` branch (the fork point of this line). Where 1.20.1 already behaves as
+intended (subtitle keys, concrete casting order) upstream's code is kept; the art
+differences between the lines are listed in docs/art/forge-1.20.1.md.
 
 Embedded third-party libraries
 ------------------------------
@@ -55,26 +61,34 @@ Keel & Crucible archive. Direct dependencies are listed in
 `META-INF/jarjar/metadata.json`.
 
 Registrate (tterrag and contributors)
-  Artifact: com.tterrag.registrate:Registrate:MC1.21-1.3.0+67
-  SHA-256: 510f4041c41739f1d8ea8850ab8364d3e3a5fada8529beed5d9f479e2523db52
+  Artifact: com.tterrag.registrate:Registrate:MC1.20-1.3.11
+  SHA-256: 81c5041b9a0017c5ac61c46655e984f78d711a6981330567d6fddfbde0385449
   License: Mozilla Public License 2.0 (`licenses/Registrate-MPL-2.0.txt`)
   Upstream project: https://github.com/tterrag1098/Registrate
-  Source for this build: https://mvn.devos.one/snapshots/com/tterrag/registrate/Registrate/MC1.21-1.3.0+67/Registrate-MC1.21-1.3.0+67-sources.jar
+  Source for this build: https://maven.tterrag.com/com/tterrag/registrate/Registrate/MC1.20-1.3.11/Registrate-MC1.20-1.3.11-sources.jar
 
 Configuration (Toma)
-  Artifact: dev.toma.configuration:configuration-1.21.1:3.1.1-neoforge
-  SHA-256: 907d031a236b51bc2d790d6cafd857c1ff148320b5ea855f8e711f9b67c125c8
+  Artifact: dev.toma.configuration:configuration-1.20.1:3.1.0-forge
+  SHA-256: c6009b8dc50e30a70894ac14208e0afd71ed89893634bafc90c7d2bf0cb5b145
   License: MIT (`licenses/Configuration-MIT.txt`)
-  Source and build files: https://github.com/Toma1O6/Configuration/tree/787e0420d3b35f8f015950603e3a50c0df64fb65
+  Source: https://github.com/Toma1O6/Configuration/tree/releases/1.20.1 (3.1.0 for
+  1.20.1 came in with commit 491aa35e1df582511d89ea644a0ce2bb9a20a1cd, "Backporting
+  to 1.20.1"; no sources jar is published for this build).
 
 ModularUI (brachy and contributors)
-  Artifact: brachy.modularui:modularui-mc1.21.1:3.3.1-20261114.051318-8
+  Artifact: brachy.modularui:modularui-mc1.20.1:3.3.1-20261026.164651-25
   Published as a timestamped build of 3.3.1-SNAPSHOT; the nested mod's own
   manifest and mod metadata still say 3.3.1-SNAPSHOT.
-  SHA-256: c9d61e6f4da0020f00cb3db9c07767998d0db61805cf4422c829f8af4df2d50b
+  SHA-256: 9177cc763aa836366b0ab0c321fc3550a2d0b4537d5643d63741dd76d8fdb990
   License: GNU LGPL 3.0 (`LICENSE` and `COPYING`)
-  Source and build files: https://github.com/GregTechCEu/ModularUI-Modern/tree/5436cc0012dae0aecca2fe216dc70906bd199e38
-  Source for this build: https://maven.gtceu.com/brachy/modularui/modularui-mc1.21.1/3.3.1-SNAPSHOT/modularui-mc1.21.1-3.3.1-20261114.051318-8-sources.jar
+  Source and build files: https://github.com/GregTechCEu/ModularUI-Modern/tree/269ab7a25e05dacb90f38e0562496d4a1a3a8bc3
+  Source for this build: https://maven.gtceu.com/brachy/modularui/modularui-mc1.20.1/3.3.1-SNAPSHOT/modularui-mc1.20.1-3.3.1-20261026.164651-25-sources.jar
+
+MixinExtras (LlamaLad7)
+  Artifact: io.github.llamalad7:mixinextras-forge:0.5.5
+  SHA-256: 42564e02756fbdf78e1f1fd2115fe2d01fb42497ba3be2a3c261da2058122533
+  License: MIT (`licenses/MixinExtras-MIT.txt`)
+  Source and build files: https://github.com/LlamaLad7/MixinExtras/tree/0.5.5
 
 EvalEx (embedded inside ModularUI, not a direct dependency)
   Artifact: com.ezylang:EvalEx:3.6.0

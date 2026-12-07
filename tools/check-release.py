@@ -10,10 +10,12 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# Forge 1.20.1 line: Forge 47 bundles no MixinExtras, so the mod nests its own.
 EXPECTED = {
     ("com.tterrag.registrate", "Registrate"),
-    ("dev.toma.configuration", "configuration-1.21.1"),
-    ("brachy.modularui", "modularui-mc1.21.1"),
+    ("dev.toma.configuration", "configuration-1.20.1"),
+    ("brachy.modularui", "modularui-mc1.20.1"),
+    ("io.github.llamalad7", "mixinextras-forge"),
 }
 
 

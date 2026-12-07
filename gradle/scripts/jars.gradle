@@ -10,9 +10,9 @@ tasks.named('jar', Jar) {
     from(rootDir) { include 'LICENSE', 'COPYING', 'NOTICE', 'licenses/**' }
 }
 
-// Stage exactly the distributable NeoForge jar, never sources/slim/dev artifacts.
+// Stage exactly the distributable Forge jar, the reobfuscated one; never sources, slim or dev artifacts.
 tasks.register('stageReleaseJar', Sync) {
-    from tasks.named('jar', Jar).flatMap { it.archiveFile }
+    from tasks.named('reobfJar').flatMap { it.archiveFile }
     into layout.buildDirectory.dir('release')
 }
 

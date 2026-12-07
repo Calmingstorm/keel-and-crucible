@@ -30,12 +30,14 @@ final class MaterialCookingRecipes {
                 .map(ItemProviderEntry::asItem).toArray(Item[]::new));
     }
 
-    static void addSmelting(Consumer<FinishedRecipe> provider, String name, TagPrefix prefix, Material material, ItemStack result) {
+    static void addSmelting(Consumer<FinishedRecipe> provider, String name, TagPrefix prefix, Material material,
+                            ItemStack result) {
         Ingredient input = ownInput(prefix, material);
         if (!input.isEmpty()) VanillaRecipeHelper.addSmeltingRecipe(provider, name, input, result, 0.0f);
     }
 
-    static void addSmeltingAndBlasting(Consumer<FinishedRecipe> provider, String name, TagPrefix prefix, Material material,
+    static void addSmeltingAndBlasting(Consumer<FinishedRecipe> provider, String name, TagPrefix prefix,
+                                       Material material,
                                        ItemStack result, float xp) {
         Ingredient input = ownInput(prefix, material);
         if (input.isEmpty()) return;
