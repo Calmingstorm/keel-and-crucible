@@ -4,7 +4,10 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeSerializer;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gregtechceu.gtceu.api.recipe.ShapedEnergyTransferRecipe;
+import com.gregtechceu.gtceu.api.recipe.StrictShapedRecipe;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
+import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +20,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -59,7 +63,6 @@ public final class RecipeSnapshot {
 
     private static void writeSnapshot(GameTestServer server, Path file) throws IOException {
         var registries = server.registryAccess();
-        var ops = RegistryOps.create(JsonOps.INSTANCE, registries);
         List<Entry> entries = new ArrayList<>();
         for (Recipe<?> recipe : server.getRecipeManager().getRecipes()) {
             if (recipe instanceof GTRecipe || GTCEu.MOD_ID.equals(recipe.getId().getNamespace())) {
@@ -93,23 +96,7 @@ public final class RecipeSnapshot {
                 row.addProperty("type", entry.type());
                 row.addProperty("id", recipe.getId().toString());
                 try {
-                    var serializer = BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer());
-                    if (serializer == null) throw new IllegalStateException("Unregistered recipe serializer");
-                    // Names, not this session's numeric IDs, and tags by name, so two boots compare by content.
-                    JsonObject payload;
-                    if (recipe instanceof GTRecipe gtRecipe) {
-                        var encoded = GTRecipeSerializer.CODEC.encodeStart(ops, gtRecipe)
-                                .getOrThrow(false, message -> {});
-                        if (!(encoded instanceof JsonObject object)) {
-                            throw new IllegalStateException("GT recipe codec did not emit an object");
-                        }
-                        payload = object;
-                    } else {
-                        // 1.20.1's vanilla recipes have no codec: record what defines them.
-                        payload = vanillaPayload(recipe, registries);
-                    }
-                    if (!payload.has("type")) payload.addProperty("type", serializer.toString());
-                    row.add("recipe", canonicalize(payload));
+                    row.add("recipe", payload(recipe, registries));
                     if (recipe instanceof GTRecipe gtRecipe) {
                         if (entry.origin().equals("registered")) registeredGtTypes.add(entry.type());
                         row.addProperty("duration", gtRecipe.duration);
@@ -137,9 +124,56 @@ public final class RecipeSnapshot {
         Files.move(partial, file, StandardCopyOption.ATOMIC_MOVE);
     }
 
-    private static JsonObject vanillaPayload(Recipe<?> recipe, RegistryAccess registries) {
+    /**
+     * The snapshot form of a live recipe, with registry names rather than this session's numeric IDs and tags by
+     * name. GT recipes use their codec. 1.20.1's other recipes have no codec, so each class that occurs records
+     * everything that defines it; an unknown class fails the snapshot rather than being compared by half its state.
+     */
+    static JsonObject payload(Recipe<?> recipe, RegistryAccess registries) {
+        var serializer = BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer());
+        if (serializer == null) throw new IllegalStateException("Unregistered recipe serializer");
+        JsonObject json;
+        if (recipe instanceof GTRecipe gtRecipe) {
+            var ops = RegistryOps.create(JsonOps.INSTANCE, registries);
+            var encoded = GTRecipeSerializer.CODEC.encodeStart(ops, gtRecipe).getOrThrow(false, message -> {});
+            if (!(encoded instanceof JsonObject object)) {
+                throw new IllegalStateException("GT recipe codec did not emit an object");
+            }
+            json = object;
+        } else {
+            json = otherPayload(recipe, registries);
+        }
+        if (!json.has("type")) json.addProperty("type", serializer.toString());
+        return (JsonObject) canonicalize(json);
+    }
+
+    private static final Set<String> KNOWN_CLASSES = Set.of(
+            "net.minecraft.world.item.crafting.ShapedRecipe",
+            "net.minecraft.world.item.crafting.ShapelessRecipe",
+            "net.minecraft.world.item.crafting.SmeltingRecipe",
+            "net.minecraft.world.item.crafting.BlastingRecipe",
+            "net.minecraft.world.item.crafting.SmokingRecipe",
+            "net.minecraft.world.item.crafting.CampfireCookingRecipe",
+            "net.minecraft.world.item.crafting.SmithingTransformRecipe",
+            "com.gregtechceu.gtceu.api.recipe.StrictShapedRecipe",
+            "com.gregtechceu.gtceu.api.recipe.ShapedEnergyTransferRecipe",
+            "com.gregtechceu.gtceu.api.recipe.ShapedFluidContainerRecipe",
+            "com.gregtechceu.gtceu.api.recipe.FacadeCoverRecipe",
+            "com.gregtechceu.gtceu.api.recipe.ToolHeadReplaceRecipe",
+            "com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe");
+
+    private static JsonObject otherPayload(Recipe<?> recipe, RegistryAccess registries) {
+        var className = recipe.getClass().getName();
+        if (!KNOWN_CLASSES.contains(className)) {
+            throw new IllegalStateException("No snapshot form for recipe class " + className);
+        }
         var json = new JsonObject();
-        json.addProperty("class", recipe.getClass().getName());
+        json.addProperty("class", className);
+        if (recipe instanceof EquipmentFoundryRecipe foundry) {
+            // The equipment predicate and each tier's ingredient and module.
+            EquipmentFoundryRecipe.Serializer.toJson(json, foundry);
+            return json;
+        }
         json.addProperty("group", recipe.getGroup());
         var ingredients = new JsonArray();
         for (Ingredient ingredient : recipe.getIngredients()) {
@@ -151,12 +185,35 @@ public final class RecipeSnapshot {
         if (recipe instanceof ShapedRecipe shaped) {
             json.addProperty("width", shaped.getWidth());
             json.addProperty("height", shaped.getHeight());
+            json.addProperty("showNotification", shaped.showNotification());
+        }
+        if (recipe instanceof StrictShapedRecipe strict) json.addProperty("matchSize", strict.isMatchSize());
+        if (recipe instanceof ShapedEnergyTransferRecipe transfer) {
+            json.add("chargeIngredient", transfer.getChargeIngredient().toJson());
+            json.addProperty("transferMaxCharge", transfer.isTransferMaxCharge());
+            json.addProperty("overrideCharge", transfer.isOverrideCharge());
         }
         if (recipe instanceof AbstractCookingRecipe cooking) {
             json.addProperty("cookingTime", cooking.getCookingTime());
             json.addProperty("experience", cooking.getExperience());
         }
+        if (recipe instanceof SmithingTransformRecipe smithing) {
+            // 1.20.1 keeps these three package-private and out of getIngredients().
+            for (var field : new String[] { "template", "base", "addition" }) {
+                json.add(field, ((Ingredient) readField(smithing, field)).toJson());
+            }
+        }
         return json;
+    }
+
+    private static Object readField(Object owner, String name) {
+        try {
+            var field = owner.getClass().getDeclaredField(name);
+            field.setAccessible(true);
+            return field.get(owner);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot read " + owner.getClass().getName() + "#" + name, e);
+        }
     }
 
     private static JsonObject stack(ItemStack stack) {
