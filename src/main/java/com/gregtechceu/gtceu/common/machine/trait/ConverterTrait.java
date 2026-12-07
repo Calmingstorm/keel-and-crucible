@@ -44,6 +44,9 @@ public class ConverterTrait extends NotifiableEnergyContainer {
         setSideInputCondition(side -> enabled() && !feToEu && side != getMachine().getFrontFacing());
         setSideOutputCondition(side -> enabled() && feToEu && side == getMachine().getFrontFacing());
         this.feContainer = machine.attachTrait(new FEContainer());
+        // Keel & Crucible: switched off, it offers no energy capability, so no cable or machine attaches to it
+        setCapabilityValidator(side -> enabled());
+        feContainer.setCapabilityValidator(side -> enabled());
     }
 
     /**
