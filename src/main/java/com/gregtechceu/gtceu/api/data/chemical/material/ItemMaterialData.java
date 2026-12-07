@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.api.data.chemical.material;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.ItemMaterialInfo;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialEntry;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
@@ -12,6 +13,7 @@ import com.gregtechceu.gtceu.data.tags.TagsHandler;
 import com.gregtechceu.gtceu.utils.ItemStackHashStrategy;
 import com.gregtechceu.gtceu.utils.memoization.MemoizedBlockSupplier;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.tags.TagKey;
@@ -179,43 +181,77 @@ public class ItemMaterialData {
 
     @ApiStatus.Internal
     public static void resolveItemMaterialInfos(Consumer<FinishedRecipe> provider) {
-        for (var iter = UNRESOLVED_ITEM_MATERIAL_INFO.entrySet().iterator(); iter.hasNext();) {
-            var entry = iter.next();
-            var stack = entry.getKey();
-            var existingMaterialInfo = recurseFindMaterialInfo(ITEM_MATERIAL_INFO.get(stack.getItem()), stack);
-            if (existingMaterialInfo != null) {
-                RecyclingRecipes.registerRecyclingRecipes(provider, stack.copyWithCount(1),
-                        existingMaterialInfo.getMaterials(), false, null);
+        // Resolve against the intact graph before publishing anything. Removing a dependency during
+        // traversal used to change how later outputs accounted for its materials.
+        var pending = new Object2ObjectOpenCustomHashMap<ItemStack, PendingMaterialInfo>(
+                ItemStackHashStrategy.comparingAllButCount());
+        UNRESOLVED_ITEM_MATERIAL_INFO
+                .forEach((output, inputs) -> pending.put(output, new PendingMaterialInfo(output, inputs)));
+        var outputs = pending.values().stream()
+                .sorted(Comparator.comparing(entry -> BuiltInRegistries.ITEM.getKey(entry.output.getItem())))
+                .toList();
+
+        for (var entry : outputs) {
+            entry.resolve(pending);
+        }
+        UNRESOLVED_ITEM_MATERIAL_INFO.clear();
+
+        for (var entry : outputs) {
+            if (entry.info != null) {
+                registerMaterialInfo(entry.output.getItem(), entry.info);
             }
-            iter.remove();
+        }
+        for (var entry : outputs) {
+            if (entry.info != null) {
+                RecyclingRecipes.registerRecyclingRecipes(provider, entry.output.copyWithCount(1),
+                        entry.info.getMaterials(), false, null);
+            }
         }
     }
 
-    private static ItemMaterialInfo recurseFindMaterialInfo(ItemMaterialInfo info, ItemStack stack) {
-        // grab material info from each input
-        for (var input : UNRESOLVED_ITEM_MATERIAL_INFO.get(stack)) {
-            // recurse if its nested inputs, not yet resolved
-            if (UNRESOLVED_ITEM_MATERIAL_INFO.containsKey(input)) {
-                info = recurseFindMaterialInfo(info, input);
-            } else {
-                // add the info from an item that is resolved (or not in the map to begin with)
-                var singularMatInfo = getMaterialInfo(input.getItem());
-                int inputCount = input.getCount();
-                int outputCount = stack.getCount();
-                if (singularMatInfo != null) { // if that material info exists
-                    List<MaterialStack> stackList = new ArrayList<>();
-                    for (var matStack : singularMatInfo.getMaterials()) {
-                        stackList.add(matStack.multiply(inputCount).divide(outputCount));
-                    }
-                    if (info == null) { // if the info isn't set initialize it
-                        info = new ItemMaterialInfo(stackList);
-                        ITEM_MATERIAL_INFO.put(stack.getItem(), info);
-                    } else { // otherwise, add to it
-                        info.addMaterialStacks(stackList);
-                    }
+    private static final class PendingMaterialInfo {
+
+        private final ItemStack output;
+        private final List<ItemStack> inputs;
+        private boolean resolving;
+        private boolean resolved;
+        private @Nullable ItemMaterialInfo info;
+
+        private PendingMaterialInfo(ItemStack output, List<ItemStack> inputs) {
+            this.output = output;
+            this.inputs = inputs;
+        }
+
+        private @Nullable ItemMaterialInfo resolve(Map<ItemStack, PendingMaterialInfo> pending) {
+            if (resolved) return info;
+            if (resolving) {
+                // A cyclic ingredient cannot contribute more material by feeding an output back into itself.
+                GTCEu.LOGGER.warn("Ignoring a cyclic recycling dependency on {}",
+                        BuiltInRegistries.ITEM.getKey(output.getItem()));
+                return null;
+            }
+            resolving = true;
+
+            ItemMaterialInfo baseInfo = getMaterialInfo(output.getItem());
+            List<MaterialStack> materials = new ArrayList<>();
+            for (var input : inputs) {
+                var dependency = pending.get(input);
+                var inputInfo = dependency == null ? getMaterialInfo(input.getItem()) : dependency.resolve(pending);
+                if (inputInfo == null) continue;
+                for (var stack : inputInfo.getMaterials()) {
+                    materials.add(stack.multiply(input.getCount()).divide(output.getCount()));
                 }
             }
+
+            if (materials.isEmpty()) {
+                info = baseInfo;
+            } else {
+                if (baseInfo != null) materials.addAll(baseInfo.getMaterials());
+                info = new ItemMaterialInfo(materials);
+            }
+            resolving = false;
+            resolved = true;
+            return info;
         }
-        return info;
     }
 }

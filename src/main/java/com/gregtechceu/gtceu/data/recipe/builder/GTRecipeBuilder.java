@@ -1541,20 +1541,16 @@ public class GTRecipeBuilder {
     }
 
     private void gatherMaterialInfoFromStack(ItemStack input) {
-        var matInfo = ItemMaterialData.getMaterialInfo(input.getItem());
-        var unresolvedMatInfo = ItemMaterialData.UNRESOLVED_ITEM_MATERIAL_INFO.get(input);
         if (chance == maxChance && chance != 0) {
-            if (unresolvedMatInfo != null) {
+            var matInfo = ItemMaterialData.getMaterialInfo(input.getItem());
+            if (matInfo == null || ItemMaterialData.UNRESOLVED_ITEM_MATERIAL_INFO.containsKey(input)) {
+                // Resolve the whole ingredient later, including any materials already known for it.
                 tempItemStacks.add(input);
-            }
-            if (matInfo != null) {
+            } else {
                 for (var matStack : matInfo.getMaterials()) {
                     tempItemMaterialStacks.add(matStack.multiply(input.getCount()));
                 }
-            } else if (unresolvedMatInfo == null) {
-                tempItemStacks.add(input);
             }
-
         }
     }
 
@@ -1600,8 +1596,11 @@ public class GTRecipeBuilder {
                 }
             }
 
-            if (outputCount != 0 && !tempItemStacks.isEmpty()) {
-                ItemMaterialData.UNRESOLVED_ITEM_MATERIAL_INFO.put(new ItemStack(out, outputCount), tempItemStacks);
+            if (itemMaterialInfo && outputCount != 0 && !tempItemStacks.isEmpty()) {
+                var outputStack = new ItemStack(out, outputCount);
+                // The map ignores counts. Replace the key as well as the inputs so the latest divisor is used.
+                ItemMaterialData.UNRESOLVED_ITEM_MATERIAL_INFO.remove(outputStack);
+                ItemMaterialData.UNRESOLVED_ITEM_MATERIAL_INFO.put(outputStack, tempItemStacks);
             }
 
             if (!matStacks.isEmpty()) {
