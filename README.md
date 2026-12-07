@@ -15,6 +15,8 @@ Based on GregTech CEu Modern's `1.20.1` branch at
 [`6b8af7f`](https://github.com/GregTechCEu/GregTech-Modern/commit/6b8af7f259aad70ec3c19ee56363c6e86165c59d)
 (2026-11-21, version 8.0.0). Keel & Crucible's changes, newest first:
 
+- 2026-11-24: The [asset audit](docs/art/README.md) replaces borrowed art and sound without verified commercial
+  redistribution rights and records the grants for assets retained. This change does not bump the version.
 - 2026-11-24: `8.0.0-kc.2` pins the release inputs, packages notices and checks that two clean builds give the
   same release jar. See [reproducibility](docs/reproducibility.md) and [third-party rights](NOTICE).
 - 2026-11-23: an energy converter moves no energy, and offers no energy capability for a cable to attach to, while
@@ -35,10 +37,9 @@ the build files and exact dependency sources; a link to a private repository is 
 use `git archive --format=tar.gz --prefix=keel-and-crucible/ <release-commit>` rather than the Gradle
 `-sources.jar`, which is not a complete buildable tree.
 
-**Public pack release gate:** The ZedTech-derived textures carry noncommercial and share-alike terms.
-Permission to redistribute the exact IMPACT pump and Crops++ certificate assets has not been verified.
-Confirm the applicable grants for the intended distribution, obtain permission, or replace the affected art
-before publishing. Shipping attribution alone does not resolve those questions.
+Use the [asset ledger](docs/art/README.md) and the notices **from the release commit**. Earlier kc.2 JARs and
+source checkouts still contain the old art; their version string does not distinguish the two. Do not redistribute
+before/after review sheets or private source references as part of the pack.
 
 ---
 
@@ -52,7 +53,7 @@ For contributing to this mod, the [Lombok plugin](https://plugins.jetbrains.com/
 Additionally, the [Minecraft Development plugin](https://plugins.jetbrains.com/plugin/8327-minecraft-development) is recommended.
 
 
-## Credited Works
+## Credited Works (upstream, historical)
 - Most textures are originally from [Gregtech: Refreshed](https://modrinth.com/resourcepack/gregtech-refreshed) by @ULSTICK. With some consistency edits and additions by @Ghostipedia.
 - Some textures are originally from the **[ZedTech GTCEu Resourcepack](https://github.com/brachy84/zedtech-ceu)**, with some changes made by the community.
 - New material item textures by @TTFTCUTS and @Rosethorns.
@@ -62,4 +63,4 @@ Additionally, the [Minecraft Development plugin](https://plugins.jetbrains.com/p
 - Steam Grinder is from **[GregTech++](https://www.curseforge.com/minecraft/mc-mods/gregtech-gt-gtplusplus)**.
 - Certificate of Not Being a Noob Anymore is from **[Crops++](https://www.curseforge.com/minecraft/mc-mods/berries)**.
 
-See something we forgot to credit? Reach out to us on Discord, or open an issue and ask for appropriate credit, we will happily mark it here
+Report missing credits [to this fork](https://github.com/Calmingstorm/keel-and-crucible/issues), not upstream.
