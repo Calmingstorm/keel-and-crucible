@@ -1,23 +1,22 @@
-# Release JAR reproducibility
+# Release JAR reproducibility (Forge 1.20.1 line)
 
-The release and CI builds compile against the same named, binary-patched Minecraft
-JAR from NeoForge. `gradle/scripts/moddevgradle.gradle` sets
-`ModdingVersionSettings.disableRecompilation` explicitly, independently of `CI`.
-Use `-PrecompileMinecraft` to get recompiled Minecraft and attached sources for
-IDE development. Do not use this flag (including via `gradle.properties`) to
-produce or compare release artifacts.
+On this line ModDevGradle (legacy Forge, 2.0.86 as upstream's 1.20.1 branch uses) decompiles and recompiles Minecraft
+before it compiles the mod. That can't be switched off here, unlike on the NeoForge 1.21.1 line: the binary-patched
+Forge JAR lacks the injected interfaces GregTech compiles against (`gtceu$setRenderType` on `QuadLighter`), and three
+anonymous subclasses then fail with `variable o is already defined` (tried with ModDevGradle 2.0.149's
+`disableRecompilation`, 2026-12-07). Builds are compared with recompilation on.
 
-Compare the whole distributable JAR, not the `slim` or sources JAR. Use the same
-checkout, wrapper distribution, dependency artifacts, and exact Java vendor and
-patch level as the release workflow. Leave `SNAPSHOT` and `VERSION_SUFFIX` unset
-for a release. Use `umask 0022` for the first checkout and build, and `umask 0002`
-for the second. Build in two clean trees with separate Gradle invocations
-(`--no-daemon --no-build-cache`), then compare the staged artifacts with `cmp`
-and `sha256sum`. Equal entry contents are not enough: ZIP timestamps, entry order,
-and Unix modes also affect the hash. Archive tasks store directories as `0755`
-and files as `0644` regardless of their permissions on disk.
+The distributable JAR on this line is the **reobfuscated** one, `reobfJar`'s output
+(`keel-and-crucible-forge-1.20.1-<version>.jar`); `stageReleaseJar` copies it to `build/release/`. The plain
+`jar` task makes the `-dev` JAR with development names, which players can't run. Compare the whole distributable
+JAR, not the `-dev`, `slim` or sources JAR. Use the same checkout, wrapper distribution, dependency artifacts, and
+exact Java vendor and patch level as the release workflow. Leave `SNAPSHOT` and `VERSION_SUFFIX` unset for a
+release. Use `umask 0022` for the first checkout and build, and `umask 0002` for the second. Build in two clean
+trees with separate Gradle invocations (`--no-daemon --no-build-cache`), then compare the staged artifacts with
+`cmp` and `sha256sum`. Equal entry contents are not enough: ZIP timestamps, entry order, and Unix modes also affect
+the hash. Archive tasks store directories as `0755` and files as `0644` regardless of their permissions on disk.
 
-From each checkout, with Temurin `21.0.13+9` on `PATH` and in `JAVA_HOME`:
+From each checkout, with Temurin `17.0.21+9` on `PATH` and in `JAVA_HOME`:
 
 ```sh
 ./gradlew --no-daemon --no-build-cache clean build spotlessCheck stageReleaseJar
@@ -25,10 +24,13 @@ python3 tools/check-release.py build/release/*.jar
 sha256sum build/release/*.jar
 ```
 
-The Gradle wrapper verifies the distribution ZIP. ModularUI is resolved from
-its timestamped Maven coordinate, not whichever binary `3.3.1-SNAPSHOT`
-currently names. NeoForge embeds the original dependency jars unchanged;
+The Gradle wrapper verifies the distribution ZIP. ModularUI is resolved from its timestamped Maven coordinate
+(build 25 of `modularui-mc1.20.1`), not whichever binary `3.3.1-SNAPSHOT` currently names, and MixinExtras is
+pinned to 0.5.5 rather than the newest build in its range. Forge embeds the original dependency jars unchanged;
 repacking them would break the checksums recorded in `NOTICE`.
+
+The sections below record the NeoForge 1.21.1 line's kc.1 investigation, which found why the compile classpath
+matters.
 
 ## Why five kc.1 class files differed
 
