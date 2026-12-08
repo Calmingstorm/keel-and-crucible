@@ -11,11 +11,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.phys.BlockHitResult;
 
 import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public final class GTBucketItem extends BucketItem {
     private final GTFluid source;
@@ -30,8 +33,14 @@ public final class GTBucketItem extends BucketItem {
     @Override public Component getName(ItemStack stack) { return getDescription(); }
 
     @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        super.appendHoverText(stack, context, lines, flag);
+        source.getAttributes().forEach(attribute -> attribute.appendFluidTooltips(lines::add));
+    }
+
+    @Override
     public boolean emptyContents(@Nullable Player player, Level level, BlockPos pos, @Nullable BlockHitResult hit) {
-        if (source.getPhase() != Phase.GAS) return super.emptyContents(player, level, pos, hit);
+        if (source.getPhase() != Phase.GAS || !source.hasBlock()) return super.emptyContents(player, level, pos, hit);
         var state = level.getBlockState(pos);
         boolean canEmpty = state.isAir() || state.canBeReplaced(source)
                 || state.getBlock() instanceof LiquidBlockContainer container

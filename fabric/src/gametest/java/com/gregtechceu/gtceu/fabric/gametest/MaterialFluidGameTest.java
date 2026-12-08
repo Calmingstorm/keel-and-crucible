@@ -3,12 +3,14 @@ package com.gregtechceu.gtceu.fabric.gametest;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty.Phase;
+import com.gregtechceu.gtceu.api.fluids.attribute.FluidAttributes;
 import com.gregtechceu.gtceu.common.block.MaterialFluidBlock;
 import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
@@ -22,16 +24,20 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class MaterialFluidGameTest implements FabricGameTest {
@@ -39,7 +45,8 @@ public final class MaterialFluidGameTest implements FabricGameTest {
     public void materialFluidBindings(GameTestHelper helper) {
         var expected = List.of(GTMaterials.Oil, GTMaterials.HeavyOil, GTMaterials.RawOil, GTMaterials.LightOil,
                 GTMaterials.NaturalGas).stream().map(entry -> entry.get()).toList();
-        helper.assertTrue(GTMaterialFluids.sources().stream().map(source -> source.getMaterial()).toList().equals(expected),
+        helper.assertTrue(GTMaterialFluids.sources().stream().map(source -> source.getMaterial())
+                        .filter(expected::contains).toList().equals(expected),
                 "Material fluid generation changed native order or declaration identity");
         for (var material : expected) {
             var id = material.getResourceLocation();
@@ -81,6 +88,82 @@ public final class MaterialFluidGameTest implements FabricGameTest {
             helper.assertTrue(fluid.is(tag) && !flow.is(tag) && fluid.is(phase.tag()) && !flow.is(phase.tag())
                     && block.is(BlockTags.REPLACEABLE), "Wrong live fluid/block tag binding: " + id);
         }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void expandedFluidCatalog(GameTestHelper helper) {
+        var sources = GTMaterialFluids.sources();
+        var creosote = GTMaterials.Creosote.get().getFluid();
+        var worldBlocks = List.of(creosote, GTMaterials.Oil.get().getFluid(), GTMaterials.HeavyOil.get().getFluid(),
+                GTMaterials.RawOil.get().getFluid(), GTMaterials.LightOil.get().getFluid(), GTMaterials.NaturalGas.get().getFluid());
+        helper.assertTrue(sources.size() == 73 && sources.getFirst() == GTMaterials.WoodGas.get().getFluid()
+                && sources.getLast() == GTMaterials.CoalTar.get().getFluid()
+                && sources.stream().filter(f -> f.getPhase() == Phase.GAS).count() == 23
+                && sources.stream().filter(f -> f.hasBlock()).toList().equals(worldBlocks), "Unexpected catalog boundary or forms");
+        for (var source : sources) {
+            var material = source.getMaterial();
+            var id = material.getResourceLocation();
+            var flowing = source.getFlowing();
+            var bucket = source.getBucket();
+            var tag = TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", id.getPath()));
+            helper.assertTrue(material.getRegistryHolder().isBound() && material.getFluid() == source
+                    && material.getDustProperty() == null && material.getMaterialComponents().isEmpty()
+                    && material.getMaterialIconSet() == MaterialIconSet.FLUID.get()
+                    && BuiltInRegistries.FLUID.get(id) == source && source.builtInRegistryHolder().isBound()
+                    && BuiltInRegistries.FLUID.get(id.withPrefix("flowing_")) == flowing && flowing.builtInRegistryHolder().isBound()
+                    && source.defaultFluidState().isSource() && source.defaultFluidState().getAmount() == 8
+                    && !flowing.defaultFluidState().isSource() && flowing.defaultFluidState().getAmount() == 7
+                    && flowing.getSource() == source && flowing.getBucket() == bucket
+                    && BuiltInRegistries.ITEM.get(id.withSuffix("_bucket")) == bucket
+                    && source.is(tag) && !flowing.is(tag) && source.is(source.getPhase().tag())
+                    && !flowing.is(source.getPhase().tag()), "Wrong material, paired fluids, bucket or tags: " + id);
+            var blockState = source.defaultFluidState().createLegacyBlock();
+            if (worldBlocks.contains(source)) {
+                helper.assertTrue(blockState.getBlock() instanceof MaterialFluidBlock
+                        && BuiltInRegistries.BLOCK.get(id) == blockState.getBlock()
+                        && blockState.getFluidState().getType() == source
+                        && blockState.is(BlockTags.REPLACEABLE) == (source != creosote), "Wrong world block: " + id);
+            } else {
+                helper.assertTrue(blockState.isAir() && flowing.defaultFluidState().createLegacyBlock().isAir()
+                        && !BuiltInRegistries.BLOCK.containsKey(id), "Invented a world block: " + id);
+            }
+        }
+        var woodGas = GTMaterials.WoodGas.get().getFluid();
+        var coalTar = GTMaterials.CoalTar.get().getFluid();
+        var biomass = GTMaterials.Biomass.get().getFluid();
+        var hotGas = GTMaterials.HydroCrackedEthane.get().getFluid();
+        var hotLiquid = GTMaterials.LightlyHydroCrackedHeavyFuel.get().getFluid();
+        helper.assertTrue(woodGas.getStillTexture().getPath().equals("block/material_sets/dull/gas")
+                && woodGas.getTintColor() == 0xffdecd87 && woodGas.getMaterial().getLayerARGB(1) == 0xffdeb287
+                && coalTar.getStillTexture().getPath().equals("block/material_sets/fluid/liquid")
+                && coalTar.getTintColor() == 0xff1a1a1a && coalTar.getViscosity() == 2000
+                && biomass.getStillTexture().getPath().equals("block/fluids/fluid.biomass") && biomass.getTintColor() == -1
+                && FluidVariantAttributes.getTemperature(FluidVariant.of(GTMaterials.FermentedBiomass.get().getFluid())) == 300
+                && FluidVariantAttributes.getTemperature(FluidVariant.of(hotGas.getFlowing())) == 775
+                && FluidVariantAttributes.getTemperature(FluidVariant.of(hotLiquid)) == 775
+                && FluidVariantAttributes.isLighterThanAir(FluidVariant.of(hotGas))
+                && !FluidVariantAttributes.isLighterThanAir(FluidVariant.of(hotLiquid))
+                && hotLiquid.getMaterial().hasFlag(Material.Flag.FLAMMABLE), "Native builder metadata was lost");
+        var acid = GTMaterials.IndiumConcentrate.get().getFluid();
+        List<Component> lines = new ArrayList<>();
+        acid.getBucket().appendHoverText(acid.getBucket().getDefaultInstance(), Item.TooltipContext.EMPTY,
+                lines, TooltipFlag.NORMAL);
+        helper.assertTrue(acid.getAttributes().equals(List.of(FluidAttributes.ACID))
+                && acid.getFlowing().getAttributes().equals(acid.getAttributes()) && coalTar.getAttributes().isEmpty()
+                && lines.contains(Component.translatable("gtceu.fluid.type_acid.tooltip")), "Native acid attribute was lost");
+        helper.assertTrue(creosote.getBurnTime() == 6400 && creosote.getFlowing().getBurnTime() == 6400
+                && Integer.valueOf(6400).equals(FuelRegistry.INSTANCE.get(creosote.getBucket()))
+                && coalTar.getBurnTime() == 0, "Only the declared creosote bucket is fuel");
+
+        var level = helper.getLevel();
+        var air = helper.absolutePos(new BlockPos(2, 3, 2));
+        level.setBlockAndUpdate(air, Blocks.AIR.defaultBlockState());
+        helper.assertTrue(!woodGas.getBucket().emptyContents(null, level, air, null)
+                && !coalTar.getBucket().emptyContents(null, level, air, null) && level.isEmptyBlock(air),
+                "A blockless fluid should not create a block or vaporize in air");
+        helper.assertTrue(creosote.getBucket().emptyContents(null, level, air, null)
+                && level.getFluidState(air).getType() == creosote, "Creosote failed to place its native block");
         helper.succeed();
     }
 

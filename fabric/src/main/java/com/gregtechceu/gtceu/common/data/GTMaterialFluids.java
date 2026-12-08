@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.common.block.MaterialFluidBlock;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributeHandler;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariantAttributes;
@@ -52,14 +53,17 @@ public final class GTMaterialFluids {
             if (property == null) continue;
 
             var id = material.getResourceLocation();
-            var family = new GTFluid.Family(material, property.getPrimaryPhase());
+            var family = new GTFluid.Family(material, property);
             Registry.register(BuiltInRegistries.FLUID, id, family.source);
             Registry.register(BuiltInRegistries.FLUID, id.withPrefix("flowing_"), family.flowing);
-            var block = new MaterialFluidBlock(family.source, BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
-                    .noLootTable().mapColor(closestMapColor(material.getMaterialRGB())));
-            family.bindBlock(Registry.register(BuiltInRegistries.BLOCK, id, block));
+            if (property.hasBlock()) {
+                var block = new MaterialFluidBlock(family.source, BlockBehaviour.Properties.ofFullCopy(Blocks.WATER)
+                        .noLootTable().mapColor(closestMapColor(material.getMaterialRGB())));
+                family.bindBlock(Registry.register(BuiltInRegistries.BLOCK, id, block));
+            }
             var bucket = new GTBucketItem(family.source, new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
             family.bindBucket(Registry.register(BuiltInRegistries.ITEM, id.withSuffix("_bucket"), bucket));
+            if (property.getBurnTime() > 0) FuelRegistry.INSTANCE.add(bucket, property.getBurnTime());
             property.bind(family.source);
             FluidVariantAttributes.register(family.source, ATTRIBUTES);
             FluidVariantAttributes.register(family.flowing, ATTRIBUTES);

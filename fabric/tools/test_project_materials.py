@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from project import REPO, Reject
-from project_materials import JAVA, PIN, derive
+from project_materials import JAVA, PIN, derive, fluid_spec
 
 
 class MaterialProjectionTest(unittest.TestCase):
@@ -16,7 +16,7 @@ class MaterialProjectionTest(unittest.TestCase):
 
     def test_projection_has_closed_assets_and_order(self):
         ledger = json.loads(self.result['ledger.json'])
-        self.assertEqual(len(ledger['materials']), 24)
+        self.assertEqual(len(ledger['materials']), 92)
         self.assertEqual(ledger['prefixes'], ['gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust'])
         self.assertEqual(len(set(ledger['items'])), 57)
         self.assertEqual(len(set(ledger['member_tags'])), 57)
@@ -29,22 +29,41 @@ class MaterialProjectionTest(unittest.TestCase):
 
     def test_native_fluid_declarations_and_assets(self):
         ledger = json.loads(self.result['ledger.json'])
-        names = ['oil', 'heavy_oil', 'raw_oil', 'light_oil', 'natural_gas']
-        self.assertEqual(ledger['fluid_materials'], ['gtceu:' + name for name in names])
+        specs = ledger['fluid_specs']
+        self.assertEqual(len(specs), 73)
+        self.assertEqual([specs[0]['id'], specs[-1]['id']], ['gtceu:wood_gas', 'gtceu:coal_tar'])
+        self.assertEqual([spec['id'] for spec in specs], ledger['fluid_materials'])
+        self.assertEqual([spec['id'] for spec in specs if spec['block']],
+                         ['gtceu:' + name for name in ('creosote', 'oil', 'heavy_oil', 'raw_oil', 'light_oil', 'natural_gas')])
+        self.assertEqual(sum(spec['phase'] == 'gas' for spec in specs), 23)
+        self.assertEqual(len(set(ledger['fluid_materials'])), len(specs))
         self.assertEqual([name for name in ledger['materials'] if name in ledger['fluid_materials']],
                          ledger['fluid_materials'])
         assets = 'resources/assets/gtceu/'
         generated_java = self.result['java/' + JAVA.removeprefix('src/main/java/') + 'common/data/GTMaterials.java']
         self.assertIn(b'.gas(new FluidBuilder().block().customStill())', generated_java)
         self.assertEqual(generated_java.count(b'.liquid(new FluidBuilder().block().customStill())'), 4)
-        for name in names:
-            model = json.loads(self.result[assets + f'models/block/{name}.json'])
-            texture = model['textures']['particle'].split(':')[1]
-            for suffix in ('.png', '.png.mcmeta'):
-                self.assertIn(assets + 'textures/' + texture + suffix, self.result)
+        self.assertIn(b'.customStill().burnTime(6400)', generated_java)
+        self.assertIn(b'.attribute(FluidAttributes.ACID)', generated_java)
+        for spec in specs:
+            name = spec['id'].split(':')[1]
+            texture = spec['sprite'].split(':')[1]
+            block_model = assets + f'models/block/{name}.json'
+            self.assertEqual(block_model in self.result, spec['block'])
+            self.assertEqual(assets + f'blockstates/{name}.json' in self.result, spec['block'])
+            if spec['block']:
+                self.assertEqual(json.loads(self.result[block_model])['textures']['particle'], spec['sprite'])
+            self.assertIn(assets + 'textures/' + texture + '.png', self.result)
             bucket = json.loads(self.result[assets + f'models/item/{name}_bucket.json'])
             overlay = bucket['textures']['layer1'].split(':')[1]
             self.assertTrue((REPO / f'fabric/src/main/resources/assets/gtceu/textures/{overlay}.png').is_file())
+
+    def test_unsupported_fluid_forms_fail_closed(self):
+        for body in ('.fluid().dust()', '.gas().liquid(new FluidBuilder())', '.plasma()',
+                     '.liquid(new FluidBuilder().disableBucket())', '.fluid().components(A, 1, B, 2)',
+                     '.gas(new FluidBuilder().temperature(0))', '.gas(new FluidBuilder().block().block())'):
+            with self.subTest(body=body), self.assertRaises(Reject):
+                fluid_spec('not_admitted', body)
 
     def test_native_head_index_and_worktree_are_guarded(self):
         path = JAVA + 'common/data/GTMaterials.java'

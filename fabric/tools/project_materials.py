@@ -27,13 +27,44 @@ MATERIALS = {
     'GCYMMaterials': set(),
 }
 PREFIXES = {'small_dust', 'tiny_dust', 'dust'}
-FLUIDS = {'oil', 'heavy_oil', 'raw_oil', 'light_oil', 'natural_gas'}
-FLUID_DECLARATION = re.compile(r'\s*\.(liquid|gas)\(new FluidBuilder\(\)\.block\(\)\.customStill\(\)\)'
-                               r'(?:\s*\.color\(0x[0-9A-Fa-f]{6}\))?'
-                               r'\s*\.flags\((STICKY, FLAMMABLE|FLAMMABLE, EXPLOSIVE)\)')
+FLUID_FIRST, FLUID_LAST = 'wood_gas', 'coal_tar'
+FLUID_FAMILY = 'UnknownCompositionMaterials'
+FLUID_DECLARATION = re.compile(
+    r'\s*\.(?:(?P<default>fluid|gas)\(\)|(?P<phase>liquid|gas)\(new FluidBuilder\(\)'
+    r'(?P<options>(?:\s*\.(?:block\(\)|customStill\(\)|temperature\([1-9]\d*\)|burnTime\([1-9]\d*\)|'
+    r'attribute\(FluidAttributes\.ACID\)))*)\))'
+    r'(?P<material>(?:\s*\.(?:(?:color|secondaryColor)\(0x[0-9a-fA-F]{6}\)|'
+    r'flags\((?:STICKY|FLAMMABLE|EXPLOSIVE)(?:, (?:STICKY|FLAMMABLE|EXPLOSIVE))*\)))*)')
 DECLARATION = re.compile(r'^        (\w+) = REGISTRATE\.material\("([a-z_0-9]+)", builder -> builder(.*?)\);', re.M | re.S)
 PREFIX = re.compile(r'public static final TagPrefixEntry (\w+) = REGISTRATE\.tagPrefix\("([a-z_]+)"\)(.*?)\.register\(\);', re.S)
 METHOD = re.compile(r'\.([a-z][A-Za-z]*)\(')
+
+
+def fluid_interval(source):
+    # Independently collect registration names so an unparsed entry cannot be skipped.
+    names = re.findall(r'REGISTRATE\.material\("([a-z_0-9]+)"', source)
+    if names.count(FLUID_FIRST) != 1 or names.count(FLUID_LAST) != 1:
+        raise Reject('Native fluid interval endpoints missing or duplicated')
+    start, stop = names.index(FLUID_FIRST), names.index(FLUID_LAST)
+    if start > stop or len(names[start:stop + 1]) != len(set(names[start:stop + 1])):
+        raise Reject('Invalid native fluid interval')
+    return names[start:stop + 1]
+
+
+def fluid_spec(name, body):
+    match = FLUID_DECLARATION.fullmatch(body)
+    if match is None:
+        raise Reject(f'Unsupported primary fluid declaration: {name}')
+    options = match['options'] or ''
+    for calls in (METHOD.findall(options), METHOD.findall(match['material'])):
+        if len(calls) != len(set(calls)):
+            raise Reject(f'Repeated fluid builder call: {name}')
+    gas = (match['phase'] or match['default']) == 'gas'
+    custom = '.customStill()' in options
+    sprite = (f'block/fluids/fluid.{name}' if custom else
+              'block/material_sets/dull/gas' if gas else 'block/material_sets/fluid/liquid')
+    return {'id': f'gtceu:{name}', 'phase': 'gas' if gas else 'liquid',
+            'block': '.block()' in options, 'custom_still': custom, 'sprite': 'gtceu:' + sprite}
 
 HEADER = '''// Projected from pinned K&C definitions; LGPL-3.0, see LICENSE.
 package com.gregtechceu.gtceu.common.data;
@@ -94,15 +125,18 @@ def derive(repo):
                  'api/fluids/FluidBuilder.java', 'api/fluids/FluidConstants.java', 'api/fluids/FluidState.java',
                  'api/fluids/GTFluid.java', 'api/fluids/GTFluidType.java', 'api/fluids/store/FluidStorageKeys.java',
                  'api/fluids/store/FluidStorageImpl.java', 'api/data/chemical/material/properties/FluidProperty.java',
+                 'api/fluids/attribute/FluidAttribute.java', 'api/fluids/attribute/FluidAttributes.java',
+                 'api/data/chemical/material/info/MaterialIconSet.java', 'client/TooltipsHandler.java',
                  'common/block/MaterialFluidBlock.java', 'common/item/GTBucketItem.java', 'common/data/GTFluids.java',
                  'common/data/models/GTModels.java', 'data/tags/BlockTagLoader.java', 'utils/GTUtil.java'):
         source(name)
 
-    material_ids, fluid_ids, declarations, icon_sets, previous = [], [], [], {}, set()
+    material_ids, fluid_specs, declarations, icon_sets, previous = [], {}, [], {}, set()
+    interval = fluid_interval(source(f'common/data/materials/{FLUID_FAMILY}.java'))
     modifications = registrations[registrations.index('void modifyMaterials'):
                                   registrations.index('public static MaterialRegistryEntry Aluminium;')]
     for family in families:
-        selected_fluids = FLUIDS if family == 'UnknownCompositionMaterials' else set()
+        selected_fluids = set(interval) if family == FLUID_FAMILY else set()
         selected = MATERIALS[family] | selected_fluids
         seen = set()
         for field, name, body in DECLARATION.findall(source(f'common/data/materials/{family}.java')):
@@ -112,9 +146,7 @@ def derive(repo):
             if name in seen or field in previous:
                 raise Reject(f'Duplicate material declaration: {field}, {name}')
             if name in selected_fluids:
-                if not FLUID_DECLARATION.fullmatch(body):
-                    raise Reject(f'Unsupported primary fluid declaration: {name}')
-                fluid_ids.append(name)
+                fluid_specs[name] = fluid_spec(name, body)
             elif (methods.count('dust') != 1
                   or set(methods) - {'dust', 'color', 'secondaryColor', 'iconSet', 'element', 'components', 'flags'}):
                 raise Reject(f'Unsupported declaration: {name}: {methods}')
@@ -135,8 +167,12 @@ def derive(repo):
         if seen != selected:
             raise Reject(f'Missing native {family} declarations: {selected - seen}')
 
+    if list(fluid_specs) != interval:
+        raise Reject('Fluid interval is not contiguous in native registration order')
+
     write(f'java/{PACKAGE}/common/data/GTMaterials.java', HEADER + '''import com.gregtechceu.gtceu.api.data.chemical.material.MaterialBuilder;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
+import com.gregtechceu.gtceu.api.fluids.attribute.FluidAttributes;
 import static com.gregtechceu.gtceu.api.data.chemical.material.Material.Flag.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
 
@@ -201,25 +237,35 @@ public final class GTTagPrefixes {
         if lang.get(key) != expected:
             raise Reject(f'Native prefix lang differs from declaration: {key}')
     items, member_tags = [], []
-    for name in fluid_ids:
-        for path in (f'blockstates/{name}.json', f'models/block/{name}.json'):
-            copy_resource(ASSETS + path, GENERATED)
-        for suffix in ('.png', '.png.mcmeta'):
-            copy_resource(ASSETS + f'textures/block/fluids/fluid.{name}' + suffix)
+    native_textures = set(git(repo, 'ls-tree', '-r', '--name-only', '-z', PIN, '--',
+                              RESOURCES + ASSETS + 'textures/block').decode().split('\0'))
+    for name, spec in fluid_specs.items():
+        if spec['block']:
+            for path in (f'blockstates/{name}.json', f'models/block/{name}.json'):
+                copy_resource(ASSETS + path, GENERATED)
+        sprite = 'textures/' + spec['sprite'].split(':', 1)[1] + '.png'
+        copy_resource(ASSETS + sprite)
+        if RESOURCES + ASSETS + sprite + '.mcmeta' in native_textures:
+            copy_resource(ASSETS + sprite + '.mcmeta')
         # NeoForge's dynamic container model cannot load on Fabric. Use an upright layered bucket instead.
-        overlay = 'natural_gas' if name == 'natural_gas' else 'oil'
+        overlay = name if spec['custom_still'] else 'tint_mask'
+        if name in {'oil', 'heavy_oil', 'raw_oil', 'light_oil'}:
+            overlay = 'oil'
         model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'minecraft:item/bucket',
                                                                    'layer1': f'gtceu:item/material_bucket/{overlay}'}}
         resource(ASSETS + f'models/item/{name}_bucket.json', json.dumps(model) + '\n')
-    if fluid_ids:
-        copy_resource('data/minecraft/tags/block/replaceable.json', GENERATED)
+    replaceable = copy_resource('data/minecraft/tags/block/replaceable.json', GENERATED)
+    replaceable_ids = json_unique(replaceable.decode())['values']
+    if not set(replaceable_ids) <= {spec['id'] for spec in fluid_specs.values() if spec['block']}:
+        raise Reject('Native replaceable tag is not dependency-closed')
+    if fluid_specs:
         native(RESOURCES + ASSETS + 'models/item/bucket/bucket.json')
-        for key in ('gtceu.fluid.generic', 'item.gtceu.bucket'):
+        for key in ('gtceu.fluid.generic', 'item.gtceu.bucket', 'gtceu.fluid.type_acid.tooltip'):
             if key not in lang:
                 raise Reject(f'Missing native fluid translation: {key}')
     for pattern, model, tag_pattern in prefix_specs.values():
         for name in material_ids:
-            if name in FLUIDS:
+            if name in fluid_specs:
                 continue
             item = pattern % name
             parent = f'item/material_sets/{icon_sets[name]}/{model}'
@@ -243,7 +289,8 @@ public final class GTTagPrefixes {
     ledger = {'native': PIN, 'inputs': {path: sha(raw) for path, raw in inputs.items()},
               'outputs': {path: sha(raw) for path, raw in outputs.items()},
               'materials': ['gtceu:' + key for key in material_ids], 'prefixes': ['gtceu:' + key for key in prefix_specs],
-              'items': items, 'member_tags': member_tags, 'fluid_materials': ['gtceu:' + name for name in fluid_ids],
+              'items': items, 'member_tags': member_tags, 'fluid_materials': [spec['id'] for spec in fluid_specs.values()],
+              'fluid_specs': list(fluid_specs.values()), 'fluid_replaceable_blocks': replaceable_ids,
               'parent_tags': ['c:' + tag.rsplit('/', 1)[0] for _, _, tag in prefix_specs.values()]}
     write('ledger.json', json.dumps(ledger, indent=2, sort_keys=True) + '\n')
     return outputs

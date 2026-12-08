@@ -41,6 +41,8 @@ public final class MaterialBuilder {
         return this;
     }
     public MaterialBuilder color(int rgb) { this.color = rgb; return this; }
+    public MaterialBuilder fluid() { return liquid(new FluidBuilder()); }
+    public MaterialBuilder gas() { return gas(new FluidBuilder()); }
     public MaterialBuilder liquid(FluidBuilder builder) { return fluid(builder, FluidProperty.Phase.LIQUID); }
     public MaterialBuilder gas(FluidBuilder builder) { return fluid(builder, FluidProperty.Phase.GAS); }
 

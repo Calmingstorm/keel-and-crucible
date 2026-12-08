@@ -25,6 +25,7 @@ EXPECTED = {
     'laserpipenetgametest.nativeworldsaveandtopology',
     'laserpipenetgametest.sidedtransferandrouteinvalidation',
     'materialfluidgametest.materialfluidbindings',
+    'materialfluidgametest.expandedfluidcatalog',
     'materialfluidgametest.buckettransfer',
     'materialfluidgametest.worldflowandpickup',
     'materialregistrationgametest.itemsandtags',
