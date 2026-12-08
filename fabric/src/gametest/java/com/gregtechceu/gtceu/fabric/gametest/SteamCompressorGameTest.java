@@ -208,6 +208,27 @@ public final class SteamCompressorGameTest implements FabricGameTest {
                 .thenSucceed();
     }
 
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 700)
+    public void verticalFrontExhaustsIntoItsActualRear(GameTestHelper test) {
+        var machine = new Machine(test);
+        var level = test.getLevel();
+        var state = level.getBlockState(machine.pos);
+        level.setBlockAndUpdate(machine.pos, state.setValue(SteamCompressorBlock.FACING, Direction.UP));
+        level.setBlockAndUpdate(machine.pos.below(), Blocks.STONE.defaultBlockState());
+        machine.feed(8, 2 * STEAM_COST);
+        test.startSequence()
+                .thenWaitUntil(() -> machine.expectStock(4, 1, STEAM_COST))
+                .thenExecute(() -> test.assertTrue(machine.entity().needsVenting(), "UP front vents down into stone"))
+                .thenExecuteAfter(10, () -> {
+                    machine.expectUnstarted(4, 1, STEAM_COST);
+                    level.setBlockAndUpdate(machine.pos.above(), Blocks.STONE.defaultBlockState());
+                    level.setBlockAndUpdate(machine.pos.below(), Blocks.AIR.defaultBlockState());
+                })
+                .thenWaitUntil(() -> test.assertTrue(machine.active() && !machine.entity().needsVenting(),
+                        "Clearing the lower face must allow the next cycle even with the upper face blocked"))
+                .thenSucceed();
+    }
+
     private static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath("gtceu", path);
     }

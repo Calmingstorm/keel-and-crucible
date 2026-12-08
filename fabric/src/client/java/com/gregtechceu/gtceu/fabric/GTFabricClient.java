@@ -6,8 +6,7 @@ import com.gregtechceu.gtceu.fabric.client.model.StorageMaterialModels;
 import com.gregtechceu.gtceu.fabric.client.render.ber.GTBlockEntityRenderers;
 import com.gregtechceu.gtceu.fabric.client.render.bloom.GTBloom;
 import com.gregtechceu.gtceu.fabric.client.render.item.GTItemModels;
-import com.gregtechceu.gtceu.fabric.registry.FabricElectricCompressor;
-import com.gregtechceu.gtceu.fabric.registry.FabricSteamCompressor;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
@@ -36,9 +35,10 @@ public final class GTFabricClient implements ClientModInitializer {
         GTBlockEntityRenderers.install();
         GTBloom.install();
         GTItemModels.register();
-        // The native steam vent is a cutout decal on the back face.
-        BlockRenderLayerMap.INSTANCE.putBlock(FabricSteamCompressor.BLOCK.get(), RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(FabricElectricCompressor.BLOCK.get(), RenderType.cutout());
+        // The native MachineBuilder defaults its workable block, including the steam vent decal, to cutout.
+        for (var definition : FabricRegistryBootstrap.MACHINES) {
+            BlockRenderLayerMap.INSTANCE.putBlock(definition.getBlock(), RenderType.cutout());
+        }
         GTFabric.LOGGER.info("Keel & Crucible Fabric client bootstrap");
     }
 

@@ -1,9 +1,12 @@
 package com.gregtechceu.gtceu.common.blockentity;
 
+import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition.Work;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
+import com.gregtechceu.gtceu.api.registry.registrate.builder.MachineBuilder.Bindings;
 import com.gregtechceu.gtceu.common.block.CompressorBlock;
 import com.gregtechceu.gtceu.fabric.energy.FabricEuStorage;
-import com.gregtechceu.gtceu.fabric.registry.FabricElectricCompressor;
 
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
@@ -12,7 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
@@ -20,13 +22,13 @@ import org.jetbrains.annotations.Nullable;
 /** The LV compressor's native EU receiver, independent of FE converter settings. */
 public final class ElectricCompressorBlockEntity extends CompressorBlockEntity {
 
-    public static final int VOLTAGE = 32;
+    public static final int VOLTAGE = (int) GTValues.V[GTValues.LV];
     public static final int CAPACITY = VOLTAGE * 64;
 
     private final InputBus energy = new InputBus();
 
-    public ElectricCompressorBlockEntity(BlockPos pos, BlockState state) {
-        super(FabricElectricCompressor.TYPE.get(), pos, state);
+    public ElectricCompressorBlockEntity(Bindings<ElectricCompressorBlockEntity> bindings, BlockPos pos, BlockState state) {
+        super(bindings.entityType(), pos, state);
     }
 
     public FabricEuStorage energyStorage(@Nullable Direction side) { return energy; }
@@ -46,13 +48,13 @@ public final class ElectricCompressorBlockEntity extends CompressorBlockEntity {
     @Override
     protected int maxPowerCost() { return VOLTAGE; }
 
-    @Override
-    protected @Nullable Job prepareJob(ItemStack output, int duration, EnergyStack cost) {
+    public static @Nullable Work nonPerfectOverclock(MachineDefinition definition, int duration, EnergyStack cost) {
         // OC_NON_PERFECT has no applicable overclock at LV: an ULV recipe loses its first overclock,
         // and an LV recipe is already at the machine's tier. Tier admission uses total EU/t.
-        if (cost.voltage() < 1 || cost.voltage() > VOLTAGE || cost.amperage() < 1 ||
-                cost.amperage() > VOLTAGE / cost.voltage()) return null;
-        return new Job(output, duration, (int) cost.getTotalEU());
+        long voltage = GTValues.V[definition.tier()];
+        if (cost.voltage() < 1 || cost.voltage() > voltage || cost.amperage() < 1 ||
+                cost.amperage() > voltage / cost.voltage()) return null;
+        return new Work(duration, (int) cost.getTotalEU());
     }
 
     @Override

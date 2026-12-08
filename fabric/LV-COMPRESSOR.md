@@ -1,6 +1,6 @@
 # First electric machine: LV Compressor
 
-`gtceu:lv_compressor` registers a block, item, and block entity. It shares the
+`gtceu:lv_compressor` registers a [machine definition](MACHINE-PROJECTION.md), block, item, and block entity. It shares the
 bronze compressor's transaction-backed item slots, live `gtceu:compressor`
 recipe matching, and in-flight job persistence. The shared recipe subset is one
 deterministic item input and output, one tick EU input, and no conditions or
@@ -24,7 +24,7 @@ sandstone recipe consumes four sand and 600 EU (2 EU for 300 work ticks).
 
 Above-LV packets are rejected without transferring EU. NeoForge instead
 consumes the packet and can destroy the machine. Environmental hazards, more
-tiers, the general machine definition registry, crafting progression, GUI,
+tiers, crafting progression, GUI,
 battery/circuit slots, configurable item output and auto-output are not in this
 slice. No live client rendering verification is claimed.
 

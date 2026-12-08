@@ -1,13 +1,15 @@
 package com.gregtechceu.gtceu.common.blockentity;
 
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition.Work;
 import com.gregtechceu.gtceu.api.machine.trait.notifiable.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
+import com.gregtechceu.gtceu.api.registry.registrate.builder.MachineBuilder.Bindings;
 import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.common.block.CompressorBlock;
 import com.gregtechceu.gtceu.common.data.GTDamageTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
-import com.gregtechceu.gtceu.fabric.registry.FabricSteamCompressor;
 import com.gregtechceu.gtceu.fabric.transfer.TraitStorage;
 import com.gregtechceu.gtceu.fabric.transfer.compat.IFluidHandler.FluidAction;
 
@@ -26,7 +28,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -38,6 +39,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 
 /** Low-pressure steam power and venting for the shared compressor runtime. */
 public final class SteamCompressorBlockEntity extends CompressorBlockEntity {
@@ -53,8 +55,8 @@ public final class SteamCompressorBlockEntity extends CompressorBlockEntity {
 
     private boolean needsVenting;
 
-    public SteamCompressorBlockEntity(BlockPos pos, BlockState state) {
-        super(FabricSteamCompressor.TYPE.get(), pos, state);
+    public SteamCompressorBlockEntity(Bindings<SteamCompressorBlockEntity> bindings, BlockPos pos, BlockState state) {
+        super(bindings.entityType(), pos, state);
         steamTrait.setFilter(stack -> stack.getFluid().is(STEAM));
         steamTrait.addChangedListener(this::setChanged);
     }
@@ -75,12 +77,11 @@ public final class SteamCompressorBlockEntity extends CompressorBlockEntity {
     @Override
     protected int maxPowerCost() { return TANK_CAPACITY_MB; }
 
-    @Override
-    protected @Nullable Job prepareJob(ItemStack output, int duration, EnergyStack cost) {
+    public static @Nullable Work recipeModifier(MachineDefinition definition, int duration, EnergyStack cost) {
         // LP converts one mB per recipe EU. EU is recipe data here, not a machine capability.
         if (duration > Integer.MAX_VALUE / 2 || cost.voltage() < 1 || cost.voltage() > MAX_RECIPE_VOLTAGE ||
                 cost.amperage() < 1 || cost.amperage() > TANK_CAPACITY_MB / cost.voltage()) return null;
-        return new Job(output, duration * 2, (int) cost.getTotalEU());
+        return new Work(duration * 2, (int) cost.getTotalEU());
     }
 
     @Override
@@ -102,7 +103,8 @@ public final class SteamCompressorBlockEntity extends CompressorBlockEntity {
 
     private boolean checkVenting(ServerLevel level, BlockPos pos, BlockState state) {
         if (!needsVenting) return true;
-        Direction vent = state.getValue(CompressorBlock.FACING).getOpposite();
+        Direction vent = Objects.requireNonNull(definition().render().vent())
+                .resolve(((CompressorBlock) state.getBlock()).front(state));
         BlockPos exhaust = pos.relative(vent);
         BlockState obstacle = level.getBlockState(exhaust);
         if (obstacle.canOcclude() || Shapes.blockOccudes(obstacle.getCollisionShape(level, exhaust), Shapes.block(),
@@ -123,10 +125,10 @@ public final class SteamCompressorBlockEntity extends CompressorBlockEntity {
             entity.hurt(level.damageSources().source(GTDamageTypes.HEAT), 6);
         }
         double x = pos.getX() + 0.5 + vent.getStepX() * 0.6;
-        double y = pos.getY() + 0.5;
+        double y = pos.getY() + 0.5 + vent.getStepY() * 0.6;
         double z = pos.getZ() + 0.5 + vent.getStepZ() * 0.6;
         level.sendParticles(ParticleTypes.CLOUD, x, y, z, 7 + level.random.nextInt(3),
-                vent.getStepX() / 2.0, 0, vent.getStepZ() / 2.0, 0.1);
+                vent.getStepX() / 2.0, vent.getStepY() / 2.0, vent.getStepZ() / 2.0, 0.1);
         if (ConfigHolder.INSTANCE.machines.machineSounds) {
             level.playSound(null, x, y, z, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1, 1);
         }

@@ -14,6 +14,7 @@ ENTRIES = {
     BLOCK: MACHINE,
     'minecraft:item': MACHINE,
     'minecraft:block_entity_type': MACHINE,
+    MACHINE_REGISTRY: MACHINE,
     'minecraft:loot_table': 'gtceu:blocks/lv_compressor',
     'minecraft:recipe_type': 'gtceu:compressor',
     'minecraft:recipe_serializer': 'gtceu:compressor',
@@ -26,8 +27,7 @@ def verify_run(run, loader):
     for phase in PHASES:
         registries = run[phase]['registries']
         label = f'{loader}/{phase}'
-        entries = ENTRIES | ({MACHINE_REGISTRY: MACHINE} if loader == 'neoforge' else {})
-        for registry, key in entries.items():
+        for registry, key in ENTRIES.items():
             if not any(row['id'] == key and row['bound']
                        for row in registries.get(registry, {}).get('entries', [])):
                 issues.append(f'{label}/{registry}: missing bound {key}')
@@ -65,8 +65,7 @@ def main():
         parser.exit(2, f'Invalid LV Compressor evidence: {exc}\n')
     if issues:
         parser.exit(1, '\n'.join(issues) + '\n')
-    print('LV Compressor registrations, recipe/loot entries and 2 mining tags match in cold, reload and restored.')
-    print('The gtceu:machine definition is verified on NeoForge only; it is outside the Fabric slice.')
+    print('LV Compressor definition, block/entity/item bindings, recipe/loot entries and 2 mining tags match in cold, reload and restored.')
 
 
 if __name__ == '__main__':

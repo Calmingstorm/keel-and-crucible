@@ -6,9 +6,11 @@ import com.gregtechceu.gtceu.api.data.chemical.material.MaterialLifecycle;
 import com.gregtechceu.gtceu.api.data.chemical.material.MaterialRegistration;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.common.data.GTCasingBlocks;
 import com.gregtechceu.gtceu.common.data.GTDimensionMarkers;
 import com.gregtechceu.gtceu.common.data.GTElements;
+import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
@@ -46,13 +48,16 @@ public final class FabricRegistryBootstrap {
     public static final ResourceKey<Registry<TagPrefix>> TAG_PREFIX = key("tag_prefix");
     public static final ResourceKey<Registry<MaterialIconSet>> MATERIAL_ICON_SET = key("material_icon_set");
     public static final ResourceKey<Registry<Material>> MATERIAL = key("material");
+    public static final ResourceKey<Registry<MachineDefinition>> MACHINE = key("machine");
 
     // Create the real registries in native relative order. Unported registries must not exist as empty stand-ins.
     public static final Registry<Element> ELEMENTS = synced(ELEMENT);
     public static final Registry<TagPrefix> TAG_PREFIXES = synced(TAG_PREFIX);
     public static final Registry<MaterialIconSet> MATERIAL_ICON_SETS = synced(MATERIAL_ICON_SET);
     public static final Registry<Material> MATERIALS = synced(MATERIAL);
+    public static final Registry<MachineDefinition> MACHINES = synced(MACHINE);
     public static final FabricRegistrations REGISTRATIONS = new FabricRegistrations(GTFabric.MOD_ID);
+    public static final FabricMachineRegistrate MACHINE_REGISTRATE = new FabricMachineRegistrate(REGISTRATIONS, MACHINES);
 
     private FabricRegistryBootstrap() {}
 
@@ -78,9 +83,8 @@ public final class FabricRegistryBootstrap {
         GTRecipeConditions.init();
         GTRecipeTypes.init();
         FabricLaserPipes.init();
-        FabricSteamCompressor.init();
+        GTMachines.init();
         FabricEnergyConverters.init();
-        FabricElectricCompressor.init();
         FabricEnergyRouting.init();
         REGISTRATIONS.registerAll();
         MaterialRegistration.registerAddons();
@@ -89,9 +93,8 @@ public final class FabricRegistryBootstrap {
         MaterialLifecycle.finalizeMaterials(materialDeclarations, ignored -> GTMaterials.modifyMaterials());
         TAG_PREFIXES.forEach(TagPrefix::freezeDefinition);
         FabricLaserPipes.bindLookup();
-        FabricSteamCompressor.bindLookups();
+        MACHINE_REGISTRATE.bindLookups();
         FabricEnergyConverters.bindLookup();
-        FabricElectricCompressor.bindLookups();
         FabricEnergyRouting.bindLookup();
         GTMaterialFluids.registerMaterialFluids();
         GTMaterialItems.generateMaterialItems();
