@@ -99,8 +99,6 @@ def derive(repo):
         if name == 'data/gtceu/tags/block/mineable/pickaxe_or_wrench.json':
             # Native adds these machine memberships dynamically, after the casing declarations.
             tag['values'].extend(('gtceu:lp_steam_compressor', 'gtceu:lv_1a_energy_converter'))
-        if name == 'data/c/tags/block/mineable/wrench.json':
-            tag['values'].append('gtceu:lv_1a_energy_converter')
         result['resources/' + name] = as_json(tag)
 
     # Keep the complete native locale so subsequent content does not have to
