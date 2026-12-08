@@ -36,11 +36,9 @@ public final class GTFabricNetwork {
                 context.server().execute(() -> verify(context.networkHandler(), reply)));
         ServerTickEvents.END_SERVER_TICK.register(GTFabricNetwork::expire);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (!isReady(handler.player)) {
-                handler.disconnect(Component.literal("Keel & Crucible requires the world ID play channel."));
-                return;
+            if (isReady(handler.player)) {
+                sender.sendPacket(new GTPayloads.WorldId(FabricWorldId.get(server)));
             }
-            sender.sendPacket(new GTPayloads.WorldId(FabricWorldId.get(server)));
         });
     }
 
