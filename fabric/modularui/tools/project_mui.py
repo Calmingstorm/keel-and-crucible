@@ -157,7 +157,7 @@ def main(java, res):
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_bytes(snap.read(name))
     port_common(java / PREFIX)
-    for script in ('port_client.py', 'port_protocol.py', 'port_items.py', 'port_fluids.py'):
+    for script in ('port_client.py', 'port_protocol.py', 'port_items.py', 'port_fluids.py', 'port_menus.py'):
         subprocess.run([sys.executable, str(ROOT / 'tools' / script), str(java)], check=True)
     unfinished = []
     for path in sorted(java.rglob('*.java')):

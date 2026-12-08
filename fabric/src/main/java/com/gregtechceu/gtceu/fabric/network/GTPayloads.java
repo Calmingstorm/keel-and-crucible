@@ -16,7 +16,7 @@ import java.util.function.ToIntFunction;
 public final class GTPayloads {
 
     // This is the Fabric wire version, not the incompatible NeoForge registrar version.
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     static final int MAX_WORLD_ID = 256;
 
     private GTPayloads() {}
