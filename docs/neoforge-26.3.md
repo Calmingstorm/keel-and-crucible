@@ -59,3 +59,29 @@ bash tools/smoke-263-packaged.sh /path/to/server-template build/libs/*-port.jar 
 The harness runs only the packaged mod, not the dev classpath or test mod.
 It creates a fresh world in a loopback-only network namespace, records the
 listener and bootstrap marker, shuts the server down, and removes its world.
+
+## N02: recipe loading
+
+`kc263test:recipe_reload` exercises the pre-freeze recipe registry and the
+published final `RecipeManager` snapshot at startup and across reloads.
+The port generates the original `gtceu:shaped/rubber_sign_stick` recipe
+from the registered items and the incoming `c:rods/wooden` item tag. The
+in-memory `gtceu:dynamic_data` layer goes below the selected datapacks; an
+exact `minecraft:tnt` recipe mask goes above them. Its corresponding
+vanilla recipe-book advancement is masked too: 26.3's `recipe_unlocked`
+criterion holds a recipe reference that must bind before the registry freezes.
+The mask ports the
+default-true option from 1.21.1, not its configuration toggle. These layers
+only exist in the registry loader's resource view, not in `/datapack list`.
+
+On a fresh disposable server, `-Dgtceu.recipeSnapshotDir=/absolute/path`
+opts in to `recipes-1.jsonl`, `recipes-2.jsonl`, and so on. The dump uses the
+1.21.1 determinism snapshot's sorted `origin`, `type`, `id`, `recipe` records
+and its schema/count trailer. The recipe payload is the 26.3 codec output
+and includes vanilla recipes, so the two full dumps are not interchangeable.
+The in-memory index is replaced as a whole from the installed server manager,
+not from discovered JSON files. No files are written by default.
+
+This is one generated shaped recipe and one default GT removal. It does not
+port GT machine serializers, addons, derived or proxy recipes, recipe viewer
+sync, or caches for unported machine consumers.

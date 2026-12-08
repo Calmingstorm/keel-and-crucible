@@ -1,12 +1,14 @@
 package com.gregtechceu.gtceu.port;
 
 import com.gregtechceu.gtceu.port.persistence.ItemPipeRegistration;
+import com.gregtechceu.gtceu.port.recipe.GTRecipeSnapshot;
 import com.gregtechceu.gtceu.port.registrate.RubberWood;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 /** Loader entry point for the explicit 26.3 integration slice, not the full GT bootstrap. */
@@ -19,6 +21,7 @@ public final class NeoForgePort {
     public NeoForgePort(IEventBus modBus) {
         RubberWood.register(modBus);
         ItemPipeRegistration.register(modBus);
+        GTRecipeSnapshot.register(NeoForge.EVENT_BUS);
         modBus.addListener(NeoForgePort::setup);
     }
 

@@ -1,7 +1,10 @@
 # Exact paths relative to src/main/java, or src/26.3/java with a 26.3: prefix.
 # Add a class only with its dependencies and tests.
 com/gregtechceu/gtceu/core/mixins/BlockStateAccessor.java
+com/gregtechceu/gtceu/core/mixins/ReloadableRecipeRegistryMixin.java
 com/gregtechceu/gtceu/port/NeoForgePort.java
+com/gregtechceu/gtceu/port/recipe/GTRecipePack.java
+com/gregtechceu/gtceu/port/recipe/GTRecipeSnapshot.java
 com/gregtechceu/gtceu/port/registrate/RubberWood.java
 com/gregtechceu/gtceu/port/registrate/RubberWoodModels.java
 26.3:com/gregtechceu/gtceu/api/blockentity/PipeBlockEntity.java
