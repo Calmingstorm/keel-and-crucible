@@ -21,6 +21,7 @@
   "material.gtceu.berkelium": "ɯnıןǝʞɹǝᗺ",
   "material.gtceu.bio_diesel": "ןǝsǝıᗡ oıᗺ",
   "material.gtceu.biomass": "ssɐɯoıᗺ",
+  "material.gtceu.bismuth": "ɥʇnɯsıᗺ",
   "material.gtceu.black_dye": "ǝʎᗡ ʞɔɐןᗺ",
   "material.gtceu.blue_dye": "ǝʎᗡ ǝnןᗺ",
   "material.gtceu.bohrium": "ɯnıɹɥoᗺ",
@@ -199,7 +200,9 @@
   "material.gtceu.yellow_dye": "ǝʎᗡ ʍoןןǝʎ",
   "material.gtceu.ytterbium": "ɯnıqɹǝʇʇʎ",
   "material.gtceu.zirconium": "ɯnıuoɔɹıZ",
+  "tag_prefix.gtceu.block": "%1$s ɟo ʞɔoןᗺ",
   "tag_prefix.gtceu.dust": "ʇsnᗡ %1$s",
+  "tag_prefix.gtceu.ingot": "ʇobuI %1$s",
   "tag_prefix.gtceu.small_dust": "ʇsnᗡ %1$s ɟo ǝןıԀ ןןɐɯS",
   "tag_prefix.gtceu.tiny_dust": "ʇsnᗡ %1$s ɟo ǝןıԀ ʎuı⟘"
 }

@@ -177,12 +177,12 @@ generate their original three dust sizes. No ingot or storage-block
 declaration is added by this batch.
 
 The [manifest](neoforge-26.3-fluid-batch.json) records all 380 fluid-bearing
-declarations scanned, the 132 admitted chains with their pinned fingerprints,
-and 248 excluded rows with reasons. Exclusions include incomplete solid
-forms and component dependencies, fluid blocks and attributes, hazards,
+declarations scanned. The fluid batch admitted 132 chains; the subsequent
+[native storage slice](neoforge-26.3-storage.md) adds Bismuth, bringing the
+manifest to 133 pinned chains and 247 excluded rows with reasons. Exclusions
+include incomplete solid forms and component dependencies, fluid blocks and attributes, hazards,
 vanilla aliases (Water, Lava and Milk), and multi-phase or plasma materials.
-Bismuth and its storage block belong to the separate storage branch. Recipe
-consumers and extra creative tabs remain outside this tranche.
+Recipe consumers and extra creative tabs remain outside this tranche.
 
 | Live `gtceu` registry | With Neon | With fluid batch |
 | --- | ---: | ---: |

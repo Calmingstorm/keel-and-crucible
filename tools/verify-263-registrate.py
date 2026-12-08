@@ -108,13 +108,14 @@ def check_assets(jar):
             and lang.get("block.gtceu.rubber_planks") == "Rubber Planks"
             and lang.get("block.gtceu.rubber_wall_sign") == "Rubber Wall Sign", "missing generated translations")
     check_material_dust_assets(jar, root, lang)
+    check_material_storage_assets(jar, root, lang)
     check_neon_client(jar.read, set(jar.namelist()))
     check_neon_server(jar.read)
     check_neon_packaged_texture(jar.read)
 
 
 def check_material_dust_assets(jar, root, lang):
-    dusts = {"barium": "metallic", "boron": "dull", "caesium": "shiny", "calcium": "metallic",
+    dusts = {"barium": "metallic", "bismuth": "metallic", "boron": "dull", "caesium": "shiny", "calcium": "metallic",
              "iodine": "shiny", "phosphorus": "dull", "sodium": "metallic"}
     for prefix, pattern, tag, icon, name in (
         ("dust", "{}_dust", "dusts", "dust", "%s Dust"),
@@ -144,6 +145,56 @@ def check_material_dust_assets(jar, root, lang):
             for texture in layers:
                 require(jar.read(f"{root}/textures/{texture}.png").startswith(b"\x89PNG\r\n\x1a\n"),
                         f"bad texture {texture}")
+
+
+def check_material_storage_assets(jar, root, lang):
+    require(lang.get("tag_prefix.gtceu.ingot") == "%s Ingot"
+            and lang.get("tag_prefix.gtceu.block") == "Block of %s", "wrong storage or ingot translation")
+    tint = [{"type": "gtceu:material_tint", "layer": i} for i in range(2)]
+    ingot = "item/material_sets/metallic/ingot"
+    require(document(jar, f"{root}/items/bismuth_ingot.json")["model"] == {
+        "type": "minecraft:model", "model": f"gtceu:{ingot}", "tints": tint,
+    }, "wrong Bismuth ingot model or tints")
+    require(document(jar, f"{root}/models/{ingot}.json")["textures"] == {
+        f"layer{i}": f"gtceu:{ingot}{suffix}" for i, suffix in enumerate(("", "_secondary", "_overlay"))
+    }, "wrong Bismuth ingot textures")
+    models = ["block/material_sets/dull/block", "block/material_sets/dull/block_secondary"]
+    require(document(jar, f"{root}/blockstates/bismuth_block.json") == {
+        "multipart": [{"apply": {"model": f"gtceu:{model}"}} for model in models],
+    }, "wrong Bismuth blockstate layers")
+    require(document(jar, f"{root}/items/bismuth_block.json")["model"] == {
+        "type": "minecraft:composite", "models": [
+            {"type": "minecraft:model", "model": f"gtceu:{model}", "tints": tint[:i + 1]}
+            for i, model in enumerate(models)
+        ],
+    }, "wrong Bismuth block item layers or tints")
+    for model, parent in zip(models, ("all_0", "all")):
+        require(document(jar, f"{root}/models/{model}.json") == {
+            "parent": f"gtceu:block/cube/tinted/{parent}", "textures": {"all": f"gtceu:{model}"},
+        }, f"wrong storage model {model}")
+    for texture in (*models, ingot, f"{ingot}_secondary", f"{ingot}_overlay"):
+        require(jar.read(f"{root}/textures/{texture}.png").startswith(b"\x89PNG\r\n\x1a\n"),
+                f"bad storage or ingot texture {texture}")
+    block = "gtceu:bismuth_block"
+    loot = document(jar, "data/gtceu/loot_table/blocks/bismuth_block.json")
+    require(loot["type"] == "minecraft:block" and loot["pools"] == [{
+        "condition": {"type": "minecraft:survives_explosion"},
+        "entries": [{"type": "minecraft:item", "name": block}], "rolls": 1,
+    }], "wrong Bismuth self-drop loot")
+    for tag, expected in {
+        "c/tags/item/ingots": {"gtceu:bismuth_ingot"},
+        "c/tags/item/ingots/bismuth": {"gtceu:bismuth_ingot"},
+        "c/tags/block/storage_blocks": {block},
+        "c/tags/block/storage_blocks/bismuth": {block},
+        "c/tags/item/storage_blocks": {block},
+        "c/tags/item/storage_blocks/bismuth": {block},
+        "minecraft/tags/block/mineable/pickaxe": {block, "gtceu:lv_electric_furnace"},
+        "neoforge/tags/block/needs_wood_tool": {block},
+    }.items():
+        payload = document(jar, f"data/{tag}.json")
+        values = payload["values"]
+        require(not payload.get("replace", False) and len(values) == len(expected) and set(values) == expected,
+                f"wrong storage or ingot tag: {tag}")
 
 
 def verify(path, peers):

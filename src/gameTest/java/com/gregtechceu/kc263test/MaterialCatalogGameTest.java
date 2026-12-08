@@ -26,12 +26,15 @@ import java.util.TreeSet;
 final class MaterialCatalogGameTest {
 
     private static final Identifier TEST_ID = GTCEu.id("kc263test:material_catalog");
+    private static final Set<String> ELEMENTAL_FLUID_IDS = Set.of("bismuth", "carbon", "cerium", "chlorine", "deuterium",
+            "helium_3", "hydrogen", "krypton", "lanthanum", "lutetium", "magnesium", "neon", "potassium", "xenon");
     private static final List<String> MATERIAL_IDS = Arrays.stream("""
-            actinium astatine barium berkelium bohrium boron caesium calcium californium copernicium curium dubnium
-            dysprosium einsteinium erbium fermium flerovium francium gadolinium germanium hafnium hassium holmium
-            iodine lawrencium livermorium mendelevium meitnerium moscovium neon neptunium nihonium nobelium oganesson
-            phosphorus polonium praseodymium promethium protactinium radium rhenium roentgenium rubidium rutherfordium
-            scandium seaborgium selenium sodium strontium technetium tellurium tennessine terbium thallium thulium
+            actinium astatine barium berkelium bismuth bohrium boron caesium calcium californium carbon cerium chlorine
+            copernicium curium deuterium dubnium dysprosium einsteinium erbium fermium flerovium francium gadolinium
+            germanium hafnium hassium helium_3 holmium hydrogen iodine krypton lanthanum lawrencium livermorium
+            lutetium magnesium mendelevium meitnerium moscovium neon neptunium nihonium nobelium oganesson phosphorus
+            polonium potassium praseodymium promethium protactinium radium rhenium roentgenium rubidium rutherfordium
+            scandium seaborgium selenium sodium strontium technetium tellurium tennessine terbium thallium thulium xenon
             ytterbium zirconium
             """.strip().split("\\s+")).sorted().toList();
 
@@ -45,14 +48,22 @@ final class MaterialCatalogGameTest {
     private static void test(GameTestHelper test) {
         var materials = GTRegistries.MATERIALS;
         var materialIds = nativeIds(materials);
-        test.assertTrue(materialIds.containsAll(MATERIAL_IDS), "missing baseline native material IDs: " + materialIds);
+        var elements = materialIds.stream().filter(id -> materials.getValue(GTCEu.id(id)).getElement() != null).toList();
+        test.assertTrue(elements.equals(MATERIAL_IDS), "wrong native elemental material IDs: " + elements);
         var dusts = List.of(
                 new Dust("barium", "Ba", 0xede192, 0xa7ad4d, "metallic"),
+                new Dust("bismuth", "Bi", 0x5fdddd, 0x517385, "metallic"),
                 new Dust("boron", "B", 0xbffdbf, 0x6d7058, "dull"),
                 new Dust("caesium", "Cs", 0xd1821c, 0x231f14, "shiny"),
                 new Dust("calcium", "Ca", 0xfff5de, 0xa4a4a4, "metallic"),
+                new Dust("carbon", "C", 0x333030, 0x221c1c, "dull"),
+                new Dust("cerium", "Ce", 0x87917d, 0x5e6458, "metallic"),
                 new Dust("iodine", "I", 0x3e4467, 0x021e40, "shiny"),
+                new Dust("lanthanum", "La", 0xd17d50, 0x4a3560, "metallic"),
+                new Dust("lutetium", "Lu", 0x00ccff, 0x4c687a, "metallic"),
+                new Dust("magnesium", "Mg", 0xd6e3ff, 0x594d19, "fine"),
                 new Dust("phosphorus", "P", 0x77332c, 0x220202, "dull"),
+                new Dust("potassium", "K", 0xd2e1f2, 0x6189b8, "metallic"),
                 new Dust("sodium", "Na", 0x7c80ff, 0x2b30a3, "metallic"));
         var forms = List.of(
                 new Form(TagPrefix.dust.value(), "dust", "%s_dust", "dusts", 3_628_800),
@@ -87,13 +98,14 @@ final class MaterialCatalogGameTest {
         var dustIds = dusts.stream().map(Dust::id).toList();
         for (String id : MATERIAL_IDS) {
             var material = materials.getValue(GTCEu.id(id));
-            boolean neon = id.equals("neon");
-            test.assertTrue(material.getElement() != null && !material.hasProperty(PropertyKey.INGOT)
+            boolean bismuth = id.equals("bismuth");
+            boolean fluid = ELEMENTAL_FLUID_IDS.contains(id);
+            test.assertTrue(material.getElement() != null && material.hasProperty(PropertyKey.INGOT) == bismuth
                     && !material.hasProperty(PropertyKey.GEM) && !material.hasFlag(MaterialFlags.FORCE_GENERATE_BLOCK),
-                    "non-elemental row or invented storage block eligibility: " + id);
-            test.assertTrue(material.hasProperty(PropertyKey.FLUID) == neon, "unexpected fluid eligibility: " + id);
+                    "wrong elemental or storage block eligibility: " + id);
+            test.assertTrue(material.hasProperty(PropertyKey.FLUID) == fluid, "unexpected fluid eligibility: " + id);
             if (!dustIds.contains(id)) {
-                test.assertTrue(material.hasProperty(PropertyKey.EMPTY) == !neon && !material.hasProperty(PropertyKey.DUST),
+                test.assertTrue(material.hasProperty(PropertyKey.EMPTY) == !fluid && !material.hasProperty(PropertyKey.DUST),
                         "wrong gas-only or element-only declaration: " + id);
                 for (var form : forms) {
                     test.assertTrue(!form.prefix.doGenerateItem(material) && GTMaterialItems.getItem(form.prefix, material) == null,
@@ -114,7 +126,8 @@ final class MaterialCatalogGameTest {
             if (!GTCEu.MOD_ID.equals(id.getNamespace())) continue;
             if (BuiltInRegistries.ITEM.getValue(id) instanceof TagPrefixItem) actualItems.add(id.getPath());
         }
-        test.assertTrue(actualItems.containsAll(expectedItems), "missing baseline material form IDs: " + actualItems);
+        expectedItems.add("bismuth_ingot"); // The storage test checks the ingot and block item identity.
+        test.assertTrue(actualItems.equals(expectedItems), "wrong native material form IDs: " + actualItems);
         // No partially declared metal, fluid or flagged ore should leak into the registry.
         for (String id : Set.of("aluminium", "cadmium", "sulfur")) {
             test.assertTrue(materials.get(GTCEu.id(id)).isEmpty(), "unsupported declaration was truncated: " + id);
