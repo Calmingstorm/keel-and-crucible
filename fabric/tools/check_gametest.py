@@ -15,6 +15,8 @@ EXPECTED = {
     'damagetypegametest.nativedefinitions',
     'damagetypegametest.vanillatagmembership',
     'datacomponentgametest.productioncomponents',
+    'fluidcontainerrecipegametest.exacttransferamounts',
+    'fluidcontainerrecipegametest.shapedfluidcontainerdispatch',
     'reciperegistrationgametest.componentingredientdispatch',
     'reciperegistrationgametest.rangedingredientdispatch',
     'reciperegistrationgametest.strictshapeddispatch',

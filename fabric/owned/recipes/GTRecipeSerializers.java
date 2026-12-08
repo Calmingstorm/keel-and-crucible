@@ -2,6 +2,7 @@
 package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.api.recipe.StrictShapedRecipe;
+import com.gregtechceu.gtceu.api.recipe.ShapedFluidContainerRecipe;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
@@ -13,6 +14,9 @@ public final class GTRecipeSerializers {
     public static final FabricRegistrations.Entry<RecipeSerializer<?>, StrictShapedRecipe.Serializer> CRAFTING_SHAPED_STRICT =
             FabricRegistryBootstrap.REGISTRATIONS.defer(BuiltInRegistries.RECIPE_SERIALIZER,
                     "crafting_shaped_strict", StrictShapedRecipe.Serializer::new);
+    public static final FabricRegistrations.Entry<RecipeSerializer<?>, ShapedFluidContainerRecipe.Serializer> CRAFTING_SHAPED_FLUID_CONTAINER =
+            FabricRegistryBootstrap.REGISTRATIONS.defer(BuiltInRegistries.RECIPE_SERIALIZER,
+                    "crafting_shaped_fluid_container", ShapedFluidContainerRecipe.Serializer::new);
 
     private GTRecipeSerializers() {}
 

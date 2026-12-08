@@ -78,8 +78,8 @@
       ],
       "output": "java/com/gregtechceu/gtceu/common/data/GTRecipeSerializers.java",
       "owned": "owned/recipes/GTRecipeSerializers.java",
-      "owned_sha256": "affdc754c403c49bc9d702fa3a42a638a6147c06be8edca8020c974d7ec25318",
-      "scope": "Strict shaped serializer only; other registrations need the corresponding crafting logic",
+      "owned_sha256": "38db51cb1e25704019e09042861588390c7208cbac90217240751a56f9336454",
+      "scope": "Bound shaped crafting serializer slice in native relative order",
       "source_sha256": "152f25c4276fa4cf8bd2f5ce987bfd7b39b4026913c5e8b7ceed75569d39a241"
     },
     "src/main/java/com/gregtechceu/gtceu/data/recipe/GTIngredientTypes.java": {
@@ -95,9 +95,39 @@
       ],
       "output": "java/com/gregtechceu/gtceu/data/recipe/GTIngredientTypes.java",
       "owned": "owned/recipes/GTIngredientTypes.java",
-      "owned_sha256": "3779d9b57d02197ad3a02db14d2ff10317e1d3f69082548d9f607ba1f08f99e9",
+      "owned_sha256": "6067893124736e0c3b6ae8f4e79f89c32539ea0668c0c083de9cd04b0a883a49",
       "scope": "Real Fabric item ingredient dispatch; no NeoForge-owned registry substitute",
       "source_sha256": "e8b2fead9c88f8c4749c626bda6076bb36c96746722cd45c719fa2a37df74087"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/ingredient/FluidContainerIngredient.java": {
+      "id": "recipes.FluidContainerIngredient",
+      "kind": "override",
+      "loader_imports": [
+        "net.neoforged.neoforge.common.CommonHooks",
+        "net.neoforged.neoforge.common.crafting.ICustomIngredient",
+        "net.neoforged.neoforge.common.crafting.IngredientType",
+        "net.neoforged.neoforge.fluids.FluidActionResult",
+        "net.neoforged.neoforge.fluids.FluidStack",
+        "net.neoforged.neoforge.fluids.FluidUtil",
+        "net.neoforged.neoforge.fluids.capability.IFluidHandler",
+        "net.neoforged.neoforge.fluids.capability.templates.VoidFluidHandler",
+        "net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient"
+      ],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/ingredient/FluidContainerIngredient.java",
+      "owned": "owned/recipes/FluidContainerIngredient.java",
+      "owned_sha256": "19a981441222cdd14c338190a028c410a021b6bfa73b68e5e059e5d083c5e62c",
+      "scope": "Sized fluid, tag and union matching and exact Transfer API crafting extraction",
+      "source_sha256": "cd4498beaa099e28f54aa7bddde0feb63b95dcf71e0fee0800e9bb1c92740e68"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/ShapedFluidContainerRecipe.java": {
+      "id": "recipes.ShapedFluidContainerRecipe",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/ShapedFluidContainerRecipe.java",
+      "owned": "owned/recipes/ShapedFluidContainerRecipe.java",
+      "owned_sha256": "5a712e796c592a6443cbcce645718edafcecd5237c3e58469db014df46dd8b9b",
+      "scope": "Native shaped fluid serializer with exact crafting remainders from Fabric Transfer",
+      "source_sha256": "89d2b64c66c0798424ec87ca746920377aa8171f1ba5107f3d89b78bf73551be"
     }
   },
   "native_commit": "d57b438ce119d802f69c3af4895a7d3d0fb80885"

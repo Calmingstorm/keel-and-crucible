@@ -2,6 +2,7 @@
 package com.gregtechceu.gtceu.data.recipe;
 
 import com.gregtechceu.gtceu.api.recipe.ingredient.ExDataComponentIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.FluidContainerIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderIngredient;
 import com.gregtechceu.gtceu.fabric.GTFabric;
 
@@ -17,6 +18,8 @@ public final class GTIngredientTypes {
 
     public static final CustomIngredientSerializer<IntProviderIngredient> INT_PROVIDER_INGREDIENT =
             new Serializer<>("int_provider", IntProviderIngredient.CODEC, IntProviderIngredient.STREAM_CODEC);
+    public static final CustomIngredientSerializer<FluidContainerIngredient> FLUID_CONTAINER_INGREDIENT =
+            new Serializer<>("fluid_container", FluidContainerIngredient.CODEC, FluidContainerIngredient.STREAM_CODEC);
     public static final CustomIngredientSerializer<ExDataComponentIngredient> DATA_COMPONENT_INGREDIENT =
             new Serializer<>("components", ExDataComponentIngredient.CODEC, ExDataComponentIngredient.STREAM_CODEC);
 
@@ -25,6 +28,7 @@ public final class GTIngredientTypes {
     public static void init() {
         // The relative order of the supported IDs follows the native item ingredient family.
         CustomIngredientSerializer.register(INT_PROVIDER_INGREDIENT);
+        CustomIngredientSerializer.register(FLUID_CONTAINER_INGREDIENT);
         CustomIngredientSerializer.register(DATA_COMPONENT_INGREDIENT);
     }
 
