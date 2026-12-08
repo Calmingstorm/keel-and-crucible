@@ -13,18 +13,24 @@ repositories { mavenCentral() }
 // The original tree is the migration inventory, not an implicit compiler input.
 def activeJava = providers.fileContents(layout.projectDirectory.file('gradle/26.3-main-java.txt')).asText.get()
         .readLines().collect { it.split('#', 2)[0].trim() }.findAll { it }
-if (activeJava.toSet().size() != activeJava.size()) {
-    throw new GradleException('Duplicate entries in gradle/26.3-main-java.txt')
+if (activeJava.collect { it.replaceFirst('^26\\.3:', '') }.toSet().size() != activeJava.size()) {
+    throw new GradleException('Duplicate Java paths in gradle/26.3-main-java.txt (including across roots)')
 }
-activeJava.each {
-    if (!(it ==~ /[\w\/]+\.java/) || !file("src/main/java/${it}").isFile()) {
-        throw new GradleException("Not a tracked source path under src/main/java: ${it}")
+def activeJavaFiles = activeJava.collect { entry ->
+    if (!(entry ==~ /(?:26\.3:)?(?:\w+\/)*\w+\.java/)) {
+        throw new GradleException("Invalid Java source path in 26.3 allowlist: ${entry}")
     }
-}
+    def source = entry.startsWith('26.3:') ? file("src/26.3/java/${entry.substring(5)}") : file("src/main/java/${entry}")
+    if (!source.isFile()) {
+        throw new GradleException("Missing Java source in 26.3 allowlist: ${source}")
+    }
+    source
+}.toSet()
 
 sourceSets {
     main {
-        java.setIncludes(activeJava)
+        java.setSrcDirs(['src/main/java', 'src/26.3/java'])
+        java.include { it.isDirectory() || activeJavaFiles.contains(it.file) }
         resources.setSrcDirs(['src/26.3/resources', 'src/26.3/generated'])
     }
     gameTest

@@ -8,7 +8,10 @@ uses the real `gtceu` identity, and unported content is not registered.
 ## Boundary
 
 - `gradle/26.3-main-java.txt` is an exact allowlist into the original
-  `src/main/java` tree. Start with the lowest-dependency vertical slice:
+  `src/main/java` tree or, for entries prefixed with `26.3:`, the replacement
+  `src/26.3/java` tree. A Java path can be selected from only one root, so a
+  same-name 26.3 port leaves the original source intact and uncompiled.
+  Start with the lowest-dependency vertical slice:
   loader setup, the `gtceu` identifier helper, one original named Minecraft
   mixin accessor, and the original ItemCollector access transformer. Each
   was chosen because it has a 26.3 target and can be tested without importing
