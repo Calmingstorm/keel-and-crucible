@@ -10,6 +10,8 @@ from pathlib import Path
 import struct
 import zipfile
 
+from neon_asset_contract import check_neon_client, check_neon_packaged_texture, check_neon_server
+
 try:
     import tomllib
 except ModuleNotFoundError:
@@ -106,6 +108,9 @@ def check_assets(jar):
             and lang.get("block.gtceu.rubber_planks") == "Rubber Planks"
             and lang.get("block.gtceu.rubber_wall_sign") == "Rubber Wall Sign", "missing generated translations")
     check_material_dust_assets(jar, root, lang)
+    check_neon_client(jar.read, set(jar.namelist()))
+    check_neon_server(jar.read)
+    check_neon_packaged_texture(jar.read)
 
 
 def check_material_dust_assets(jar, root, lang):
