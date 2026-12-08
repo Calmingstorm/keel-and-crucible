@@ -13,14 +13,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.fml.LogicalSide;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
-import net.neoforged.neoforge.data.loading.DatagenModLoader;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
 
 /**
  * Represents a type of data that can be generated, and specifies a factory for the provider.
@@ -37,24 +34,23 @@ import java.util.function.Function;
 public interface ProviderType<T extends RegistrateProvider> extends GeneratorType<T> {
 
     // SERVER DATA
-    ProviderType<RegistrateDatapackProvider> DYNAMIC = registerServerData("dynamic", RegistrateDatapackProvider::new);
     ProviderType<RegistrateDataMapProvider> DATA_MAP = registerServerData("data_map", RegistrateDataMapProvider::new);
-    ProviderType<RegistrateRecipeRunner> RECIPE_RUNNER = registerServerData("recipe_runner", RegistrateRecipeRunner::new);
-    ProviderType<RegistrateAdvancementProvider> ADVANCEMENT = registerServerData("advancement", RegistrateAdvancementProvider::new);
-    ProviderType<RegistrateLootTableProvider> LOOT = registerServerData("loot", RegistrateLootTableProvider::new);
     ProviderType<RegistrateTagsProvider.Impl<Block>> BLOCK_TAGS = registerTag("tags/block", "blocks", Registries.BLOCK);
     ProviderType<RegistrateTagsProvider.Impl<Enchantment>> ENCHANTMENT_TAGS = registerTag("tags/enchantment", "enchantments", Registries.ENCHANTMENT);
     ProviderType<RegistrateItemTagsProvider> ITEM_TAGS = registerTag("tags/item", Registries.ITEM, c -> new RegistrateItemTagsProvider(c.parent(), c.type(), "items", c.output(), c.provider(), c.get(BLOCK_TAGS).contentsGetter()));
     ProviderType<RegistrateTagsProvider.Impl<Fluid>> FLUID_TAGS = registerTag("tags/fluid", "fluids", Registries.FLUID);
     ProviderType<RegistrateTagsProvider.Impl<EntityType<?>>> ENTITY_TAGS = registerTag("tags/entity", "entity_types", Registries.ENTITY_TYPE);
-    ProviderType<RegistrateGenericProvider> GENERIC_SERVER = registerProvider("registrate_generic_server_provider",  c -> new RegistrateGenericProvider(c.parent(), c.event(), c.type()));
+    ProviderType<RegistrateGenericProvider> GENERIC_SERVER = registerProvider("registrate_generic_server_provider", c -> new RegistrateGenericProvider(c));
 
     // CLIENT DATA
     ProviderType<RegistrateModelProvider> MODEL = registerClientProvider("model", () -> c -> new RegistrateModelProvider(c.parent(), c.output()));
     ProviderType<RegistrateLangProvider> LANG = registerClientProvider("lang", () -> c -> new RegistrateLangProvider(c.parent(), c.output()));
-    ProviderType<RegistrateGenericProvider> GENERIC_CLIENT = registerClientProvider("registrate_generic_client_provider", () -> c -> new RegistrateGenericProvider(c.parent(), c.event(), c.type()));
+    ProviderType<RegistrateGenericProvider> GENERIC_CLIENT = registerClientProvider("registrate_generic_client_provider", () -> c -> new RegistrateGenericProvider(c));
 
-    GeneratorType<RegistrateRecipeProvider> RECIPE = RECIPE_RUNNER.createGenerator("recipe");
+    // Minecraft 26.3 gathers these through reloadable registry bootstraps, not file providers.
+    GeneratorType<RegistrateRecipeProvider> RECIPE = GeneratorType.named("recipe");
+    GeneratorType<RegistrateLootTableProvider> LOOT = GeneratorType.named("loot");
+    GeneratorType<RegistrateAdvancementProvider> ADVANCEMENT = GeneratorType.named("advancement");
     GeneratorType<RegistrateBlockModelGenerator> BLOCKSTATE = MODEL.createGenerator("blockstate");
     GeneratorType<RegistrateItemModelGenerator> ITEM_MODEL = MODEL.createGenerator("item_model");
 
@@ -74,11 +70,7 @@ public interface ProviderType<T extends RegistrateProvider> extends GeneratorTyp
     T create(Context<T> context);
 
     default <R> GeneratorType<R> createGenerator(String type) {
-        return new GeneratorType<>() {
-            public String toString(){
-                return type;
-            }
-        };
+        return GeneratorType.named(type);
     }
 
     interface SimpleServerDataFactory<T extends RegistrateProvider> extends ProviderType<T> {
@@ -106,10 +98,10 @@ public interface ProviderType<T extends RegistrateProvider> extends GeneratorTyp
     }
 
     static <T extends RegistrateProvider> ProviderType<T> registerClientProvider(String name, NonNullSupplier<ProviderType<T>> supplier) {
-        if (!DatagenModLoader.isRunningDataGen()) return context -> null;
-        var type = supplier.get();
-        RegistrateDataProvider.TYPES.put(name, type);
-        return type;
+        // Do not resolve the client-only constructor until the client data event.
+        ProviderType<T> type = context -> supplier.get().create(context);
+        RegistrateDataProvider.CLIENT_TYPES.add(type);
+        return registerProvider(name, type);
     }
 
     @SuppressWarnings("unchecked")
@@ -127,7 +119,7 @@ public interface ProviderType<T extends RegistrateProvider> extends GeneratorTyp
     }
 
     static <T extends RegistrateProvider> T create(ProviderType<T> type, AbstractRegistrate<?> parent, GatherDataEvent event, Map<ProviderType<?>, RegistrateProvider> existing, CompletableFuture<HolderLookup.Provider> provider) {
-        return type.create(new Context<>(type, parent, event, existing, event.getGenerator().getPackOutput(), provider));
+        return type.create(new Context<>(type, parent, event, existing, event.getDefaultPackGenerator().getPackOutput(), provider));
     }
 
 }

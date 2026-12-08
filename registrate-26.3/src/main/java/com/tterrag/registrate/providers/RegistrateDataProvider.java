@@ -1,7 +1,5 @@
 package com.tterrag.registrate.providers;
 
-import com.google.common.collect.BiMap;
-import com.google.common.collect.HashBiMap;
 import com.google.common.collect.Lists;
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.util.DebugMarkers;
@@ -18,6 +16,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -26,28 +25,31 @@ import java.util.stream.Collectors;
 public class RegistrateDataProvider implements DataProvider {
 
     @SuppressWarnings("null")
-    static final BiMap<String, ProviderType<?>> TYPES = HashBiMap.create();
+    static final Map<String, ProviderType<?>> TYPES = new LinkedHashMap<>();
+
+    static final Set<ProviderType<?>> CLIENT_TYPES = ConcurrentHashMap.newKeySet();
 
     static final Map<ResourceKey<? extends Registry<?>>, ProviderType<?>> TAG_TYPES = new ConcurrentHashMap<>();
 
     public static @Nullable String getTypeName(GeneratorType<?> type) {
-        if (type instanceof ProviderType<?> prov)
-            return TYPES.inverse().get(prov);
+        if (type instanceof ProviderType<?> prov) {
+            return TYPES.entrySet().stream().filter(e -> e.getValue() == prov).map(Map.Entry::getKey).findFirst().orElse(null);
+        }
         return type.toString();
     }
 
     private final String mod;
     private final Map<ProviderType<?>, RegistrateProvider> subProviders = new LinkedHashMap<>();
-    private final Map<GeneratorType<?>, Object> subGenerators = new LinkedHashMap<>();
+    private final Map<GeneratorType<?>, Object> subGenerators = new ConcurrentHashMap<>();
     private final CompletableFuture<HolderLookup.Provider> registriesLookup;
 
     public RegistrateDataProvider(AbstractRegistrate<?> parent, String modid, GatherDataEvent event) {
         this.mod = modid;
-        this.registriesLookup = event.getLookupProvider();
+        this.registriesLookup = event.getDefaultPackGenerator().getReloadableLookupProvider();
 
         log.debug(DebugMarkers.DATA, "Gathering providers");
         Map<ProviderType<?>, RegistrateProvider> known = new HashMap<>();
-        for (DataProviderInitializer.Sorted sorted :parent.getDataGenInitializer().getSortedProviders()) {
+        for (DataProviderInitializer.Sorted sorted : parent.getDataGenInitializer().getSortedProviders(event instanceof GatherDataEvent.Client)) {
             ProviderType<?> type = sorted.type();
             var lookup = registriesLookup;
             if (sorted.parent() != null) lookup = ((RegistrateLookupFillerProvider) known.get(sorted.parent())).getFilledProvider();
@@ -82,8 +84,8 @@ public class RegistrateDataProvider implements DataProvider {
 
     @SuppressWarnings("unchecked")
     public <P> Optional<P> getSubProvider(GeneratorType<P> type) {
-        if (type instanceof ProviderType<?> prov)
-            return Optional.ofNullable((P) subProviders.get(prov));
+        if (type instanceof ProviderType<?> prov && subProviders.containsKey(prov))
+            return Optional.of((P) subProviders.get(prov));
         return Optional.ofNullable((P) subGenerators.get(type));
     }
 

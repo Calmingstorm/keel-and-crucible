@@ -3,18 +3,22 @@ package com.tterrag.registrate.providers.generators;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
-import lombok.experimental.Delegate;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.advancements.triggers.EnterBlockTrigger;
 import net.minecraft.advancements.triggers.InventoryChangeTrigger;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.data.recipes.*;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -28,58 +32,109 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.conditions.ICondition;
+import net.neoforged.neoforge.common.data.RecipeContextBuilder;
+import net.neoforged.neoforge.common.data.ScopedRecipeOutput;
 import org.jspecify.annotations.Nullable;
 
 import javax.annotation.CheckReturnValue;
 import javax.annotation.Generated;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import java.util.stream.Stream;
 
+/**
+ * Recipe callbacks backed by the 26.3 recipe and advancement registry bootstraps.
+ * The old pack writer, root advancement emitter and {@code registries()} provider
+ * accessor are not part of this port. Use {@link #lookup(ResourceKey)} or
+ * {@link #resolve(ResourceKey)} for bootstrap lookups. Vanilla supplies the recipe
+ * advancement root; registering it again would duplicate a vanilla entry.
+ * The bulk vanilla generators {@code generateForEnabledBlockFamilies},
+ * {@code cookRecipes}, and {@code waxRecipes} are not exposed as public helpers.
+ * Generate selected recipes instead of replaying vanilla's global recipe lists.
+ */
 public class RegistrateRecipeProvider extends RecipeProvider implements RecipeOutput {
 
     private final RegistrateRecipeRunner runner;
 
-    @Delegate
-    private final RecipeOutput outputDelegated;
+    private final BootstrapContext<Recipe<?>> recipeContext;
 
-    private final HolderLookup<Item> itemLookup;
-    private final HolderLookup<Block> blockLookup;
-    private final HolderLookup<EntityType<?>> entityLookup;
-
-    public RegistrateRecipeProvider(RegistrateRecipeRunner runner, HolderLookup.Provider registries, RecipeOutput output) {
-        super(registries, output);
+    public RegistrateRecipeProvider(RegistrateRecipeRunner runner, BootstrapContext<Recipe<?>> recipes, BootstrapContext<Advancement> advancements) {
+        super(recipes, advancements, runner.owner.getModid());
         this.runner = runner;
-        this.outputDelegated = output;
-        itemLookup = registries.lookupOrThrow(Registries.ITEM);
-        blockLookup = registries.lookupOrThrow(Registries.BLOCK);
-        entityLookup = registries.lookupOrThrow(Registries.ENTITY_TYPE);
+        this.recipeContext = recipes;
     }
 
     @Override
     public void buildRecipes() {
-        runner.provider = this;
         runner.owner.genData(ProviderType.RECIPE, this);
-        runner.provider = null;
     }
 
-    public HolderLookup.Provider registries() {
-        return registries;
+    /**
+     * The native output, including NeoForge's owner namespace for string and default
+     * recipe IDs. Passing this provider itself as a RecipeOutput remains supported,
+     * but NeoForge only applies namespace rewriting to the native output wrapper.
+     */
+    public RecipeOutput output() {
+        return output;
+    }
+
+    @Override
+    public void accept(ResourceKey<Recipe<?>> id, Recipe<?> recipe, @Nullable AdvancementHolder advancement, ICondition... conditions) {
+        output.accept(id, recipe, advancement, conditions);
+    }
+
+    @Override
+    public Advancement.Builder advancement() {
+        return output.advancement();
+    }
+
+    @Override
+    public RecipeOutput withConditions(ICondition... conditions) {
+        return output.withConditions(conditions);
+    }
+
+    @Override
+    public ScopedRecipeOutput withContext(UnaryOperator<RecipeContextBuilder> builder) {
+        return output.withContext(builder);
+    }
+
+    @Override
+    public <T> HolderGetter<T> lookup(ResourceKey<? extends Registry<? extends T>> key) {
+        return recipeContext.lookup(key);
+    }
+
+    @Override
+    public <T> Optional<HolderLookup<T>> holderLookup(ResourceKey<? extends Registry<? extends T>> key) {
+        return recipeContext.holderLookup(key);
+    }
+
+    @Deprecated
+    @Override
+    public <T> Stream<Holder.Reference<T>> listContextElements(ResourceKey<? extends Registry<? extends T>> key) {
+        return recipeContext.listContextElements(key);
+    }
+
+    private <T> HolderLookup<T> requireHolderLookup(ResourceKey<? extends Registry<? extends T>> key) {
+        return this.<T>holderLookup(key).orElseThrow(() -> new IllegalStateException("No bootstrap holder lookup for " + key.identifier()));
     }
 
     public HolderLookup<Item> itemLookup() {
-        return itemLookup;
+        return requireHolderLookup(Registries.ITEM);
     }
 
     public HolderLookup<Block> blockLookup() {
-        return blockLookup;
+        return requireHolderLookup(Registries.BLOCK);
     }
 
     public HolderLookup<EntityType<?>> entityLookup() {
-        return entityLookup;
+        return requireHolderLookup(Registries.ENTITY_TYPE);
     }
 
     public <T> Holder<T> resolve(ResourceKey<T> key) {
-        return registries.lookupOrThrow(key.registryKey()).getOrThrow(key);
+        return this.<T>lookup(key.registryKey()).getOrThrow(key);
     }
 
     public Identifier safeId(Identifier id) {
@@ -95,7 +150,11 @@ public class RegistrateRecipeProvider extends RecipeProvider implements RecipeOu
     }
 
     public ResourceKey<Recipe<?>> safeKey(Identifier id) {
-        return ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(runner.owner.getModid(), safeName(id)));
+        return recipeKey(safeName(id));
+    }
+
+    private ResourceKey<Recipe<?>> recipeKey(String path) {
+        return ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(runner.owner.getModid(), path));
     }
 
     public ResourceKey<Recipe<?>> safeKey(DataIngredient source) {
@@ -124,9 +183,10 @@ public class RegistrateRecipeProvider extends RecipeProvider implements RecipeOu
     public static final int DEFAULT_CAMPFIRE_TIME = DEFAULT_SMELT_TIME * 3;
 
     public <T extends ItemLike, S extends AbstractCookingRecipe> void cooking(DataIngredient source, RecipeCategory craftingCategory, CookingBookCategory cookingCategory, Supplier<? extends T> result, float experience, int cookingTime, String typeName, AbstractCookingRecipe.Factory<S> factory) {
-        SimpleCookingRecipeBuilder.generic(source.toVanilla(), craftingCategory, cookingCategory, result.get(), experience, cookingTime, factory)
+        T target = result.get();
+        SimpleCookingRecipeBuilder.generic(source.toVanilla(), craftingCategory, cookingCategory, target, experience, cookingTime, factory)
                 .unlockedBy("has_" + safeName(source), source.getCriterion(this))
-                .save(this, safeId(result.get()) + "_from_" + safeName(source) + "_" + typeName);
+                .save(this, recipeKey(safeName(target) + "_from_" + safeName(source) + "_" + typeName));
     }
 
     public <T extends ItemLike> void smelting(DataIngredient source, RecipeCategory category, CookingBookCategory cookingCategory, Supplier<? extends T> result, float experience) {
@@ -166,9 +226,10 @@ public class RegistrateRecipeProvider extends RecipeProvider implements RecipeOu
     }
 
     public <T extends ItemLike> void stonecutting(DataIngredient source, RecipeCategory category, Supplier<? extends T> result, int resultAmount) {
-        SingleItemRecipeBuilder.stonecutting(source.toVanilla(), category, result.get(), resultAmount)
+        T target = result.get();
+        SingleItemRecipeBuilder.stonecutting(source.toVanilla(), category, target, resultAmount)
                 .unlockedBy("has_" + safeName(source), source.getCriterion(this))
-                .save(this, safeId(result.get()) + "_from_" + safeName(source) + "_stonecutting");
+                .save(this, recipeKey(safeName(target) + "_from_" + safeName(source) + "_stonecutting"));
     }
 
     public <T extends ItemLike> void smeltingAndBlasting(DataIngredient source, RecipeCategory category, CookingBookCategory cookingCategory, Supplier<? extends T> result, float xp) {
@@ -201,7 +262,7 @@ public class RegistrateRecipeProvider extends RecipeProvider implements RecipeOu
     public <T extends ItemLike> void storage(DataIngredient sourceIngredient, RecipeCategory category, NonNullSupplier<? extends T> source, DataIngredient outputIngredient, NonNullSupplier<? extends T> output) {
         square(sourceIngredient, category, output, false);
         singleItemUnfinished(outputIngredient, category, source, 1, 9)
-                .save(this, safeId(sourceIngredient) + "_from_" + safeName(output.get()));
+                .save(this, recipeKey(safeName(sourceIngredient) + "_from_" + safeName(output.get())));
     }
 
     @CheckReturnValue
@@ -294,11 +355,6 @@ public class RegistrateRecipeProvider extends RecipeProvider implements RecipeOu
 
     // @formatter:off
     // GENERATED START - DO NOT EDIT BELOW THIS LINE
-
-    /** Generated override to expose protected method: {@link RecipeProvider#generateForEnabledBlockFamilies} */
-    @Override
-    @Generated(value = "com.tterrag.registrate.test.meta.UpdateRecipeProvider", date = "Sat, 20 Jun 2026 04:21:41 GMT")
-    public void generateForEnabledBlockFamilies(FeatureFlagSet flagSet) { super.generateForEnabledBlockFamilies(flagSet); }
 
     /** Generated override to expose protected method: {@link RecipeProvider#netheriteSmithing} */
     @Override
@@ -549,16 +605,6 @@ public class RegistrateRecipeProvider extends RecipeProvider implements RecipeOu
     @Override
     @Generated(value = "com.tterrag.registrate.test.meta.UpdateRecipeProvider", date = "Sat, 20 Jun 2026 04:21:41 GMT")
     public void copySmithingTemplate(ItemLike smithingTemplate, Ingredient baseMaterials) { super.copySmithingTemplate(smithingTemplate, baseMaterials); }
-
-    /** Generated override to expose protected method: {@link RecipeProvider#cookRecipes} */
-    @Override
-    @Generated(value = "com.tterrag.registrate.test.meta.UpdateRecipeProvider", date = "Sat, 20 Jun 2026 04:21:41 GMT")
-    public <T extends AbstractCookingRecipe> void cookRecipes(String source, AbstractCookingRecipe.Factory<T> factory, int cookingTime) { super.cookRecipes(source, factory, cookingTime); }
-
-    /** Generated override to expose protected method: {@link RecipeProvider#waxRecipes} */
-    @Override
-    @Generated(value = "com.tterrag.registrate.test.meta.UpdateRecipeProvider", date = "Sat, 20 Jun 2026 04:21:41 GMT")
-    public void waxRecipes(FeatureFlagSet flagSet) { super.waxRecipes(flagSet); }
 
     /** Generated override to expose protected method: {@link RecipeProvider#grate} */
     @Override

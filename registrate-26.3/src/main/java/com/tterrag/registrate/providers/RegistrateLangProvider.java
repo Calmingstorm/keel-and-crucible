@@ -60,6 +60,7 @@ public class RegistrateLangProvider extends LanguageProvider implements Registra
     @Override
     protected void addTranslations() {
         owner.genData(ProviderType.LANG, this);
+        owner.addExtraTranslations(this);
     }
 
     public static String toEnglishName(String internalName) {

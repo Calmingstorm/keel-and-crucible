@@ -40,7 +40,6 @@ import net.minecraft.world.level.block.WallHangingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.neoforged.fml.util.ObfuscationReflectionHelper;
 import net.neoforged.neoforge.client.model.generators.template.ExtendedModelTemplateBuilder;
 
 import java.util.HashMap;
@@ -51,15 +50,21 @@ import java.util.function.Consumer;
 public class RegistrateBlockModelGenerator extends BlockModelGenerators {
 
     private final AbstractRegistrate<?> parent;
-    public final Map<Block, BlockStateModelDispatcher> seenBlockstates = new HashMap<>();
+    public final Map<Block, BlockStateModelDispatcher> seenBlockstates;
 
-    public RegistrateBlockModelGenerator(AbstractRegistrate<?> parent, Consumer<BlockModelDefinitionGenerator> known, ItemModelOutput item, BiConsumer<Identifier, ModelInstance> model) {
-        super(known, item, model);
-        ObfuscationReflectionHelper.<BlockModelGenerators, Consumer<BlockModelDefinitionGenerator>>setPrivateValue(BlockModelGenerators.class, this, g -> {
-            this.seenBlockstates.put(g.block(), g.create());
-            known.accept(g);
-        }, "blockStateOutput");
+    public RegistrateBlockModelGenerator(AbstractRegistrate<?> parent, Consumer<BlockModelDefinitionGenerator> blockStates, ItemModelOutput item, BiConsumer<Identifier, ModelInstance> model) {
+        this(parent, blockStates, item, model, new HashMap<>());
+    }
+
+    private RegistrateBlockModelGenerator(AbstractRegistrate<?> parent, Consumer<BlockModelDefinitionGenerator> blockStates, ItemModelOutput item, BiConsumer<Identifier, ModelInstance> model, Map<Block, BlockStateModelDispatcher> seenBlockstates) {
+        // Capture states from inherited vanilla helpers as well as from Registrate helpers.
+        super(generator -> {
+            BlockStateModelDispatcher state = generator.create();
+            blockStates.accept(generator);
+            seenBlockstates.put(generator.block(), state);
+        }, item, model);
         this.parent = parent;
+        this.seenBlockstates = seenBlockstates;
     }
 
     @Override
@@ -97,7 +102,7 @@ public class RegistrateBlockModelGenerator extends BlockModelGenerators {
     }
 
     public RegistrateLegacyBlockModelBuilder getBuilder() {
-        return withBuilder(new ExtendedModelTemplateBuilder());
+        return withBuilder(ExtendedModelTemplateBuilder.builder());
     }
 
     public RegistrateLegacyBlockModelBuilder withParent(ModelTemplate template) {

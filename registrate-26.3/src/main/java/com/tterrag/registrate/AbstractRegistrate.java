@@ -43,6 +43,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 import net.neoforged.neoforge.data.loading.DatagenModLoader;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
@@ -204,6 +205,8 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
 
         if (doDatagen.get()) {
             OneTimeEventReceiver.addModListener(this, GatherDataEvent.Client.class, this::onData);
+            OneTimeEventReceiver.addModListener(this, GatherDataEvent.Server.class, this::onData);
+            OneTimeEventReceiver.addModListener(this, GatherDataRegistryEntriesEvent.class, this::onDataRegistries);
         }
 
         return self();
@@ -219,7 +222,7 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
     protected void onRegister(RegisterEvent event) {
         ResourceKey<? extends Registry<?>> type = event.getRegistryKey();
         if (type == null) {
-            log.debug(DebugMarkers.REGISTER, "Skipping invalid registry with no supertype: " + event.getRegistryKey().identifier());
+            log.debug(DebugMarkers.REGISTER, "Skipping invalid registry with no key");
             return;
         }
         if (!registerCallbacks.isEmpty()) {
@@ -276,6 +279,7 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
     }
 
     private @Nullable RegistrateDataProvider provider;
+    private final Map<GeneratorType<?>, Object> registryGenerators = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Called when datagen begins to add our provider to the generator. Can be overriden in custom implementations.
@@ -284,7 +288,21 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
      *            The event
      */
     protected void onData(GatherDataEvent event) {
-        event.getGenerator().addProvider(true, provider = new RegistrateDataProvider(this, modid, event));
+        event.addProvider(provider = new RegistrateDataProvider(this, modid, event));
+    }
+
+    /** Register registry-backed data before NeoForge assembles its world and reloadable lookups. */
+    protected void onDataRegistries(GatherDataRegistryEntriesEvent event) {
+        getDataGenInitializer().gatherRegistries(event);
+        if (datagens.containsKey(ProviderType.LOOT)) {
+            event.add(Registries.LOOT_TABLE, new com.tterrag.registrate.providers.loot.RegistrateLootTableProvider(this));
+        }
+        if (datagens.containsKey(ProviderType.ADVANCEMENT)) {
+            event.add(Registries.ADVANCEMENT, RegistrateAdvancementProvider.bootstrap(this));
+        }
+        if (datagens.containsKey(ProviderType.RECIPE)) {
+            event.add(new com.tterrag.registrate.providers.generators.RegistrateRecipeRunner(this));
+        }
     }
 
     /**
@@ -475,7 +493,11 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
      * @throws IllegalStateException
      *             if datagen has not started yet
      */
+    @SuppressWarnings("unchecked")
     public <P> Optional<P> getDataProvider(GeneratorType<P> type) {
+        if (registryGenerators.containsKey(type)) {
+            return Optional.of((P) registryGenerators.get(type));
+        }
         RegistrateDataProvider provider = this.provider;
         if (provider != null) {
             return provider.getSubProvider(type);
@@ -563,11 +585,12 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
         return initializer;
     }
 
-    private final NonNullSupplier<List<Pair<String, String>>> extraLang = NonNullSupplier.lazy(() -> {
-        final List<Pair<String, String>> ret = new ArrayList<>();
-        addDataGenerator(ProviderType.LANG, prov -> ret.forEach(p -> prov.add(p.getKey(), p.getValue())));
-        return ret;
-    });
+    private final Map<String, String> extraLang = new java.util.concurrent.ConcurrentSkipListMap<>();
+
+    /** Include translations from both setup and registry-backed advancement callbacks. */
+    public void addExtraTranslations(RegistrateLangProvider output) {
+        extraLang.forEach(output::add);
+    }
 
     /**
      * Add a custom translation mapping using the vanilla style of Identifier -&gt; translation key conversion.
@@ -612,7 +635,10 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
      */
     public MutableComponent addRawLang(String key, String value) {
         if (doDatagen.get()) {
-            extraLang.get().add(Pair.of(key, value));
+            String previous = extraLang.putIfAbsent(key, value);
+            if (previous != null && !previous.equals(value)) {
+                throw new IllegalStateException("Conflicting translations for " + key);
+            }
         }
         return Component.translatable(key);
     }
@@ -640,7 +666,9 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
     @SuppressWarnings("unchecked")
     public <T> void genData(GeneratorType<? extends T> type, T gen) {
         if (!doDatagen.get()) return;
-        if (provider != null) {
+        if (type == ProviderType.LOOT || type == ProviderType.RECIPE || type == ProviderType.ADVANCEMENT) {
+            registryGenerators.put(type, gen);
+        } else if (provider != null) {
             provider.putSubProvider(type, gen);
         }
         datagens.get(type).forEach(cons -> {
@@ -916,7 +944,7 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
      */
     public <R> ResourceKey<Registry<R>> makeDatapackRegistry(String name, Codec<R> codec, @Nullable Codec<R> networkCodec) {
         final ResourceKey<Registry<R>> registryId = ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(getModid(), name));
-        OneTimeEventReceiver.addModListener(this, DataPackRegistryEvent.NewRegistry.class, event -> event.dataPackRegistry(registryId, codec, networkCodec));
+        OneTimeEventReceiver.addModListener(this, NewDatapackRegistryEvent.class, event -> event.worldRegistry(registryId, codec, networkCodec));
         return registryId;
     }
 

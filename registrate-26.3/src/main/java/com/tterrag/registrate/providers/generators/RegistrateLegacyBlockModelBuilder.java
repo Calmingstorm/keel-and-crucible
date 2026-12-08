@@ -45,10 +45,12 @@ public class RegistrateLegacyBlockModelBuilder {
 		return this;
 	}
 
+	/** Emits a model at the block's standard model location, with the template suffix if set. */
 	public Identifier build(Block block) {
 		return template.build().create(block, texture, output);
 	}
 
+	/** Emits a model at the exact supplied model location. The template suffix is not appended. */
 	public Identifier build(Identifier loc) {
 		return template.build().create(loc, texture, output);
 	}

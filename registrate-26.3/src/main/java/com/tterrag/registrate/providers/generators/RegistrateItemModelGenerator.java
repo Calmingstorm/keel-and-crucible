@@ -38,7 +38,6 @@ public class RegistrateItemModelGenerator extends ItemModelGenerators {
     @Override
     public void run() {
         parent.genData(ProviderType.ITEM_MODEL, this);
-        //TODO check if an item actually has a valid model
     }
 
 
@@ -47,7 +46,7 @@ public class RegistrateItemModelGenerator extends ItemModelGenerators {
     }
 
     public void generateWithTemplate(Item item, ModelTemplate template, TextureMapping textures) {
-        itemModelOutput.accept(item, ItemModelUtils.plainModel(template.create(item, textures, modelOutput)));
+        createWithExistingModel(item, template.create(item, textures, modelOutput));
     }
 
     public void generateFlatItem(Item item, Material layer0) {
@@ -55,7 +54,7 @@ public class RegistrateItemModelGenerator extends ItemModelGenerators {
     }
 
     public void generateFlatItem(Item item, ModelTemplate template, Material layer0) {
-        itemModelOutput.accept(item, ItemModelUtils.plainModel(template.create(item, TextureMapping.layer0(layer0), modelOutput)));
+        generateWithTemplate(item, template, TextureMapping.layer0(layer0));
     }
 
     public void generateFlatBlockItem(BlockItem item) {
@@ -67,7 +66,7 @@ public class RegistrateItemModelGenerator extends ItemModelGenerators {
     }
 
     public void generateBlockItem(BlockItem item, UnaryOperator<Identifier> modelMapper) {
-        itemModelOutput.accept(item, ItemModelUtils.plainModel(modelMapper.apply(ModelLocationUtils.getModelLocation(item.getBlock()))));
+        createWithExistingModel(item, modelMapper.apply(ModelLocationUtils.getModelLocation(item.getBlock())));
     }
 
     public void generateBlockItem(BlockItem item, String suffix) {
@@ -117,9 +116,10 @@ public class RegistrateItemModelGenerator extends ItemModelGenerators {
      * @param applyFluidLuminosity If true, the fluid will "glow"
      */
     public void bucketItem(NonNullSupplier<? extends BucketItem> item, boolean flipGas, boolean applyFluidLuminosity) {
+        BucketItem bucketItem = item.get();
         Material drip = new Material(Identifier.fromNamespaceAndPath(NeoForgeMod.MOD_ID, "item/mask/bucket_fluid_drip"));
         Material bucket = new Material(Identifier.withDefaultNamespace("item/bucket"));
         DynamicFluidContainerModel.Textures textures = new DynamicFluidContainerModel.Textures(Optional.empty(), Optional.of(bucket), Optional.of(drip), Optional.empty());
-        this.itemModelOutput.accept(item.get(), new DynamicFluidContainerModel.Unbaked(textures, item.get().getContent(), flipGas, false, applyFluidLuminosity));
+        this.itemModelOutput.accept(bucketItem, new DynamicFluidContainerModel.Unbaked(textures, bucketItem.getContent(), flipGas, false, applyFluidLuminosity));
     }
 }

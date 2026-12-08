@@ -1,8 +1,10 @@
 package com.tterrag.registrate.providers;
 
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.MultiRegistryBootstrap;
+import net.minecraft.core.registries.SingleRegistryBootstrap;
 import net.minecraft.resources.ResourceKey;
+import net.neoforged.neoforge.data.event.GatherDataRegistryEntriesEvent;
 
 import org.jspecify.annotations.Nullable;
 import java.util.*;
@@ -10,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class DataProviderInitializer {
 
-	private final RegistrySetBuilder datapackEntryProvider = new RegistrySetBuilder();
+	private final List<java.util.function.Consumer<GatherDataRegistryEntriesEvent>> datapackBootstraps = new ArrayList<>();
 
 	private final Map<ProviderType<?>, ProviderType<? extends RegistrateLookupFillerProvider>> providerDependencies = new ConcurrentHashMap<>();
 
@@ -18,14 +20,15 @@ public class DataProviderInitializer {
 		addDependency(ProviderType.ITEM_TAGS, ProviderType.BLOCK_TAGS);
 	}
 
-	protected RegistrySetBuilder getDatapackRegistryProviders() {
-		return datapackEntryProvider;
+	public void gatherRegistries(GatherDataRegistryEntriesEvent event) {
+		datapackBootstraps.forEach(bootstrap -> bootstrap.accept(event));
 	}
 
-	protected List<Sorted> getSortedProviders() {
+	protected List<Sorted> getSortedProviders(boolean client) {
 		List<Sorted> ans = new ArrayList<>();
 		Set<ProviderType<?>> added = new HashSet<>();
 		List<Map.Entry<String, ProviderType<?>>> remain = new ArrayList<>(RegistrateDataProvider.TYPES.entrySet());
+		remain.removeIf(e -> RegistrateDataProvider.CLIENT_TYPES.contains(e.getValue()) != client);
 		while (!remain.isEmpty()) {
 			if (!remain.removeIf(e -> {
 				ProviderType<?> type = e.getValue();
@@ -41,8 +44,12 @@ public class DataProviderInitializer {
 		return ans;
 	}
 
-	public <T> void add(ResourceKey<Registry<T>> registry, RegistrySetBuilder.RegistryBootstrap<T> provider) {
-		datapackEntryProvider.add(registry, provider);
+	public <T> void add(ResourceKey<? extends Registry<T>> registry, SingleRegistryBootstrap<T> provider) {
+		datapackBootstraps.add(event -> event.add(registry, provider));
+	}
+
+	public void add(MultiRegistryBootstrap provider) {
+		datapackBootstraps.add(event -> event.add(provider));
 	}
 
 	public void addDependency(ProviderType<?> dependent, ProviderType<? extends RegistrateLookupFillerProvider> parent) {
