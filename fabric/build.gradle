@@ -57,6 +57,9 @@ loom {
 }
 
 def gameTestReport = layout.buildDirectory.file('gametest.xml')
+def gameTestDiscovery = layout.buildDirectory.file('gametest-discovered.tsv')
+def nativeGameTestBaseline = file('gametest/neoforge-1.21.1.tsv')
+def canonicalGameTests = providers.gradleProperty('canonicalGameTests').map { it.toBoolean() }.getOrElse(false)
 fabricApi.configureTests {
     createSourceSet = true
     modId = 'gtceu_fabric_gametest'
@@ -83,10 +86,45 @@ loom.runs.named('gameTest') {
         vmArg "-Dkc.f08.tagScope=${file(tagScope ?: 'tools/f08-tag-scope.tsv').absolutePath}"
         vmArg "-Dkc.f08.entryScope=${file(entryScope ?: 'tools/f08-vanilla-registries.tsv').absolutePath}"
     }
+    vmArg "-Dkc.fabricGameTestDiscovery=${gameTestDiscovery.get().asFile}"
+    def recipeSnapshot = providers.gradleProperty('recipeSnapshotFile').orNull
+    if (recipeSnapshot != null) {
+        if (!canonicalGameTests) throw new GradleException('recipeSnapshotFile requires -PcanonicalGameTests=true')
+        vmArg "-Dkc.recipeSnapshotFile=${file(recipeSnapshot).absolutePath}"
+    }
 }
 tasks.named('runGameTest') {
     dependsOn verifyConfiguration
-    doFirst { delete gameTestReport.get().asFile }
+    doFirst { delete gameTestReport.get().asFile, gameTestDiscovery.get().asFile }
+}
+
+def gameTestProjection = layout.buildDirectory.dir('gametest-projection')
+def projectGameTests = tasks.register('projectGameTests', Exec) {
+    def javaSource = file('../src/test/java')
+    def fixtures = file('../src/test/resources')
+    def pilot = file('src/gametest/pilot/ProjectionPilot.java')
+    def metadata = file('src/gametest/resources/fabric.mod.json')
+    inputs.files javaSource, fixtures, pilot, metadata, nativeGameTestBaseline, 'tools/project_gametests.py'
+    inputs.property 'canonical', canonicalGameTests
+    outputs.dir gameTestProjection
+    commandLine 'python3', 'tools/project_gametests.py', '--java', javaSource, '--fixtures', fixtures,
+            '--pilot', pilot, '--metadata', metadata, '--baseline', nativeGameTestBaseline,
+            '--out', gameTestProjection.get().asFile
+    if (canonicalGameTests) args '--canonical'
+}
+sourceSets.gametest.java.srcDir(projectGameTests.map { gameTestProjection.get().dir('java') })
+// The checked-in metadata is a template. Only the generated metadata is processed.
+sourceSets.gametest.resources.setSrcDirs([])
+sourceSets.gametest.resources.srcDir(projectGameTests.map { gameTestProjection.get().dir('resources') })
+tasks.named('processGametestResources') {
+    // The projector owns the emitted descriptor, not existing Fabric-only fixtures.
+    from('src/gametest/resources') { exclude 'fabric.mod.json' }
+}
+if (canonicalGameTests) {
+    dependencies {
+        gametestCompileOnly 'org.projectlombok:lombok:1.18.38'
+        gametestAnnotationProcessor 'org.projectlombok:lombok:1.18.38'
+    }
 }
 
 def projection = layout.buildDirectory.dir('projection')
@@ -296,12 +334,31 @@ tasks.register('verifyDependencyGraph', Exec) {
                 '--fabric-api', configurations.pinnedFabricApi.singleFile
     }
 }
-tasks.named('check') { dependsOn 'verifyProjection', 'verifyTools', 'verifyFabricJar', 'verifyDependencyGraph' }
+
+tasks.register('verifyGameTestIsolation', Exec) {
+    group = 'verification'
+    description = 'Prove dev GameTest classes, metadata and fixtures do not ship in either production JAR.'
+    dependsOn namedJar, remappedJar, tasks.named('gametestClasses')
+    doFirst {
+        commandLine 'python3', 'tools/check_gametest_isolation.py',
+                '--named-jar', namedJar.get().archiveFile.get().asFile,
+                '--remapped-jar', remappedJar.get().archiveFile.get().asFile,
+                '--fixtures', file('../src/test/resources'), '--canonical-java', file('../src/test/java')
+        sourceSets.gametest.output.files.each { args '--gametest-output', it }
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'verifyProjection', 'verifyTools', 'verifyFabricJar', 'verifyDependencyGraph', 'verifyGameTestIsolation'
+}
 tasks.register('verifyGameTests', Exec) {
     group = 'verification'
     description = 'Run dedicated Fabric GameTests and require the expected results in the XML report.'
     dependsOn 'runGameTest'
-    commandLine 'python3', 'tools/check_gametest.py', gameTestReport.get().asFile
+    commandLine 'python3', 'tools/check_f17_gametest.py', '--report', gameTestReport.get().asFile,
+            '--discovery', gameTestDiscovery.get().asFile,
+            '--expected', canonicalGameTests ? nativeGameTestBaseline : gameTestProjection.get().file('expected.tsv').asFile
+    if (canonicalGameTests) args '--canonical'
 }
 
 apply from: 'gradle/fluid-storage.gradle'
