@@ -23,3 +23,14 @@ On the campaign host, check for at least 8 GiB available and run the command und
 - **F06:** Add the chosen registry/config/UI dependencies here, not to the root build. Verify any Loader floor change (F01 used 0.20.1) against Minecraft 1.21.1, and update both Gradle pins and metadata. If nesting becomes necessary, replace the no-nesting check with an explicit mod-ID/artifact/hash inventory and update the notices before distribution.
 - **F07:** Start model loading, tint and render-data work in `src/client`. The client reload target is already wired. Exercise the actual reload and rendering in an isolated client; a remapped selector inspection is not a render test.
 - **F08:** Use `GTFabric.onInitialize` for ordered registry bootstrap; keep static supplier creation independent of premature holder lookup. Add reviewed native paths to the projection, then dedicated GameTests for registry names, tags, holder binding and reload. The resource hook does not register recipes or tags yet.
+
+## Production dispatch check
+
+From `fabric/`, run `./gradlew verifyProductionRemap verifyRemapFixtures` with a full Java 21 JDK.
+The first task compares the named input and intermediary output of `remapJar` against Loom's
+classpath, checking declared overrides and interface methods implemented through a superclass.
+An inherited implementation with a different runtime name is accepted only when a default's
+bytecode demonstrably forwards to it. The checker reads classfiles, not arbitrary runtime Mixin
+effects: declare interfaces explicitly if the implementation otherwise depends on Loom's
+development-only interface injection. The second task runs isolated, test-only fixtures against
+named and intermediary Minecraft. None of the fixture classes are shipped.

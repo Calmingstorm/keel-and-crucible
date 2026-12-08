@@ -124,6 +124,42 @@ tasks.register('verifyTools', Exec) {
 
 def namedJar = tasks.named('jar', Jar)
 def remappedJar = tasks.named('remapJar')
+def auditLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+tasks.register('verifyProductionRemap', Exec) {
+    group = 'verification'
+    description = 'Verify that named JVM overrides still dispatch in the production JAR.'
+    dependsOn remappedJar, ':modularui:remapJar'
+    environment 'PYTHONDONTWRITEBYTECODE', '1'
+    doFirst {
+        def extension = LoomGradleExtension.get(project)
+        def remap = remappedJar.get()
+        def namedLibraries = remap.classpath.files
+        def namedMinecraft = extension.getMinecraftJarsCollection(MappingsNamespace.NAMED).files
+        def productionMinecraft = extension.getMinecraftJarsCollection(MappingsNamespace.INTERMEDIARY).files
+        def mui = project(':modularui')
+        def muiNamed = mui.tasks.named('jar').get().archiveFile.get().asFile
+        def muiProduction = mui.tasks.named('remapJar').get().archiveFile.get().asFile
+        // modCompileClasspath is Loom's unremapped mod input (Fabric API modules, Configuration, etc.).
+        // Ordinary Java dependencies are unchanged. Do not fall back to a named dependency in production.
+        def mappedMods = new LinkedHashSet<File>()
+        extension.remapConfigurations.findAll { it.onCompileClasspath.get() }.each {
+            def name = 'modCompileClasspath' + it.sourceSet.get().name.capitalize() + 'Mapped'
+            def mapped = configurations.findByName(name)
+            if (mapped != null) mappedMods.addAll(mapped.files)
+        }
+        def javaHome = auditLauncher.get().metadata.installationPath.asFile
+        def jmods = fileTree(new File(javaHome, 'jmods')).matching { include '*.jmod' }.files.sort()
+        if (jmods.empty || namedMinecraft.empty || productionMinecraft.empty) {
+            throw new GradleException('The production remap check requires Loom Minecraft JARs and a full Java 21 JDK')
+        }
+        def productionLibraries = productionMinecraft + [muiProduction] + configurations.modCompileClasspath.files +
+                (namedLibraries - namedMinecraft - mappedMods - [muiNamed])
+        commandLine 'python3', '../tools/check-remap.py', '--named', remap.inputFile.get().asFile,
+                '--production', remap.archiveFile.get().asFile, '--mappings', extension.mappingConfiguration.tinyMappings
+        (namedLibraries + jmods).each { args '--named-library', it }
+        (productionLibraries + jmods).each { args '--production-library', it }
+    }
+}
 tasks.register('verifyFabricJar', Exec) {
     dependsOn namedJar, remappedJar, tasks.named('validateAccessWidener')
     doFirst {
@@ -157,3 +193,47 @@ tasks.register('verifyGameTests', Exec) {
     dependsOn 'runGameTest'
     commandLine 'python3', 'tools/check_gametest.py', gameTestReport.get().asFile
 }
+
+apply from: 'remap-fixtures.gradle'
+
+def verifyFixtureDispatch = { String stem, String archive, boolean broken ->
+    tasks.register("audit${stem}Dispatch", Exec) {
+        def remapped = tasks.named("remap${stem}Jar")
+        dependsOn remapped
+        environment 'PYTHONDONTWRITEBYTECODE', '1'
+        def transcript = new ByteArrayOutputStream()
+        standardOutput = transcript
+        errorOutput = transcript
+        ignoreExitValue = true
+        doFirst {
+            def extension = LoomGradleExtension.get(project)
+            def remap = remapped.get()
+            def jmods = fileTree(auditLauncher.get().metadata.installationPath.dir('jmods')).matching {
+                include '*.jmod'
+            }.files.sort()
+            commandLine 'python3', '../tools/check-remap.py', '--named', remap.inputFile.get().asFile,
+                    '--production', remap.archiveFile.get().asFile, '--mappings', extension.mappingConfiguration.tinyMappings
+            (remap.classpath.files + jmods).each { args '--named-library', it }
+            (extension.getMinecraftJarsCollection(MappingsNamespace.INTERMEDIARY).files + jmods).each {
+                args '--production-library', it
+            }
+        }
+        doLast {
+            def report = transcript.toString('UTF-8')
+            logger.lifecycle(report.trim())
+            def findings = report.readLines().findAll { it.startsWith('  ') }
+            if (broken) {
+                if (executionResult.get().exitValue != 1 || findings.size() != 1 ||
+                        !findings[0].contains('DispatchProbe$InheritedEndpoint inherits') ||
+                        !findings[0].contains('#getBlockPos') || !findings[0].contains('#method_11016')) {
+                    throw new GradleException("${archive}: expected only the inherited getBlockPos mismatch")
+                }
+            } else if (executionResult.get().exitValue != 0 || !report.contains('1 proven forwarding defaults')) {
+                throw new GradleException("${archive}: expected a proven forwarding default and no mismatch")
+            }
+        }
+    }
+}
+def auditBrokenFixture = verifyFixtureDispatch('Fixture', 'fixture', true)
+def auditForwardingFixture = verifyFixtureDispatch('ForwardingFixture', 'forwarding', false)
+tasks.named('verifyRemapFixtures') { dependsOn auditBrokenFixture, auditForwardingFixture }

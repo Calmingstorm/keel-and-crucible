@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.renderer.v1.Renderer;
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.mesh.MeshBuilder;
 import net.fabricmc.fabric.api.renderer.v1.mesh.MutableQuadView;
+import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.SpriteFinder;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
@@ -23,7 +24,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /** Quad-preserving adapter for vanilla, weighted, multipart and native Fabric models. */
-final class CTMBakedModel extends ForwardingBakedModel {
+// Do not rely on Loom's development-only injection into BakedModel for this contract.
+final class CTMBakedModel extends ForwardingBakedModel implements FabricBakedModel {
 
     private final Map<ResourceLocation, ResourceLocation> connections;
     private final Map<TextureAtlasSprite, TextureAtlasSprite> boundSprites;

@@ -3,6 +3,8 @@ name: Fabric 1.21.1
 on:
   pull_request:
     branches: [fabric/1.21.1]
+  push:
+    branches: [fabric/1.21.1]
 
 permissions:
   contents: read
@@ -14,7 +16,7 @@ concurrency:
 jobs:
   fabric:
     # Campaign task branches live in this repository. Do not run external-fork code on this runner.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, server-2]
     timeout-minutes: 30
     defaults:
@@ -33,6 +35,8 @@ jobs:
           cache-read-only: true
       - name: Build, inspect the remapped JAR, and run dedicated GameTests
         run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyGameTests
+      - name: Check production override dispatch and run remapped fixtures
+        run: ./gradlew --no-daemon --max-workers=4 --no-build-cache verifyProductionRemap verifyRemapFixtures
       - uses: actions/upload-artifact@v4
         if: always()
         with:
