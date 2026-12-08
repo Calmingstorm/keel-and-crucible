@@ -6,6 +6,7 @@ import lombok.Getter;
 public class PropertyKey<T extends IMaterialProperty> {
 
     public static final PropertyKey<DustProperty> DUST = new PropertyKey<>("dust", DustProperty.class);
+    public static final PropertyKey<FluidProperty> FLUID = new PropertyKey<>("fluid", FluidProperty.class);
     public static final PropertyKey<GemProperty> GEM = new PropertyKey<>("gem", GemProperty.class);
     public static final PropertyKey<IngotProperty> INGOT = new PropertyKey<>("ingot", IngotProperty.class);
     public static final PropertyKey<PolymerProperty> POLYMER = new PropertyKey<>("polymer", PolymerProperty.class);

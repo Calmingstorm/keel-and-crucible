@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTRecipeCapabilities;
 import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
@@ -43,6 +44,7 @@ public final class CommonProxy {
         modBus.addListener(GTRecipeTypes::register);
         modBus.addListener(EventPriority.LOW, CommonProxy::registerMaterialContent);
         modBus.addListener(EventPriority.LOWEST, CommonProxy::closeMaterials);
+        modBus.addListener(GTMaterialFluids::registerCapabilities);
         REGISTRATE.registerEventListeners(modBus);
         GTRegistries.init();
         GTElements.init();
@@ -71,6 +73,7 @@ public final class CommonProxy {
         GTRegistries.MATERIALS.forEach(Material::verifyMaterialInitial);
         ModLoader.postEventWrapContainerInModOrder(new PostMaterialEvent());
         GTRegistries.MATERIALS.forEach(Material::verifyMaterialFinal);
+        GTMaterialFluids.generateMaterialFluids();
     }
 
     private static void registerMaterialContent(RegisterEvent event) {
