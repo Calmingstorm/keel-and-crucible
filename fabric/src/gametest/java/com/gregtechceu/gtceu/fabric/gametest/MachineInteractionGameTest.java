@@ -5,9 +5,7 @@ import com.gregtechceu.gtceu.fabric.energy.EnergyConverterBlock;
 import com.gregtechceu.gtceu.fabric.gameplay.FabricMachineBlockEntity;
 import com.gregtechceu.gtceu.fabric.gameplay.FabricMachineGameplay;
 import com.gregtechceu.gtceu.fabric.gameplay.GTUseFirstItem;
-import com.gregtechceu.gtceu.fabric.registry.FabricElectricCompressor;
 import com.gregtechceu.gtceu.fabric.registry.FabricEnergyConverters;
-import com.gregtechceu.gtceu.fabric.registry.FabricSteamCompressor;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -45,6 +43,8 @@ import java.util.Map;
 
 public final class MachineInteractionGameTest implements FabricGameTest, ModInitializer {
 
+    private static final ResourceLocation LV = ResourceLocation.fromNamespaceAndPath("gtceu", "lv_compressor");
+    private static final ResourceLocation BRONZE = ResourceLocation.fromNamespaceAndPath("gtceu", "lp_steam_compressor");
     private static final Map<Player, Trace> TRACES = new IdentityHashMap<>();
     private static Item useFirst;
 
@@ -151,7 +151,7 @@ public final class MachineInteractionGameTest implements FabricGameTest, ModInit
     public void machineAttackTraitsConsumeInPriorityOrder(GameTestHelper test) {
         var level = test.getLevel();
         var pos = test.absolutePos(new BlockPos(0, 2, 0));
-        level.setBlockAndUpdate(pos, FabricElectricCompressor.BLOCK.get().defaultBlockState());
+        level.setBlockAndUpdate(pos, BuiltInRegistries.BLOCK.get(LV).defaultBlockState());
         var machine = (FabricMachineBlockEntity) level.getBlockEntity(pos);
         var player = GameTestPlayers.makeMockSurvivalServerPlayer(test);
         player.moveTo(pos.getX() + 0.5, pos.getY() - 1, pos.getZ() + 1.5, 0, 0);
@@ -222,7 +222,7 @@ public final class MachineInteractionGameTest implements FabricGameTest, ModInit
             level.setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
             level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             owner.moveTo(pos.getX() + 0.5, pos.getY() - 1, pos.getZ() + 1.5, 0, 0);
-            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(FabricSteamCompressor.ITEM.get()));
+            owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(BRONZE)));
             test.assertTrue(use(owner, pos.below(), InteractionHand.MAIN_HAND).consumesAction(),
                     "Owner must place the actual bronze compressor item");
             var machine = (FabricMachineBlockEntity) level.getBlockEntity(pos);
@@ -230,7 +230,7 @@ public final class MachineInteractionGameTest implements FabricGameTest, ModInit
 
             CompoundTag saved = machine.saveWithoutMetadata(reg);
             level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-            level.setBlockAndUpdate(pos, FabricSteamCompressor.BLOCK.get().defaultBlockState());
+            level.setBlockAndUpdate(pos, BuiltInRegistries.BLOCK.get(BRONZE).defaultBlockState());
             var reloaded = (FabricMachineBlockEntity) level.getBlockEntity(pos);
             test.assertTrue(reloaded.getOwnerUUID() == null && FabricMachineGameplay.canOpen(visitor, reloaded),
                     "Legacy ownership-less data must remain accessible until actual interaction claims it");
@@ -255,7 +255,7 @@ public final class MachineInteractionGameTest implements FabricGameTest, ModInit
                             !FabricMachineGameplay.canBreak(visitor, reloaded), "Break and GUI toggles must be independent");
             test.assertTrue(owner.gameMode.destroyBlock(pos) && level.getBlockState(pos).isAir(),
                     "The actual destroy hook must still let the owner break a restricted machine");
-            level.setBlockAndUpdate(pos, FabricSteamCompressor.BLOCK.get().defaultBlockState());
+            level.setBlockAndUpdate(pos, BuiltInRegistries.BLOCK.get(BRONZE).defaultBlockState());
             ((FabricMachineBlockEntity) level.getBlockEntity(pos)).loadWithComponents(saved, reg);
             config.onlyOwnerBreak = false;
             trace.events.clear();
