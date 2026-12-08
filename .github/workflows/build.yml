@@ -58,8 +58,11 @@ jobs:
       - name: Show how the two release builds differ
         if: failure()
         run: |
-          python3 tools/compare-jars.py "$RUNNER_TEMP/first.jar" build/release/*.jar | head -200
+          # Stage both jars first; a long report goes to a file, so cutting it short can't stop the staging.
+          second=$(ls build/release/keel-and-crucible-*.jar)
           cp "$RUNNER_TEMP/first.jar" build/release/first-build.jar
+          python3 tools/compare-jars.py "$RUNNER_TEMP/first.jar" "$second" > "$RUNNER_TEMP/jar-differences.txt" || true
+          head -200 "$RUNNER_TEMP/jar-differences.txt"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
