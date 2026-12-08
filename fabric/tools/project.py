@@ -11,6 +11,8 @@ import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 
+import project_fluid_storage
+
 FABRIC = Path(__file__).resolve().parents[1]
 REPO = FABRIC.parent
 BUILD = FABRIC / 'build'
@@ -148,10 +150,17 @@ def read_regular(root, rel):
 def derive(path, raw, entry):
     kind = entry['kind']
     text = raw.decode('utf-8')
-    if kind in ('java', 'slice', 'override'):
+    if kind in ('java', 'slice', 'override', 'fluid-storage'):
         check_loader(text, entry['loader_imports'])
     if kind == 'java' and 'source_sha256' in entry and sha(raw) != entry['source_sha256']:
         raise Reject('TOUCHED_PINNED_SOURCE: changed Java input; review the projection')
+    if kind == 'fluid-storage':
+        if sha(raw) != entry['source_sha256']:
+            raise Reject('UNREVIEWED_F02_SOURCE: source SHA-256 changed')
+        text, rules = project_fluid_storage.transform(path, text)
+        check_loader(text, [])
+        banner = f'// Projected from {path}; LGPL-3.0, see LICENSE. Generated for Fabric; do not edit.\n'
+        return (banner + text).encode(), rules
     if kind == 'review-only':
         if sha(raw) != entry['source_sha256']:
             raise Reject('UNREVIEWED_OMISSION: changed input')
@@ -249,6 +258,9 @@ def project(repo, profile_bytes, asserted_commit=None):
     if not isinstance(entries, dict) or not entries:
         raise Reject('INVALID_PROFILE: expected a nonempty entries map')
     paths = sorted(entries)
+    fluid_paths = {path for path, entry in entries.items() if isinstance(entry, dict) and entry.get('kind') == 'fluid-storage'}
+    if fluid_paths and fluid_paths != project_fluid_storage.PATHS:
+        raise Reject('INVALID_F02_CLOSURE: require all seven reviewed fluid-storage sources')
     for path in paths:
         if file_path(path).parts[:3] not in {('src', 'main', 'java'), ('src', 'main', 'resources')}:
             raise Reject(f'INVALID_SOURCE: {path}')
@@ -305,8 +317,11 @@ def project(repo, profile_bytes, asserted_commit=None):
             failures.append(f'{path}: {exc}')
     if failures:
         raise Reject('\n'.join(failures))
-    results['ledger.json'] = (json.dumps(dict(schema=1, commit=commit, baseline=base,
-        profile_sha256=sha(profile_bytes), projector_sha256=sha(Path(__file__).read_bytes()), entries=ledger),
+    metadata = dict(schema=1, commit=commit, baseline=base, profile_sha256=sha(profile_bytes),
+                    projector_sha256=sha(Path(__file__).read_bytes()), entries=ledger)
+    if fluid_paths:
+        metadata['fluid_storage_projector_sha256'] = sha(Path(project_fluid_storage.__file__).read_bytes())
+    results['ledger.json'] = (json.dumps(metadata,
         ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode()
     return results
 

@@ -400,11 +400,6 @@ def test_inventory(root, profile):
     # The test mod has its own Fabric metadata at the same path as production.
     # Validate production metadata structurally instead of banning that path.
     resources.discard("fabric.mod.json")
-    if profile == "bootstrap":
-        # F04 fixture projections can retain canonical gameplay class names.
-        # Those will be legitimate once ported; do not ban them in full mode.
-        classes.update(("com/gregtechceu/gtceu/api/transfer/fluid/CustomFluidTank",
-                        "com/gregtechceu/gtceu/api/transfer/fluid/IFluidHandlerModifiable"))
     return resources, classes
 
 

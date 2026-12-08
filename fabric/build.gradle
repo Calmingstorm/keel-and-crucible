@@ -283,3 +283,5 @@ tasks.register('verifyGameTests', Exec) {
     dependsOn 'runGameTest'
     commandLine 'python3', 'tools/check_gametest.py', gameTestReport.get().asFile
 }
+
+apply from: 'gradle/fluid-storage.gradle'

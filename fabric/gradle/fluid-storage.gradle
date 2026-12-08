@@ -1,0 +1,19 @@
+// F09 reuses F05's checked native-source projector. This profile adds code, not registrations.
+def fluidStorageProjection = layout.buildDirectory.dir('projection-fluid-storage')
+def fluidStorageProfile = 'profiles/fluid-storage.json'
+def projectFluidStorage = tasks.register('projectFluidStorage', Exec) {
+    outputs.dir fluidStorageProjection
+    // Recheck the canonical HEAD/index/worktree on every invocation.
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', fluidStorageProfile,
+            '--out', fluidStorageProjection.get().asFile
+}
+sourceSets.main.java.srcDir(projectFluidStorage.map { fluidStorageProjection.get().dir('java') })
+
+tasks.register('verifyFluidStorageProjection', Exec) {
+    group = 'verification'
+    dependsOn projectFluidStorage
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', fluidStorageProfile,
+            '--out', fluidStorageProjection.get().asFile, '--check'
+}
+tasks.named('check') { dependsOn 'verifyFluidStorageProjection' }
