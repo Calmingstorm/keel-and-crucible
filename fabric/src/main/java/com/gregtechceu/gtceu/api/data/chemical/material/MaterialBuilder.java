@@ -66,7 +66,8 @@ public final class MaterialBuilder {
         return this;
     }
     public MaterialBuilder colorAverage() { averageColor = true; return this; }
-    public MaterialBuilder fluid() { return liquid(new FluidBuilder()); }
+    public MaterialBuilder fluid() { return liquid(); }
+    public MaterialBuilder liquid() { return liquid(new FluidBuilder()); }
     public MaterialBuilder gas() { return gas(new FluidBuilder()); }
     public MaterialBuilder plasma() { return plasma(new FluidBuilder()); }
     public MaterialBuilder liquid(int temperature) { return liquid(new FluidBuilder().temperature(temperature)); }
