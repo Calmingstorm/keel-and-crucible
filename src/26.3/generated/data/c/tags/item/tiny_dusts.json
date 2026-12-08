@@ -6,6 +6,12 @@
     "gtceu:tiny_calcium_dust",
     "gtceu:tiny_iodine_dust",
     "gtceu:tiny_phosphorus_dust",
-    "gtceu:tiny_sodium_dust"
+    "gtceu:tiny_sodium_dust",
+    "gtceu:tiny_carbon_dust",
+    "gtceu:tiny_cerium_dust",
+    "gtceu:tiny_lanthanum_dust",
+    "gtceu:tiny_lutetium_dust",
+    "gtceu:tiny_magnesium_dust",
+    "gtceu:tiny_potassium_dust"
   ]
 }
