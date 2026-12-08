@@ -124,7 +124,7 @@ def check_material_dust_assets(jar, root, lang):
         require(lang.get(f"tag_prefix.gtceu.{prefix}") == name, f"wrong translation for {prefix}")
         parent = f"data/c/tags/item/{tag}"
         expected = sorted(f"gtceu:{pattern.format(material)}" for material in dusts)
-        require(sorted(document(jar, f"{parent}.json")["values"]) == expected, f"wrong contents for c:{tag}")
+        require(set(expected) <= set(document(jar, f"{parent}.json")["values"]), f"missing baseline contents for c:{tag}")
         for material, icon_set in dusts.items():
             item = pattern.format(material)
             require(lang.get(f"material.gtceu.{material}") == material.capitalize(), f"wrong translation for {material}")

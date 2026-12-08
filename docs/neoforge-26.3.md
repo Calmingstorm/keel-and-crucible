@@ -165,6 +165,42 @@ corroboration for phase, bucket and tag behavior, not a parity target. Other
 fluid phases and custom declarations, storage blocks, material recipes and
 additional creative tabs remain out of scope.
 
+## N10b: native simple GAS and LIQUID batch
+
+The next tranche adds 131 complete declarations from pinned main `35b1af9b5`:
+12 elemental declarations and 119 fluid-only non-elemental declarations.
+Including Neon, 39 GAS and 93 LIQUID families each have a native source,
+flowing fluid, shared NeoForge fluid type and bucket, without a placeable
+fluid block. The `c:<material>` and `c:gaseous` or `c:liquid` tags contain
+the sources, not flowing variants. Six of the new elemental liquids also
+generate their original three dust sizes. No ingot or storage-block
+declaration is added by this batch.
+
+The [manifest](neoforge-26.3-fluid-batch.json) records all 380 fluid-bearing
+declarations scanned, the 132 admitted chains with their pinned fingerprints,
+and 248 excluded rows with reasons. Exclusions include incomplete solid
+forms and component dependencies, fluid blocks and attributes, hazards,
+vanilla aliases (Water, Lava and Milk), and multi-phase or plasma materials.
+Bismuth and its storage block belong to the separate storage branch. Recipe
+consumers and extra creative tabs remain outside this tranche.
+
+| Live `gtceu` registry | With Neon | With fluid batch |
+| --- | ---: | ---: |
+| Blocks | 8 | 8 |
+| Items | 30 | 179 |
+| Fluids (source and flowing) | 2 | 264 |
+| NeoForge fluid types | 1 | 132 |
+| Fluid buckets | 1 | 132 |
+| Materials | 57 | 188 |
+| Data component types (on the N11 base) | 2 | 2 |
+| Creative tabs | 1 | 1 |
+
+`kc263test:material_forms` checks the live family, storage phase, type, bucket
+capability and loaded tags of every admitted GT fluid. The manifest verifier
+checks the pinned Java chains and texture bytes, packaged bucket models and
+tags, and the native test's reported fluid IDs. The separate client/server
+datagen gate checks byte-for-byte reproduction of generated JSON.
+
 ## N11: machine recipe codecs
 
 `kc263test:recipe_codecs` verifies the first native GT machine recipe types,

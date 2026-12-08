@@ -53,6 +53,7 @@ jobs:
             cp build/run/gameTest/gametest.xml "build/gametest-$id.xml"
             cp build/run/gameTest/logs/latest.log "build/gametest-$id.log"
           done
+          python3 tools/verify-263-fluid-batch.py build/libs/*-port.jar --gametest-log build/gametest-material_forms.log
       - name: Verify the assembly-line block-entity lifecycle
         run: |
           ./gradlew --no-daemon --max-workers=4 verifyGameTests -PgameTestId=kc263test:assembly_line

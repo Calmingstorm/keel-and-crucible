@@ -10,8 +10,8 @@ public final class GTFluidType extends FluidType {
 
     private final Material material;
 
-    public GTFluidType(Properties properties, Material material) {
-        super(properties.descriptionId("gtceu.fluid.gas_generic"));
+    public GTFluidType(Properties properties, Material material, String translation) {
+        super(properties.descriptionId(translation));
         this.material = material;
     }
 
