@@ -1,6 +1,6 @@
 {
   "pinned_main": "35b1af9b5a93baf8b7f2beecd681721cafab24d0",
-  "admitted_phases": {"GAS": 39, "LIQUID": 94},
+  "admitted_phases": {"GAS": 39, "LIQUID": 95},
   "texture_sha256": {
     "assets/gtceu/textures/block/fluids/fluid.biomass.png": "17b72dbea4ad4fc3c9cf50a7ad4fac08a2bee484ee2493c73fd17fd98880ac55",
     "assets/gtceu/textures/block/fluids/fluid.biomass.png.mcmeta": "20c309d9ff4175bf0f04b4c57efbd58fa1915f1c69907abd3bd91d6d01b70138",
@@ -116,7 +116,7 @@
     {"id": "magnesium", "source": "ElementMaterials.java:415", "phase": "LIQUID", "port": "ElementMaterials.java", "sha256": "83c59a9c64d660daa1491bfa558b7befa02c2725700116788ee853f7a633be34", "dust": true, "custom_still": false},
     {"id": "manganese", "source": "ElementMaterials.java:425", "phase": "LIQUID", "excluded": ["solid_forms_outside_slice", "additional_material_properties_or_forms"]},
     {"id": "mercury", "source": "ElementMaterials.java:437", "phase": "LIQUID", "excluded": ["hazard"]},
-    {"id": "molybdenum", "source": "ElementMaterials.java:443", "phase": "LIQUID", "excluded": ["solid_forms_outside_slice", "ore_property", "additional_material_properties_or_forms"]},
+    {"id": "molybdenum", "source": "ElementMaterials.java:443", "phase": "LIQUID", "port": "ElementMaterials.java", "sha256": "ba6c69caa5e0b15176d80f94cdc3f45f7b72f220fefff3d380a41bad369fa9d6", "dust": true, "custom_still": false},
     {"id": "naquadah", "source": "ElementMaterials.java:859", "phase": "LIQUID", "excluded": ["solid_forms_outside_slice", "ore_property", "additional_material_properties_or_forms"]},
     {"id": "naquadria", "source": "ElementMaterials.java:884", "phase": "LIQUID", "excluded": ["solid_forms_outside_slice", "hazard", "additional_material_properties_or_forms"]},
     {"id": "neodymium", "source": "ElementMaterials.java:457", "phase": "LIQUID", "excluded": ["solid_forms_outside_slice", "ore_property", "additional_material_properties_or_forms"]},

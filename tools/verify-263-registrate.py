@@ -182,19 +182,21 @@ def check_material_storage_assets(jar, root, lang):
         "entries": [{"type": "minecraft:item", "name": block}], "rolls": 1,
     }], "wrong Bismuth self-drop loot")
     for tag, expected in {
-        "c/tags/item/ingots": {"gtceu:bismuth_ingot"},
+        "c/tags/item/ingots": {"gtceu:bismuth_ingot", "gtceu:molybdenum_ingot"},
         "c/tags/item/ingots/bismuth": {"gtceu:bismuth_ingot"},
-        "c/tags/block/storage_blocks": {block},
+        "c/tags/block/storage_blocks": {block, "gtceu:molybdenum_block"},
         "c/tags/block/storage_blocks/bismuth": {block},
-        "c/tags/item/storage_blocks": {block},
+        "c/tags/item/storage_blocks": {block, "gtceu:molybdenum_block"},
         "c/tags/item/storage_blocks/bismuth": {block},
-        "minecraft/tags/block/mineable/pickaxe": {block, "gtceu:lv_electric_furnace"},
+        "minecraft/tags/block/mineable/pickaxe": {block, "gtceu:molybdenum_block", "gtceu:lv_electric_furnace"},
         "neoforge/tags/block/needs_wood_tool": {block},
     }.items():
         payload = document(jar, f"data/{tag}.json")
         values = payload["values"]
         require(not payload.get("replace", False) and len(values) == len(expected) and set(values) == expected,
                 f"wrong storage or ingot tag: {tag}")
+    molybdenum_ingot = document(jar, "data/c/tags/item/ingots/molybdenum.json")
+    require(molybdenum_ingot["values"] == ["gtceu:molybdenum_ingot"], "test alias leaked into production ingot tag")
 
 
 def verify(path, peers):

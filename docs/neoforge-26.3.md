@@ -158,8 +158,9 @@ declaration is added by this batch.
 
 The [manifest](neoforge-26.3-fluid-batch.json) records all 380 fluid-bearing
 declarations scanned. The fluid batch admitted 132 chains; the subsequent
-[native storage slice](neoforge-26.3-storage.md) adds Bismuth, bringing the
-manifest to 133 pinned chains and 247 excluded rows with reasons. Exclusions
+[native storage slice](neoforge-26.3-storage.md) adds Bismuth and the
+[N14 integration](neoforge-26.3-recycling.md) includes Molybdenum, bringing the
+manifest to 134 pinned chains and 246 excluded rows with reasons. Exclusions
 include incomplete solid forms and component dependencies, fluid blocks and attributes, hazards,
 vanilla aliases (Water, Lava and Milk), and multi-phase or plasma materials.
 Recipe consumers and extra creative tabs remain outside this tranche.

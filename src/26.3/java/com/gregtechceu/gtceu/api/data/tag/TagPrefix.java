@@ -28,7 +28,7 @@ import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 public final class TagPrefix {
 
     // One material unit, GTValues.M in main.
-    private static final long MATERIAL_UNIT = 3_628_800;
+    public static final long MATERIAL_UNIT = 3_628_800;
 
     public static final RegistryEntry<TagPrefix, TagPrefix> dustSmall = registerDust("small_dust", "small_%s_dust",
             "small_dusts", "Small Pile of %s Dust", MATERIAL_UNIT / 4, "dust_small");

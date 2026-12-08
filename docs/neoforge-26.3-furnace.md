@@ -26,6 +26,6 @@ the product.
   registration and generation paths. The test records the loaded GT cooking
   recipes as sorted `N14_COOKING` lines and verifies their direct ingredients.
 
-This does not port ore-block/purified-ore cooking, blast-temperature/hot-ingot
-processing, or recycling/unification parity. The 1.21.1 `RecyclingRecipeTest`
-and kc.4 allocation behavior are not validated by these GameTests.
+This does not port ore-block/purified-ore cooking or blast-temperature/hot-ingot
+processing. See [native prefix recycling](neoforge-26.3-recycling.md) for the
+separate recycling and unification slice.
