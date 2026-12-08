@@ -1,33 +1,20 @@
 #version 150
 
-uniform sampler2D DiffuseSampler;
-uniform sampler2D DiffuseDepthSampler;
-uniform sampler2D MainDepthSampler;
-
-// these should be #defines, but adding those dynamically doesn't exist in vanilla MC until 26.1.
-// GameRenderer.PROJECTION_Z_NEAR
-uniform float DepthNear = 0.05;
-// GameRenderer#getDepthFar; 8 chunk render distance -> 8 * 16 * 4
-uniform float DepthFar = 512.0;
-
+uniform sampler2D DiffuseSampler, DiffuseDepthSampler, MainDepthSampler;
+uniform float DepthNear, DepthFar;
 in vec2 texCoord;
-
 out vec4 fragColor;
 
-float linearizeDepth(float depth) {
-    float z = depth * 2.0 - 1.0; // back to NDC
-    return (2.0 * DepthNear * DepthFar) / (DepthFar + DepthNear - z * (DepthFar - DepthNear));
+// Distance from the eye for a stored depth, given the perspective projection's near and far planes.
+float eyeDistance(float stored) {
+    float ndc = stored * 2.0 - 1.0;
+    return 2.0 * DepthNear * DepthFar / (DepthFar + DepthNear - ndc * (DepthFar - DepthNear));
 }
 
+// A bloom texel survives only where its surface is the one the world pass kept; anything hidden behind
+// other geometry contributes nothing to the glow.
 void main() {
-
-    // calculate linear depth
-    float mainDepth = linearizeDepth(texture(MainDepthSampler, texCoord).r);
-    float diffuseDepth = linearizeDepth(texture(DiffuseDepthSampler, texCoord).r);
-    // clear bloom color fragment if the main sampler's depth isn't the same as the bloom sampler's depth
-    if (abs(mainDepth - diffuseDepth) > 1.0e-5) {
-        fragColor = vec4(0.0);
-    } else {
-        fragColor = texture(DiffuseSampler, texCoord);
-    }
+    float glowAt = eyeDistance(texture(DiffuseDepthSampler, texCoord).r);
+    float sceneAt = eyeDistance(texture(MainDepthSampler, texCoord).r);
+    fragColor = abs(glowAt - sceneAt) <= 1.0e-5 ? texture(DiffuseSampler, texCoord) : vec4(0.0);
 }

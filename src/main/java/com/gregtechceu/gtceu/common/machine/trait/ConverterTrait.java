@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.sync_system.annotations.RerenderOnChanged;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SaveField;
 import com.gregtechceu.gtceu.api.sync_system.annotations.SyncToClient;
 import com.gregtechceu.gtceu.common.machine.electric.ConverterMachine;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.minecraftforge.energy.IEnergyStorage;
 
@@ -40,9 +41,21 @@ public class ConverterTrait extends NotifiableEnergyContainer {
                 GTValues.V[tier], amps);
         this.amps = amps;
         this.voltage = GTValues.V[tier];
-        setSideInputCondition(side -> !feToEu && side != getMachine().getFrontFacing());
-        setSideOutputCondition(side -> feToEu && side == getMachine().getFrontFacing());
+        setSideInputCondition(side -> enabled() && !feToEu && side != getMachine().getFrontFacing());
+        setSideOutputCondition(side -> enabled() && feToEu && side == getMachine().getFrontFacing());
         this.feContainer = machine.attachTrait(new FEContainer());
+        // Keel & Crucible: switched off, it offers no energy capability, so no cable or machine attaches to it
+        setCapabilityValidator(side -> enabled());
+        feContainer.setCapabilityValidator(side -> enabled());
+    }
+
+    /**
+     * Keel & Crucible: whether converters move energy at all. With {@code compat.energy.enableFEConverters} off,
+     * upstream
+     * only drops their recipes; here a converter that exists anyway (placed by command, or carried in) moves nothing.
+     */
+    private static boolean enabled() {
+        return ConfigHolder.INSTANCE.compat.energy.enableFEConverters;
     }
 
     @Override
@@ -74,7 +87,16 @@ public class ConverterTrait extends NotifiableEnergyContainer {
     }
 
     @Override
+    public long changeEnergy(long delta) {
+        // The block capability is hidden when disabled, but a caller may already hold it.
+        return enabled() ? super.changeEnergy(delta) : 0;
+    }
+
+    @Override
     public void serverTick() {
+        if (!enabled()) {
+            return; // Keel & Crucible: switched off, it moves nothing either way
+        }
         if (feToEu) { // output eu
             super.serverTick();
         } else { // output fe
@@ -103,7 +125,7 @@ public class ConverterTrait extends NotifiableEnergyContainer {
 
         @Override
         public int receiveEnergy(int maxReceive, boolean simulate) {
-            if (!feToEu || maxReceive <= 0) return 0;
+            if (!enabled() || !feToEu || maxReceive <= 0) return 0;
             int received = (int) (Math.min(this.getMaxLongEnergyStored() - this.getLongEnergyStored(), maxReceive));
             received -= received % FeCompat.ratio(true); // avoid rounding issues
             if (!simulate) {
@@ -144,7 +166,7 @@ public class ConverterTrait extends NotifiableEnergyContainer {
 
         @Override
         public boolean canReceive() {
-            return feToEu;
+            return enabled() && feToEu;
         }
     }
 }

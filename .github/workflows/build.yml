@@ -1,0 +1,78 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [mc/1.20.1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: [self-hosted, server-2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the formatting check compares against origin/mc/1.20.1
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17.0.21+9'  # Forge 1.20.1 builds with Java 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/mc/1.20.1' }}
+      - name: Clean release build and Spotless
+        env:
+          SPOTLESS_RATCHET_FROM: ${{ github.event_name == 'push' && github.event.before || 'origin/mc/1.20.1' }}
+        run: |
+          umask 0022
+          ./gradlew --no-daemon --no-build-cache clean build spotlessCheck stageReleaseJar
+          python3 tools/check-release.py build/release/*.jar
+          python3 tools/check-reobf.py build/release/*.jar build/libs/*-dev.jar
+          python3 tools/test-sound-subtitles.py build/release/*.jar
+          cp build/release/*.jar "$RUNNER_TEMP/first.jar"
+      - name: GameTests and live recipe determinism (two clean JVMs)
+        run: python3 tools/recipe-determinism.py run "$RUNNER_TEMP/recipe-determinism"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: recipe-determinism-diagnostics
+          path: |
+            ${{ runner.temp }}/recipe-determinism/boot-*/recipes.jsonl*
+            ${{ runner.temp }}/recipe-determinism/boot-*/gradle.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Rebuild with a different umask and compare release bytes
+        run: |
+          umask 0002
+          ./gradlew --no-daemon --no-build-cache clean build stageReleaseJar
+          python3 tools/check-reobf.py build/release/*.jar build/libs/*-dev.jar
+          sha256sum "$RUNNER_TEMP/first.jar" build/release/*.jar
+          cmp "$RUNNER_TEMP/first.jar" build/release/*.jar
+      - name: Show how the two release builds differ
+        if: failure()
+        run: |
+          # Stage both jars first; a long report goes to a file, so cutting it short can't stop the staging.
+          second=$(ls build/release/keel-and-crucible-*.jar)
+          cp "$RUNNER_TEMP/first.jar" build/release/first-build.jar
+          python3 tools/compare-jars.py "$RUNNER_TEMP/first.jar" "$second" > "$RUNNER_TEMP/jar-differences.txt" || true
+          head -200 "$RUNNER_TEMP/jar-differences.txt"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: release-byte-diagnostics
+          path: build/release/*.jar
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keel-and-crucible
+          path: build/release/*.jar
+          if-no-files-found: error
+          retention-days: 15

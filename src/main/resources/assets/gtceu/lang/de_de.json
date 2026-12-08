@@ -5799,7 +5799,7 @@
     "metaitem.prospector.mode.ores": "§aErzprospektionsmodus§r",
     "metaitem.prospector.tooltip.modes": "Verfügbare Modi:",
     "metaitem.prospector.tooltip.radius": "Scannt einen Bereich mit %s Chunks Radius",
-    "metaitem.record.sus.tooltip": "§7Leonz – Among Us Drip",
+    "metaitem.record.sus.tooltip": "§7Night Shift",
     "metaitem.terminal.tooltip": "Scharfe Werkzeuge leisten gute Arbeit",
     "metaitem.terminal.tooltip.creative": "§bKreativmodus",
     "metaitem.terminal.tooltip.hardware": "§aHardware: %d",

@@ -5820,7 +5820,7 @@
   "metaitem.machine_configuration.mode": "§a設定モード:§r %s",
   "metaitem.plugin.proxy.tooltips.1": "(スクリーンでプロキシモードに設定せよ)",
   "metaitem.plugin.tooltips.1": "プラグインはスクリーンに挿入することで機能を追加する",
-  "metaitem.record.sus.tooltip": "Leonz - Among Us Drip",
+  "metaitem.record.sus.tooltip": "Night Shift",
   "metaitem.terminal.tooltip": "良い仕事をする賢い道具",
   "metaitem.terminal.tooltip.creative": "クリエイティブモード",
   "metaitem.terminal.tooltip.hardware": "ハードウェア: %d",

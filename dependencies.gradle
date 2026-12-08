@@ -18,6 +18,8 @@ dependencies {
     compileOnly(annotationProcessor(forge.mixinExtras.common.get()))
     jarJar(api(forge.mixinExtras.forge.get())).version {
         require("[${forge.versions.mixinExtras.get()},)")
+        // Keel & Crucible: bundle one fixed build so release jars are reproducible (the range alone takes the newest).
+        prefer("0.5.5")
     }
 
     // Recipe Viewers

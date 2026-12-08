@@ -2829,7 +2829,7 @@
     "metaitem.prospector.mode.ores": "§aРежим разведки руды",
     "metaitem.prospector.tooltip.modes": "Возможные режимы:",
     "metaitem.prospector.tooltip.radius": "Сканирует в радиусе %s чанка(ов)",
-    "metaitem.record.sus.tooltip": "§7Leonz - Among Us Drip",
+    "metaitem.record.sus.tooltip": "§7Night Shift",
     "metaitem.terminal.tooltip": "Правильные инструменты делают хорошую работу",
     "metaitem.terminal.tooltip.creative": "§bТворческий режим",
     "metaitem.terminal.tooltip.hardware": "§aДополнений: %d",

@@ -1,32 +1,22 @@
 #version 150
-
-#moj_import <light.glsl>
 #moj_import <fog.glsl>
 
 in vec3 Position;
-in vec4 Color;
 in vec2 UV0;
 in ivec2 UV2;
-in vec3 Normal;
-
-uniform sampler2D Sampler2;
-
-uniform mat4 ModelViewMat;
-uniform mat4 ProjMat;
+in vec4 Color;
 uniform vec3 ChunkOffset;
+uniform mat4 ProjMat, ModelViewMat;
 uniform int FogShape;
-
-out float vertexDistance;
-out vec4 vertexColor;
-out vec2 texCoord0;
-out vec4 normal;
+uniform sampler2D Sampler2;
+out vec2 spriteUV;
+out vec4 tint;
+out float fogDepth;
 
 void main() {
-    vec3 pos = Position + ChunkOffset;
-    gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
-
-    vertexDistance = fog_distance(ModelViewMat, pos, FogShape);
-    vertexColor = Color * minecraft_sample_lightmap(Sampler2, UV2);
-    texCoord0 = UV0;
-    normal = ProjMat * ModelViewMat * vec4(Normal, 0.0);
+    vec3 world = ChunkOffset + Position;
+    spriteUV = UV0;
+    tint = texelFetch(Sampler2, UV2 >> 4, 0) * Color;
+    fogDepth = fog_distance(ModelViewMat, world, FogShape);
+    gl_Position = ProjMat * (ModelViewMat * vec4(world, 1.0));
 }

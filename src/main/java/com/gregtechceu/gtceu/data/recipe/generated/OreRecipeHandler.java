@@ -16,8 +16,6 @@ import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.crafting.IntersectionIngredient;
@@ -62,12 +60,11 @@ public final class OreRecipeHandler {
         if (smeltingResult.hasProperty(PropertyKey.INGOT)) {
             ItemStack ingotStack = ChemicalHelper.get(ingot, smeltingResult);
 
-            if (!ingotStack.isEmpty() && doesMaterialUseNormalFurnace(smeltingResult) && !prefix.isIgnored(material)) {
+            if (!ingotStack.isEmpty() && doesMaterialUseNormalFurnace(smeltingResult) &&
+                    !prefix.isIgnored(material)) {
                 String name = "smelt_" + prefix.name + "_" + material.getName() + "_to_ingot";
-                TagKey<Item> tag = ChemicalHelper.getTagOrThrow(prefix, material);
-
-                VanillaRecipeHelper.addSmeltingRecipe(provider, name, tag, ingotStack, 0.5f);
-                VanillaRecipeHelper.addBlastingRecipe(provider, name, tag, ingotStack, 0.5f);
+                MaterialCookingRecipes.addSmeltingAndBlasting(provider, name, prefix, material, ingotStack,
+                        0.5f);
             }
         }
     }
@@ -146,12 +143,9 @@ public final class OreRecipeHandler {
         // do not try to add smelting recipes for materials which require blast furnace
         if (!ingotStack.isEmpty() && doesMaterialUseNormalFurnace(smeltingMaterial) && !orePrefix.isIgnored(material)) {
             float xp = Math.round(((1 + oreTypeMultiplier * 0.5f) * 0.5f - 0.05f) * 10f) / 10f;
-            VanillaRecipeHelper.addSmeltingRecipe(provider,
+            MaterialCookingRecipes.addSmeltingAndBlasting(provider,
                     "smelt_" + prefixString + material.getName() + "_ore_to_ingot",
-                    input, ingotStack, xp);
-            VanillaRecipeHelper.addBlastingRecipe(provider,
-                    "smelt_" + prefixString + material.getName() + "_ore_to_ingot",
-                    input, ingotStack, xp);
+                    orePrefix, material, ingotStack, xp);
         }
     }
 
@@ -212,14 +206,8 @@ public final class OreRecipeHandler {
         // do not try to add smelting recipes for materials which require blast furnace
         if (!ingotStack.isEmpty() && doesMaterialUseNormalFurnace(smeltingMaterial) && !rawOre.isIgnored(material)) {
             float xp = Math.round(((1 + 0.5f) * 0.5f - 0.05f) * 10f) / 10f;
-            VanillaRecipeHelper.addSmeltingRecipe(provider,
-                    "smelt_raw_" + material.getName() + "_ore_to_ingot",
-                    ChemicalHelper.getTagOrThrow(rawOre, material),
-                    ingotStack, xp);
-            VanillaRecipeHelper.addBlastingRecipe(provider,
-                    "smelt_raw_" + material.getName() + "_ore_to_ingot",
-                    ChemicalHelper.getTag(rawOre, material),
-                    ingotStack, xp);
+            MaterialCookingRecipes.addSmeltingAndBlasting(provider, "smelt_raw_" + material.getName() + "_ore_to_ingot",
+                    rawOre, material, ingotStack, xp);
         }
 
         if (!ConfigHolder.INSTANCE.recipes.disableManualCompression && !rawOre.isIgnored(material)) {

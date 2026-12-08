@@ -44,7 +44,14 @@ public interface ILDEndpoint extends ILDNetworkPart {
     @Nullable
     ILDEndpoint getLink();
 
-    boolean isRemoved();
+    // isRemoved, getBlockPos and getLevel also exist on BlockEntity, which every endpoint is, and endpoints inherit
+    // them from it. Forge 1.20.1's release jar renames BlockEntity's methods (isRemoved becomes m_58901_) but not this
+    // interface's, so a call through this interface found no implementation and crashed the server when an endpoint
+    // was placed. These defaults forward to the block entity's method; in development the inherited method takes
+    // precedence. tools/check-reobf.py checks that each default forwards to the right method.
+    default boolean isRemoved() {
+        return ((BlockEntity) this).isRemoved();
+    }
 
     /**
      * removes the linked endpoint if there is any
@@ -73,9 +80,16 @@ public interface ILDEndpoint extends ILDNetworkPart {
     /**
      * @return pos in world
      */
-    BlockPos getBlockPos();
+    default BlockPos getBlockPos() {
+        return ((BlockEntity) this).getBlockPos();
+    }
 
-    Level getLevel();
+    /**
+     * @return the level the endpoint is in
+     */
+    default Level getLevel() {
+        return ((BlockEntity) this).getLevel();
+    }
 
     @Nullable
     static ILDEndpoint tryGet(LevelAccessor world, BlockPos pos) {

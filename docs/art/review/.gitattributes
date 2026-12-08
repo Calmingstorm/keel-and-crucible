@@ -1,0 +1,2 @@
+# Preserve client logs exactly as written, including logger-emitted whitespace.
+*.log -text -whitespace

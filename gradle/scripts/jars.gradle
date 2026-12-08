@@ -1,3 +1,21 @@
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    // Do not inherit permissions from the checkout, build outputs, or dependency cache.
+    dirPermissions { unix('rwxr-xr-x') }
+    filePermissions { unix('rw-r--r--') }
+}
+
+tasks.named('jar', Jar) {
+    from(rootDir) { include 'LICENSE', 'COPYING', 'NOTICE', 'licenses/**' }
+}
+
+// Stage exactly the distributable Forge jar, the reobfuscated one; never sources, slim or dev artifacts.
+tasks.register('stageReleaseJar', Sync) {
+    from tasks.named('reobfJar').flatMap { it.archiveFile }
+    into layout.buildDirectory.dir('release')
+}
+
 tasks.register('slimJar', Jar) {
     dependsOn("classes")
     archiveClassifier = "dev-slim"
@@ -19,7 +37,7 @@ java {
 jar.archiveClassifier = "dev"
 
 base {
-    archivesName = "${project.name}-${libs.versions.minecraft.get()}"
+    archivesName = "keel-and-crucible-forge-${libs.versions.minecraft.get()}"
 }
 
 afterEvaluate {

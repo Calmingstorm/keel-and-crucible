@@ -123,7 +123,7 @@ public class CraftingRecipeLoader {
                 ChemicalHelper.getTagOrThrow(nugget, Iron),
                 ChemicalHelper.get(nugget, WroughtIron));
         VanillaRecipeHelper.addSmeltingRecipe(provider, "wrought_iron_ingot",
-                ChemicalHelper.getTagOrThrow(ingot, Iron),
+                new ItemStack(Items.IRON_INGOT),
                 ChemicalHelper.get(ingot, WroughtIron));
         VanillaRecipeHelper.addShapelessRecipe(provider, "nugget_disassembling_iron",
                 new ItemStack(Items.IRON_NUGGET, 9), new ItemStack(Items.IRON_INGOT), 's');

@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IElectricItem;
 import com.gregtechceu.gtceu.api.item.capability.ElectricItem;
 import com.gregtechceu.gtceu.api.item.component.*;
+import com.gregtechceu.gtceu.api.mui.GTGuiScreen;
 import com.gregtechceu.gtceu.api.mui.IItemUIHolder;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -32,9 +33,13 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
+import brachy.modularui.api.IUIHolder;
 import brachy.modularui.factory.PlayerInventoryGuiData;
 import brachy.modularui.screen.ModularPanel;
+import brachy.modularui.screen.ModularScreen;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 import com.google.common.collect.Multimap;
@@ -49,7 +54,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
-public class ComponentItem extends Item implements IComponentItem, IItemUIHolder {
+// Keel & Crucible (Forge 1.20.1): ModularUI's IUIHolder, not GregTech's IItemUIHolder (see #createScreen).
+public class ComponentItem extends Item implements IComponentItem, IUIHolder<PlayerInventoryGuiData<?>> {
 
     protected int burnTime = -1;
 
@@ -434,11 +440,24 @@ public class ComponentItem extends Item implements IComponentItem, IItemUIHolder
         return null;
     }
 
-    @Override
     public boolean shouldOpenUI() {
         for (IItemComponent component : getComponents()) {
             if (component instanceof IItemUIHolder holder) return holder.shouldOpenUI();
         }
         return false;
+    }
+
+    /**
+     * Keel & Crucible (Forge 1.20.1): ComponentItem hosts its components' panel through ModularUI's IUIHolder, which
+     * is all PlayerInventoryUIFactory needs, and keeps GregTech's screen here. It used to be an IItemUIHolder, and
+     * through it an IInteractionItem. Then its useOn overrode both Item#useOn and IInteractionItem#useOn, and the
+     * reobfuscation renamed part of that family to Item#useOn's runtime name: IItemUIHolder's and some components'
+     * useOn (the terminal, the programmed circuit, sometimes the fertilizer) were no longer reached through
+     * IInteractionItem#useOn in a release jar. tools/check-reobf.py now fails such a jar.
+     */
+    @Override
+    @OnlyIn(Dist.CLIENT)
+    public ModularScreen createScreen(PlayerInventoryGuiData<?> data, ModularPanel<?> mainPanel) {
+        return new GTGuiScreen(mainPanel);
     }
 }

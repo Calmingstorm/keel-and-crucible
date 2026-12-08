@@ -66,7 +66,9 @@ public class ItemMaterialInfo {
         for (var entry : matStacks.reference2LongEntrySet()) {
             sortedMaterials.add(new MaterialStack(entry.getKey(), entry.getLongValue()));
         }
-        sortedMaterials.sort(Comparator.comparingLong(MaterialStack::amount));
+        // getMaterial() selects the first stack; equal amounts must not depend on identity-map order.
+        sortedMaterials.sort(Comparator.comparingLong(MaterialStack::amount)
+                .thenComparing(stack -> stack.material().getResourceLocation()));
 
         sortedHash = sortedMaterials.hashCode();
 
