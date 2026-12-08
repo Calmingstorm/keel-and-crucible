@@ -101,6 +101,7 @@ tasks.named('processResources') {
     from('src/main/resources/icon.png')
     from('src/main/resources') {
         include 'assets/gtceu/textures/block/rubber_planks.png', 'assets/gtceu/textures/item/rubber_sign.png'
+        include 'assets/gtceu/textures/block/pipe/pipe_side.png'
     }
 }
 

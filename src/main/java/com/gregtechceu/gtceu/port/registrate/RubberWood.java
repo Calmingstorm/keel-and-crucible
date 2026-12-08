@@ -66,6 +66,7 @@ public final class RubberWood {
                 .properties(p -> p.cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE).stacksTo(16).signText())
                 .tag(ItemTags.SIGNS);
         if (FMLEnvironment.getDist().isClient() && DatagenModLoader.isRunningDataGen()) {
+            RubberWoodModels.configurePipeCores(registrate);
             RubberWoodModels.configure(planks, wallSign, wall, standing, item);
         }
         sign = item.build().register();
