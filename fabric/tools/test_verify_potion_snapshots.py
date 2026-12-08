@@ -12,6 +12,13 @@ def run(name, start):
 
 
 class PotionSnapshotsTest(unittest.TestCase):
+    def test_unrelated_material_fluids_are_outside_potion_scope(self):
+        fabric, native = run('fabric', 5), run('native', 7)
+        for phase in PHASES:
+            fabric[phase]['registries'][REGISTRY]['entries'].append(
+                {'id': 'gtceu:raw_oil', 'raw_id': 8, 'bound': True})
+        self.assertFalse(verify(fabric, native)[0])
+
     def test_loader_offset_allowed_but_reload_offsets_are_not(self):
         fabric, native = run('fabric', 5), run('native', 7)
         self.assertEqual(verify(fabric, native), ([], {'Fabric': (5, 6), 'NeoForge': (7, 8)}))

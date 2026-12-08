@@ -8,6 +8,8 @@ from diff_registry_snapshots import PHASES, read_snapshot
 
 REGISTRY = 'minecraft:fluid'
 IDS = ('gtceu:potion', 'gtceu:flowing_potion')
+INVALID_ALIASES = {'gtceu:water', 'gtceu:lava', 'gtceu:milk',
+                   'gtceu:flowing_water', 'gtceu:flowing_lava', 'gtceu:flowing_milk'}
 TAG = 'c:potion'
 
 
@@ -21,8 +23,10 @@ def verify(fabric, native):
             issues.append(f'{loader}: phases do not come from one run')
         for phase in PHASES:
             view = run[phase]['registries'].get(REGISTRY, {})
-            rows = [e for e in view.get('entries', []) if (e['id'] in IDS or
-                    (loader == 'Fabric' and e['id'].startswith('gtceu:')))]
+            entries = view.get('entries', [])
+            rows = [e for e in entries if e['id'] in IDS]
+            if loader == 'Fabric' and INVALID_ALIASES.intersection(e['id'] for e in entries):
+                issues.append(f'{loader}/{phase}: found a duplicate of an external fluid alias')
             if tuple(e['id'] for e in rows) != IDS or not all(e['bound'] for e in rows):
                 issues.append(f'{loader}/{phase}: missing, extra, unbound, or misordered potion fluid rows')
             if view.get('tags', {}).get(TAG) != list(reversed(IDS)):
