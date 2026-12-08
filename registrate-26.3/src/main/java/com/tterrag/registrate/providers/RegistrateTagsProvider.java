@@ -4,16 +4,13 @@ import com.tterrag.registrate.AbstractRegistrate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.data.tags.TagAppender;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagBuilder;
 import net.minecraft.tags.TagKey;
-import net.neoforged.fml.LogicalSide;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
 
 public interface RegistrateTagsProvider<T> extends RegistrateLookupFillerProvider {
 
@@ -27,6 +24,7 @@ public interface RegistrateTagsProvider<T> extends RegistrateLookupFillerProvide
         private final AbstractRegistrate<?> owner;
         private final ProviderType<? extends Impl<T>> type;
         private final String name;
+        private CompletableFuture<HolderLookup.Provider> preparedContents;
 
         public Impl(AbstractRegistrate<?> owner, ProviderType<? extends Impl<T>> type, String name, PackOutput packOutput, ResourceKey<? extends Registry<T>> registryIn, CompletableFuture<HolderLookup.Provider> registriesLookup) {
             super(packOutput, registryIn, registriesLookup, owner.getModid());
@@ -54,6 +52,16 @@ public interface RegistrateTagsProvider<T> extends RegistrateLookupFillerProvide
         @Override
         public TagAppender<T> tag(TagKey<T> key) {
             return super.tag(key);
+        }
+
+        @Override
+        protected synchronized CompletableFuture<HolderLookup.Provider> createContentsProvider() {
+            // Provider ordering can request a filled lookup before TagsProvider.run requests it again.
+            // Both requests must use the same population of TagsProvider's mutable builders.
+            if (preparedContents == null) {
+                preparedContents = super.createContentsProvider();
+            }
+            return preparedContents;
         }
 
         @Override
