@@ -78,6 +78,7 @@ com/gregtechceu/gtceu/core/mixins/BlockStateAccessor.java
 com/gregtechceu/gtceu/core/mixins/MappedRegistryAccessor.java
 com/gregtechceu/gtceu/core/mixins/ReloadableRecipeRegistryMixin.java
 com/gregtechceu/gtceu/port/NeoForgePort.java
+com/gregtechceu/gtceu/port/recipe/GTRecipeLookup.java
 com/gregtechceu/gtceu/port/recipe/GTRecipePack.java
 com/gregtechceu/gtceu/port/recipe/GTRecipeSnapshot.java
 com/gregtechceu/gtceu/port/registrate/RubberWood.java
