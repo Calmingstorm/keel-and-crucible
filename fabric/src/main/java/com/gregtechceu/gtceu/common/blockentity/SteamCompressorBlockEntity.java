@@ -10,6 +10,9 @@ import com.gregtechceu.gtceu.api.transfer.fluid.CustomFluidTank;
 import com.gregtechceu.gtceu.common.block.CompressorBlock;
 import com.gregtechceu.gtceu.common.data.GTDamageTypes;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.fabric.menu.FabricBlockMenuHost;
+import com.gregtechceu.gtceu.fabric.menu.SteamCompressorPanel;
+import com.gregtechceu.gtceu.fabric.menu.TransactionalMenuSlot;
 import com.gregtechceu.gtceu.fabric.transfer.TraitStorage;
 import com.gregtechceu.gtceu.fabric.transfer.compat.IFluidHandler.FluidAction;
 
@@ -36,13 +39,21 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 
+import brachy.modularui.fabric.storage.IItemHandlerModifiable;
+import brachy.modularui.fabric.storage.ItemStackHandler;
+import brachy.modularui.factory.PosGuiData;
+import brachy.modularui.screen.ModularPanel;
+import brachy.modularui.screen.UISettings;
+import brachy.modularui.value.sync.DoubleSyncValue;
+import brachy.modularui.value.sync.IntSyncValue;
+import brachy.modularui.value.sync.PanelSyncManager;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
 
 /** Low-pressure steam power and venting for the shared compressor runtime. */
-public final class SteamCompressorBlockEntity extends CompressorBlockEntity {
+public final class SteamCompressorBlockEntity extends CompressorBlockEntity implements FabricBlockMenuHost {
 
     private static final int TANK_CAPACITY_MB = 16_000;
     private static final int MAX_RECIPE_VOLTAGE = 32;
@@ -62,6 +73,17 @@ public final class SteamCompressorBlockEntity extends CompressorBlockEntity {
     }
 
     public Storage<FluidVariant> steamStorage() { return steamPort; }
+
+    @Override
+    public ModularPanel<?> buildUI(PosGuiData data, PanelSyncManager syncManager, UISettings settings) {
+        // Vanilla slot updates and client predictions use menu-local storage, not the client world BE.
+        boolean client = data.getLevel().isClientSide;
+        IItemHandlerModifiable input = client ? new ItemStackHandler(1) : new TransactionalMenuSlot(inputInventory(), 0, true);
+        IItemHandlerModifiable output = client ? new ItemStackHandler(1) : new TransactionalMenuSlot(outputInventory(), 0, false);
+        return SteamCompressorPanel.build(definition().id(), getBlockState().getBlock().getName(), syncManager,
+                input, output, new DoubleSyncValue(this::progressFraction),
+                new IntSyncValue(steam::getFluidAmount), TANK_CAPACITY_MB);
+    }
 
     public boolean needsVenting() { return needsVenting; }
 

@@ -1,6 +1,6 @@
 # Fabric 1.21.1 network contract
 
-Keel & Crucible is required on clients joining a Fabric K&C server. Fabric wire version `1` is independent of the NeoForge protocol. This is not a mixed-loader protocol.
+Keel & Crucible is required on clients joining a Fabric K&C server. Fabric wire version `2` is independent of the NeoForge protocol and requires the F15 menu contract. This is not a mixed-loader protocol.
 
 | ID | Phase and direction | Message / consumer |
 | --- | --- | --- |

@@ -3,11 +3,13 @@ package com.gregtechceu.gtceu.fabric;
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.fabric.gameplay.FabricGameplayLifecycle;
+import com.gregtechceu.gtceu.fabric.menu.FabricBlockMenuFactory;
 import com.gregtechceu.gtceu.fabric.network.GTFabricNetwork;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
 import net.fabricmc.api.ModInitializer;
 
+import brachy.modularui.factory.GuiManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,6 +24,7 @@ public final class GTFabric implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        GuiManager.registerFactory(FabricBlockMenuFactory.INSTANCE);
         ConfigHolder.init();
         FabricRegistryBootstrap.initialize();
         FabricGameplayLifecycle.initialize();
