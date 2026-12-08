@@ -11,6 +11,8 @@ EXPECTED = {
     'bootstrapgametest.widenedcraftinginput',
     'casingregistrationgametest.productioncasings',
     'configurationgametest.configurationdefaultsandreload',
+    'damagetypegametest.nativedefinitions',
+    'damagetypegametest.vanillatagmembership',
     'reciperegistrationgametest.componentingredientdispatch',
     'reciperegistrationgametest.rangedingredientdispatch',
     'reciperegistrationgametest.strictshapeddispatch',

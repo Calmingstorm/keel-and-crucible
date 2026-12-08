@@ -137,6 +137,15 @@ sourceSets.main.resources.srcDir(projectStaticAssets.map { projectedStaticAssets
 sourceSets.client.java.srcDir('f08-static/src/client/java')
 sourceSets.gametest.java.srcDir('f08-static/src/gametest/java')
 
+def projectedDamageTypes = layout.buildDirectory.dir('projection-damage-types')
+def projectDamageTypes = tasks.register('projectDamageTypes', Exec) {
+    outputs.dir projectedDamageTypes
+    outputs.upToDateWhen { false } // Review native HEAD/index/worktree before every projection.
+    commandLine 'python3', 'tools/project_damage_types.py', '--out', projectedDamageTypes.get().asFile
+}
+sourceSets.main.java.srcDir(projectDamageTypes.map { projectedDamageTypes.get().dir('java') })
+sourceSets.main.resources.srcDir(projectDamageTypes.map { projectedDamageTypes.get().dir('resources') })
+
 def projectedTags = layout.buildDirectory.dir('generated/f08-tags')
 def projectTags = tasks.register('projectTags', Exec) {
     outputs.dir projectedTags
