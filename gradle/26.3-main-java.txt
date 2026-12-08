@@ -56,6 +56,7 @@
 26.3:com/gregtechceu/gtceu/common/data/materials/SimpleCompoundFluids.java
 26.3:com/gregtechceu/gtceu/api/data/chemical/material/registry/MaterialRegistry.java
 26.3:com/gregtechceu/gtceu/common/data/item/GTDataComponents.java
+26.3:com/gregtechceu/gtceu/core/MixinStartupWitness.java
 26.3:com/gregtechceu/gtceu/core/mixins/neoforge/GameDataMixin.java
 com/gregtechceu/gtceu/api/data/chemical/Element.java
 com/gregtechceu/gtceu/api/data/chemical/material/event/PostMaterialEvent.java

@@ -45,6 +45,7 @@ public final class PortGameTests {
         RecipeReloadGameTests.register(bus);
         PersistenceGameTests.register(bus);
         TransferGameTests.register(bus);
+        RedstoneExtensionGameTest.register(bus);
         bus.addListener(PortGameTests::register);
     }
 

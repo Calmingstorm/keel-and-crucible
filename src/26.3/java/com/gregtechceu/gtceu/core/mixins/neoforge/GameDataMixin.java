@@ -12,8 +12,8 @@ import java.util.LinkedHashSet;
 @Mixin(value = GameData.class, remap = false)
 abstract class GameDataMixin {
 
-    @ModifyExpressionValue(method = "getRegistrationOrder", at = @At(value = "NEW", target = "java/util/LinkedHashSet"),
-            require = 1, allow = 1)
+    @ModifyExpressionValue(method = "getRegistrationOrder()Ljava/util/Set;",
+            at = @At(value = "NEW", target = "java/util/LinkedHashSet"), require = 1, allow = 1)
     private static LinkedHashSet<Identifier> gtceu$injectGTRegistriesFirst(LinkedHashSet<Identifier> ordered) {
         ordered.addAll(GTRegistries.getRegistryOrder());
         return ordered;

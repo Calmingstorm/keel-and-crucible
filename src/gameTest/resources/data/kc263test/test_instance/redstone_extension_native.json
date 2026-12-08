@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "kc263test:redstone_extension_native",
+  "max_ticks": 20,
+  "structure": "minecraft:empty"
+}

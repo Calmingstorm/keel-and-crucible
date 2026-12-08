@@ -24,9 +24,8 @@ uses the real `gtceu` identity, and unported content is not registered.
   applied by `build.gradle` are references, not supported tasks on this line.
 - The active named AT is validated by MDG. The required Mixin configuration
   comes only from FML metadata; there is no duplicate manifest declaration
-  and no mapping/remap or refmap step. Both transformations are exercised by
-  the dedicated bootstrap GameTest. Neither result covers the inactive ATs
-  or mixins.
+  or refmap. See the [N35 core Mixin and AT ledger](neoforge-26.3-core-mixins.md)
+  for what is active, retired or still owned by another port.
 - `src/gameTest` is a separate FML test mod (`kc263test`), in a different Java
   package and excluded from the distribution JAR. `src/test` remains the
   legacy GameTest migration inventory, not an active Gradle input. Use
