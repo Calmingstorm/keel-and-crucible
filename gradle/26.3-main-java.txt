@@ -101,6 +101,7 @@ com/gregtechceu/gtceu/port/registrate/RubberWoodModels.java
 26.3:com/gregtechceu/gtceu/port/transfer/TransferTankBlock.java
 26.3:com/gregtechceu/gtceu/port/transfer/TransferTankBlockEntity.java
 26.3:com/gregtechceu/gtceu/port/transfer/HeldBucket.java
+26.3:com/gregtechceu/gtceu/port/transfer/ExternalTransfer.java
 26.3:com/gregtechceu/gtceu/api/recipe/GTRecipe.java
 26.3:com/gregtechceu/gtceu/api/recipe/GTRecipeType.java
 26.3:com/gregtechceu/gtceu/api/recipe/GTRecipeSerializer.java
