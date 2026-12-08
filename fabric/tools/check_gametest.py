@@ -10,6 +10,7 @@ EXPECTED = {
     'blockdropgametest.partialandfullinventorykeepworldremainder',
     'blockdropgametest.productionlootrelocatesonlyonbreak',
     'f15compressormenugametest.realcompressoropens',
+    'f15compressormenugametest.realcompressormenuchecksownership',
     'f15menugametest.filteredclicksandquickmove',
     'f15menugametest.multiblockrequiresformationandlivehost',
     'f15menugametest.staleroutesaftercloseandreconnect',

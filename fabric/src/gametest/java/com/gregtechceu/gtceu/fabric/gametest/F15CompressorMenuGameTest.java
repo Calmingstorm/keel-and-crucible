@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.fabric.gametest;
 
 import com.gregtechceu.gtceu.common.block.SteamCompressorBlock;
 import com.gregtechceu.gtceu.common.blockentity.SteamCompressorBlockEntity;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
@@ -34,6 +35,31 @@ import static com.gregtechceu.gtceu.fabric.gametest.F15MenuGameTest.use;
 import com.gregtechceu.gtceu.fabric.gametest.F15MenuGameTest.DetachedPeer;
 
 public final class F15CompressorMenuGameTest implements FabricGameTest {
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void realCompressorMenuChecksOwnership(GameTestHelper test) {
+        var pos = place(test, new BlockPos(1, 2, 1), BuiltInRegistries.BLOCK.get(
+                ResourceLocation.fromNamespaceAndPath("gtceu", "lp_steam_compressor")));
+        var machine = (SteamCompressorBlockEntity) test.getLevel().getBlockEntity(pos);
+        var config = ConfigHolder.INSTANCE.machines;
+        boolean oldEnabled = config.onlyOwnerGUI;
+        int oldBypass = config.ownerOPBypass;
+        try (var client = new DetachedPeer(test, profile(), pos, true)) {
+            config.onlyOwnerGUI = true;
+            config.ownerOPBypass = 4;
+            machine.setOwnerUUID(java.util.UUID.randomUUID());
+            use(test, pos, client.player);
+            test.assertTrue(client.player.containerMenu == client.player.inventoryMenu,
+                    "Non-owner opened the restricted live menu");
+            machine.setOwnerUUID(client.player.getUUID());
+            use(test, pos, client.player);
+            assertOpen(test, client, pos);
+            test.succeed();
+        } finally {
+            config.onlyOwnerGUI = oldEnabled;
+            config.ownerOPBypass = oldBypass;
+        }
+    }
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void realCompressorOpens(GameTestHelper test) {
