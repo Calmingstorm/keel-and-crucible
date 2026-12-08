@@ -13,7 +13,6 @@ import brachy.modularui.widgets.slot.SlotGroup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.Object2ReferenceArrayMap;
@@ -284,7 +283,7 @@ public class PanelSyncManager implements ISyncRegistrar<PanelSyncManager> {
     public interface SlotFunction {
 
         @NotNull
-        ModularSlot apply(@NotNull PlayerMainInvWrapper playerInv, int index);
+        ModularSlot apply(@NotNull Player player, int index);
     }
 
     public PanelSyncManager addOpenListener(Consumer<Player> listener) {

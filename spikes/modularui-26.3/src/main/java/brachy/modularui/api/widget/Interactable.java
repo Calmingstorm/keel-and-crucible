@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * An interface that handles user interactions on {@link IWidget} objects.
@@ -128,7 +127,7 @@ public interface Interactable {
      * Called when this widget was clicked and mouse is now dragging.
      *
      * @param button mouse button that is held down
-     *               (0 = left button, 1 = right button, 2 = scroll button, 4 and 5 = side buttons)
+     *               (1 = left button, 2 = middle button, 3 = right button, 4 and 5 = side buttons)
      * @param dragX  amount of drag on the X axis (e.g. the distance that has been dragged)
      * @param dragY  amount of drag on the Y axis (e.g. the distance that has been dragged)
      */
@@ -160,15 +159,15 @@ public interface Interactable {
     }
 
     static boolean isControl(int mod) {
-        return isModifierActive(mod, GLFW.GLFW_MOD_CONTROL);
+        return isModifierActive(mod, InputConstants.MOD_CONTROL);
     }
 
     static boolean isShift(int mod) {
-        return isModifierActive(mod, GLFW.GLFW_MOD_SHIFT);
+        return isModifierActive(mod, InputConstants.MOD_SHIFT);
     }
 
     static boolean isAlt(int mod) {
-        return isModifierActive(mod, GLFW.GLFW_MOD_ALT);
+        return isModifierActive(mod, InputConstants.MOD_ALT);
     }
 
     /**
@@ -176,7 +175,7 @@ public interface Interactable {
      * @return if the key is pressed
      */
     static boolean isKeyPressed(int key) {
-        return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key);
+        return InputConstants.isKeyDown(key);
     }
 
     /**

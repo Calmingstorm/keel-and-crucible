@@ -73,7 +73,7 @@ public class PhantomItemSlotSyncHandler extends ItemSlotSyncHandler {
             phantomScroll(MouseData.readPacket(buf), buf.readDouble(), buf.readDouble());
         } else if (id == SYNC_ITEM_SIMPLE) {
             if (!isPhantom()) return;
-            phantomClick(new MouseData(Dist.DEDICATED_SERVER, 0, false, false, false),
+            phantomClick(new MouseData(Dist.DEDICATED_SERVER, InputConstants.MOUSE_BUTTON_LEFT, false, false, false),
                     ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
         }
     }

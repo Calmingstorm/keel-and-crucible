@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SyncHandlerPacket(int networkId, String panel, String key, boolean action, RegistryFriendlyByteBuf packet)
+public record SyncHandlerPacket(long networkId, String panel, String key, boolean action, RegistryFriendlyByteBuf packet)
         implements CustomPacketPayload {
 
     public static final Identifier ID = ModularUI.id("sync_message");
@@ -19,17 +19,18 @@ public record SyncHandlerPacket(int networkId, String panel, String key, boolean
             .ofMember(SyncHandlerPacket::encode, SyncHandlerPacket::decode);
 
     public static SyncHandlerPacket decode(RegistryFriendlyByteBuf buf) {
-        int networkId = buf.readVarInt();
+        long networkId = buf.readVarLong();
         String panel = NetworkUtils.readStringSafe(buf);
         String key = NetworkUtils.readStringSafe(buf);
         boolean action = buf.readBoolean();
-        RegistryFriendlyByteBuf packet = buf.mui$wrapByteBuf(NetworkUtils.readByteBuf(buf));
+        RegistryFriendlyByteBuf packet = new RegistryFriendlyByteBuf(NetworkUtils.readByteBuf(buf),
+                buf.registryAccess(), buf.getConnectionType());
 
         return new SyncHandlerPacket(networkId, panel, key, action, packet);
     }
 
     public void encode(RegistryFriendlyByteBuf buf) {
-        buf.writeVarInt(this.networkId);
+        buf.writeVarLong(this.networkId);
         NetworkUtils.writeStringSafe(buf, this.panel);
         NetworkUtils.writeStringSafe(buf, this.key, 64, true);
         buf.writeBoolean(this.action);

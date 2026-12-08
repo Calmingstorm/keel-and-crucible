@@ -1,16 +1,8 @@
 package brachy.modularui.factory.inventory;
 
-import brachy.modularui.api.MCHelper;
-import brachy.modularui.factory.UIFactories;
-import brachy.modularui.test.TestItem;
-
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.common.NeoForge;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -23,22 +15,7 @@ public final class InventoryTypes {
 
     @ApiStatus.Internal
     public static void init() {
-        NeoForge.EVENT_BUS.addListener(InventoryTypes::onKeyInput);
-    }
-
-    @SubscribeEvent
-    public static void onKeyInput(InputEvent.Key event) {
-        Player player = MCHelper.getPlayer();
-        if (player == null) return;
-        if (event.getAction() == InputConstants.PRESS && event.getKey() == InputConstants.KEY_NUMPAD2) {
-            InventoryTypes.visitAll(player, (type, context, index, stackInSlot) -> {
-                if (!stackInSlot.isEmpty() && stackInSlot.getItem() instanceof TestItem) {
-                    UIFactories.playerInventory().openClient(type, context, index);
-                    return true;
-                }
-                return false;
-            });
-        }
+        // Trigger registration of the built-in inventory types by class initialization.
     }
 
     static final Map<String, InventoryType<?>> inventoryTypes = new Object2ObjectOpenHashMap<>();
@@ -51,15 +28,12 @@ public final class InventoryTypes {
         }
     };
 
-    public static final CuriosHandler CURIOS = CuriosHandler.INSTANCE;
-
     public static Collection<InventoryType<?>> getAll() {
         return getAllRegistered();
     }
 
     public static @Nullable SlotFindResult<?> findFirstStackable(Player player, ItemStack stack, boolean ignoreEmpty) {
         for (InventoryType<?> type : getAll()) {
-            if (type instanceof CuriosHandler) continue;
             int i = type.findFirstStackable(player, stack, ignoreEmpty);
             if (i >= 0) return new SlotFindResult<>(type, null, i);
         }
@@ -69,7 +43,7 @@ public final class InventoryTypes {
     /**
      * Visits all slots where the item can be stacked with the given item of all inventory types, this includes the
      * player inventory, with
-     * hotbar, main inventory, armor slots, offhand slot and curios slots if curios is loaded.
+     * hotbar, main inventory, armor slots and the offhand slot.
      *
      * @param player  the player to visit inventory in
      * @param stack   item stack to check stackability for
@@ -86,8 +60,7 @@ public final class InventoryTypes {
 
     /**
      * Visits all slots of all inventory types, this includes the player inventory, with hotbar, main inventory, armor
-     * slots, offhand slot
-     * and curios slots if curios is loaded.
+     * slots and the offhand slot.
      *
      * @param player  the player to visit inventory in
      * @param visitor visitor function

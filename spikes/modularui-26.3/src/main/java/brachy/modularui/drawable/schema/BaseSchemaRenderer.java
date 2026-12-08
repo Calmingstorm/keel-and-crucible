@@ -5,16 +5,14 @@ import brachy.modularui.drawable.GuiDraw;
 import brachy.modularui.drawable.Icon;
 import brachy.modularui.screen.viewport.GuiContext;
 import brachy.modularui.theme.WidgetTheme;
-import brachy.modularui.utils.MatrixUtils;
 import brachy.modularui.utils.Color;
+import brachy.modularui.utils.MatrixUtils;
 import brachy.modularui.widget.sizer.Area;
 import brachy.modularui.widgets.SchemaWidget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -22,7 +20,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -45,12 +42,9 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 
-import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -59,12 +53,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -198,13 +193,15 @@ public class BaseSchemaRenderer implements IDrawable {
         }
     }
 
-    public void drawBlockOutlines(PoseStack poseStack, MultiBufferSource bufferSource) {
-        VertexConsumer vc = bufferSource.getBuffer(RenderTypes.lines());
+    public void drawBlockOutlines(PoseStack poseStack, SubmitNodeCollector submitNodes) {
         for (var e : this.schema) {
             if (!e.getValue().isAir()) {
                 var p = e.getKey();
-                ShapeRenderer.renderShape(poseStack, vc, Shapes.block(), p.getX(), p.getY(), p.getZ(),
-                        0xFFFF0000, 1.0f);
+                poseStack.pushPose();
+                poseStack.translate(p.getX(), p.getY(), p.getZ());
+                submitNodes.order(2).submitShapeOutline(poseStack, Shapes.block(), RenderTypes.lines(),
+                        0xFFFF0000, 1.0f, false);
+                poseStack.popPose();
             }
         }
     }
@@ -227,12 +224,10 @@ public class BaseSchemaRenderer implements IDrawable {
     }
 
     /**
-     * Draws the schema with the camera of the last {@link #draw}. Called by {@link SchemaPictureRenderer}, with the
-     * schema's texture bound as the render target.
+     * Submits the scene geometry for the render pass owned by {@link SchemaPictureRenderer}.
      */
     @ApiStatus.Internal
-    public void renderToTexture(MultiBufferSource.BufferSource bufferSource, ProjectionMatrixBuffer projectionBuffer,
-                                float partialTick) {
+    public void submitScene(SubmitNodeCollector submitNodes, SchemaRenderState state) {
         SchemaGeometry geometry = this.geometry;
         if (geometry == null) return;
 
@@ -241,78 +236,64 @@ public class BaseSchemaRenderer implements IDrawable {
             lightEngine.runLightUpdates();
         }
 
-        RenderSystem.backupProjectionMatrix();
-        RenderSystem.setProjectionMatrix(projectionBuffer.getBuffer(this.gpuProjection),
-                isIsometric() ? ProjectionType.ORTHOGRAPHIC : ProjectionType.PERSPECTIVE);
-        Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.pushMatrix();
-        modelViewStack.set(this.view);
-        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.LEVEL);
-        try {
-            PoseStack poseStack = createWorldRenderPose();
-
-            // the order comes from LevelRenderer: opaque blocks, block entities, then translucent blocks
-            geometry.renderBlocks(poseStack, bufferSource, false);
-            bufferSource.endBatch();
-
-            if (isBEREnabled()) {
-                renderBlockEntities(geometry, poseStack, partialTick);
-            }
-
-            renderFluids(geometry, bufferSource);
-            geometry.renderBlocks(poseStack, bufferSource, true);
-            bufferSource.endBatch();
-
-            if (this.captureDebugInfo) {
-                drawBlockOutlines(poseStack, bufferSource);
-            }
-            if (this.lastRayTrace != null && this.lastRayTrace.getType() == HitResult.Type.BLOCK) {
-                onSuccessfulRayTrace(poseStack, bufferSource, this.lastRayTrace);
-            }
-            bufferSource.endBatch();
-        } finally {
-            modelViewStack.popMatrix();
-            RenderSystem.restoreProjectionMatrix();
+        PoseStack poseStack = createWorldRenderPose();
+        geometry.submitBlocks(poseStack, submitNodes, false);
+        if (isBEREnabled()) {
+            submitBlockEntities(geometry, poseStack, submitNodes, state);
+        }
+        submitFluids(geometry, poseStack, submitNodes);
+        geometry.submitBlocks(poseStack, submitNodes, true);
+        if (this.captureDebugInfo) {
+            drawBlockOutlines(poseStack, submitNodes);
+        }
+        if (state.hit() != null && state.hit().getType() == HitResult.Type.BLOCK) {
+            onSuccessfulRayTrace(poseStack, submitNodes, state.hit());
         }
     }
 
-    protected void renderFluids(SchemaGeometry geometry, MultiBufferSource bufferSource) {
+    protected void submitFluids(SchemaGeometry geometry, PoseStack poseStack, SubmitNodeCollector submitNodes) {
         if (geometry.fluids.isEmpty()) return;
-        FluidRenderer fluidRenderer = new FluidRenderer(
-                Minecraft.getInstance().getModelManager().getFluidStateModelSet());
+        var models = Minecraft.getInstance().getModelManager().getFluidStateModelSet();
+        FluidRenderer fluidRenderer = new FluidRenderer(models);
+        Map<ChunkSectionLayer, List<FluidBlock>> byLayer = new EnumMap<>(ChunkSectionLayer.class);
         for (BlockPos pos : geometry.fluids) {
             BlockState blockState = this.renderLevel.getBlockState(pos);
             FluidState fluidState = blockState.getFluidState();
             if (fluidState.isEmpty()) continue;
-            SectionPos sectionPos = SectionPos.of(pos);
-            fluidRenderer.tesselate(this.renderLevel, pos, layer -> new LiquidVertexConsumer(
-                    bufferSource.getBuffer(SchemaGeometry.renderType(layer)), sectionPos), blockState, fluidState);
+            byLayer.computeIfAbsent(models.get(fluidState).layer(), ignored -> new ArrayList<>())
+                    .add(new FluidBlock(pos, blockState, fluidState));
         }
+        byLayer.forEach((layer, blocks) -> submitNodes.order(1).submitCustomGeometry(poseStack,
+                SchemaGeometry.renderType(layer), (pose, buffer) -> {
+                    for (FluidBlock block : blocks) {
+                        var vertices = new LiquidVertexConsumer(buffer, SectionPos.of(block.pos()), pose);
+                        fluidRenderer.tesselate(this.renderLevel, block.pos(), ignored -> vertices,
+                                block.blockState(), block.fluidState());
+                    }
+                }));
     }
 
-    protected void renderBlockEntities(SchemaGeometry geometry, PoseStack poseStack, float partialTick) {
-        Minecraft mc = Minecraft.getInstance();
-        BlockEntityRenderDispatcher dispatcher = mc.getBlockEntityRenderDispatcher();
-        FeatureRenderDispatcher featureRenderDispatcher = mc.gameRenderer.getFeatureRenderDispatcher();
+    private record FluidBlock(BlockPos pos, BlockState blockState, FluidState fluidState) {}
+
+    protected void submitBlockEntities(SchemaGeometry geometry, PoseStack poseStack, SubmitNodeCollector submitNodes,
+                                       SchemaRenderState schemaState) {
+        BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
         CameraRenderState cameraState = new CameraRenderState();
-        cameraState.pos = new Vec3(this.camera.pos());
-        cameraState.orientation = this.view.getNormalizedRotation(new Quaternionf()).conjugate();
+        cameraState.pos = schemaState.cameraPos();
+        cameraState.blockPos = BlockPos.containing(cameraState.pos);
+        cameraState.orientation = schemaState.view().getNormalizedRotation(new Quaternionf()).conjugate();
         cameraState.initialized = true;
 
-        boolean submitted = false;
         for (BlockEntity blockEntity : geometry.blockEntities) {
             if (blockEntity.isRemoved()) continue;
-            BlockEntityRenderState state = extractBlockEntity(dispatcher, blockEntity, cameraState.pos, partialTick);
+            BlockEntityRenderState state = extractBlockEntity(dispatcher, blockEntity, cameraState.pos,
+                    schemaState.partialTick());
             if (state == null) continue;
             BlockPos pos = blockEntity.getBlockPos();
             poseStack.pushPose();
             poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
-            dispatcher.submit(state, poseStack, featureRenderDispatcher.getSubmitNodeStorage(), cameraState);
+            dispatcher.submit(state, poseStack, submitNodes, cameraState);
             poseStack.popPose();
-            submitted = true;
-        }
-        if (submitted) {
-            featureRenderDispatcher.renderAllFeatures();
         }
     }
 
@@ -331,17 +312,18 @@ public class BaseSchemaRenderer implements IDrawable {
 
     protected void setupCamera(int width, int height) {
         float aspect = (float) width / height;
-        boolean zZeroToOne = RenderSystem.getDevice().isZZeroToOne();
+        boolean zZeroToOne = RenderSystem.getDevice().getDeviceInfo().isZZeroToOne();
+        // Use conventional depth for unprojection, reversed Z for 26.3's GREATER depth test and zero clear.
         if (isIsometric()) {
             float top = -NEAR * (float) Math.tan(FOV_Y * 0.5);
             float bottom = -top;
             float left = aspect * bottom;
             float right = aspect * top;
             this.projection.setOrtho(left, right, bottom, top, NEAR, FAR);
-            this.gpuProjection.setOrtho(left, right, bottom, top, NEAR, FAR, zZeroToOne);
+            this.gpuProjection.setOrtho(left, right, bottom, top, FAR, NEAR, zZeroToOne);
         } else {
             this.projection.setPerspective(FOV_Y, aspect, NEAR, FAR);
-            this.gpuProjection.setPerspective(FOV_Y, aspect, NEAR, FAR, zZeroToOne);
+            this.gpuProjection.setPerspective(FOV_Y, aspect, FAR, NEAR, zZeroToOne);
         }
 
         this.view.identity();
@@ -353,6 +335,14 @@ public class BaseSchemaRenderer implements IDrawable {
 
         // projection * model view, for ray tracing
         this.projection.mul(this.view);
+    }
+
+    Matrix4f copyGpuProjection() {
+        return new Matrix4f(this.gpuProjection);
+    }
+
+    Matrix4f copyView() {
+        return new Matrix4f(this.view);
     }
 
     /**
@@ -454,10 +444,10 @@ public class BaseSchemaRenderer implements IDrawable {
      * Called while the schema is drawn, when the mouse is over a block.
      *
      * @param poseStack    a pose stack in the schema's world space
-     * @param bufferSource the buffers to draw into; they are drawn after this returns
+     * @param submitNodes  the collector for geometry to draw in the schema pass
      */
     @ApiStatus.OverrideOnly
-    protected void onSuccessfulRayTrace(PoseStack poseStack, MultiBufferSource bufferSource,
+    protected void onSuccessfulRayTrace(PoseStack poseStack, SubmitNodeCollector submitNodes,
                                         @NotNull BlockHitResult result) {}
 
     @ApiStatus.OverrideOnly
@@ -512,11 +502,10 @@ public class BaseSchemaRenderer implements IDrawable {
      */
     protected static final class SchemaGeometry {
 
-        private final List<SchemaQuad> quads = new ArrayList<>();
+        private final Map<ChunkSectionLayer, List<SchemaQuad>> quads = new EnumMap<>(ChunkSectionLayer.class);
         private final List<BlockPos> fluids = new ArrayList<>();
         private final List<BlockEntity> blockEntities = new ArrayList<>();
         private @Nullable AABB bounds;
-        private final QuadInstance quadInstance = new QuadInstance();
 
         static SchemaGeometry build(RenderLevel level, ISchema schema, RenderFilter renderFilter) {
             SchemaGeometry geometry = new SchemaGeometry();
@@ -553,6 +542,7 @@ public class BaseSchemaRenderer implements IDrawable {
                     BlockStateModel model = models.get(blockState);
                     BlockPos immutablePos = pos.immutable();
                     blockRenderer.tesselateBlock((x, y, z, quad, instance) -> geometry.quads
+                            .computeIfAbsent(quad.materialInfo().layer(), ignored -> new ArrayList<>())
                             .add(SchemaQuad.of(x, y, z, quad, instance)),
                             pos.getX(), pos.getY(), pos.getZ(), level, immutablePos, blockState, model,
                             blockState.getSeed(immutablePos));
@@ -572,17 +562,23 @@ public class BaseSchemaRenderer implements IDrawable {
             };
         }
 
-        void renderBlocks(PoseStack poseStack, MultiBufferSource bufferSource, boolean translucent) {
-            for (SchemaQuad quad : this.quads) {
-                ChunkSectionLayer layer = quad.quad.materialInfo().layer();
-                if ((layer == ChunkSectionLayer.TRANSLUCENT) != translucent) continue;
-                poseStack.pushPose();
-                poseStack.translate(quad.x, quad.y, quad.z);
-                quad.applyTo(this.quadInstance);
-                bufferSource.getBuffer(renderType(layer)).putBakedQuad(poseStack.last(), quad.quad,
-                        this.quadInstance);
-                poseStack.popPose();
-            }
+        void submitBlocks(PoseStack poseStack, SubmitNodeCollector submitNodes, boolean translucent) {
+            this.quads.forEach((layer, quads) -> {
+                if (layer.translucent() != translucent) return;
+                submitNodes.order(translucent ? 1 : -1).submitCustomGeometry(poseStack, renderType(layer),
+                        (pose, buffer) -> {
+                            PoseStack batchPose = new PoseStack();
+                            batchPose.last().set(pose);
+                            QuadInstance instance = new QuadInstance();
+                            for (SchemaQuad quad : quads) {
+                                batchPose.pushPose();
+                                batchPose.translate(quad.x, quad.y, quad.z);
+                                quad.applyTo(instance);
+                                buffer.putBakedQuad(batchPose.last(), quad.quad, instance);
+                                batchPose.popPose();
+                            }
+                        });
+            });
         }
     }
 

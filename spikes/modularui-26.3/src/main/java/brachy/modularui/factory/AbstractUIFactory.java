@@ -7,7 +7,6 @@ import brachy.modularui.screen.ModularScreen;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.PanelSyncManager;
 
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -22,12 +21,6 @@ public abstract class AbstractUIFactory<T extends GuiData> implements UIFactory<
         if (player == null) throw new NullPointerException("Can't open UI for null player!");
         if (player instanceof ServerPlayer serverPlayer) return serverPlayer;
         throw new IllegalArgumentException("Expected server player to open UI on server!");
-    }
-
-    protected static LocalPlayer verifyClientSide(Player player) {
-        if (player == null) throw new NullPointerException("Can't open UI for null player!");
-        if (player instanceof LocalPlayer localPlayer) return localPlayer;
-        throw new IllegalArgumentException("Expected client player to open UI on client side!");
     }
 
     private final Identifier name;

@@ -5,15 +5,16 @@ import brachy.modularui.factory.UIFactories;
 import brachy.modularui.factory.inventory.InventoryTypes;
 import brachy.modularui.network.ModularNetwork;
 import brachy.modularui.screen.ModularContainerMenu;
-import brachy.modularui.test.TestRegistration;
 import brachy.modularui.theme.ThemeManager;
 import brachy.modularui.utils.RegistryAccessContainer;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -54,7 +55,9 @@ public class ModularUI {
         IEventBus forgeBus = NeoForge.EVENT_BUS;
         forgeBus.addListener(this::onRegisterDataReloadListener);
         forgeBus.addListener(this::onTick);
-        forgeBus.addListener(this::onRegisterCommand);
+        if (FMLEnvironment.getDist().isClient()) {
+            forgeBus.addListener(this::onRegisterCommand);
+        }
         forgeBus.addListener(this::onPlayerLeave);
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, ModularUIConfig.CONFIG, ModularUI.MOD_ID + ".toml");
@@ -64,9 +67,6 @@ public class ModularUI {
         InventoryTypes.init();
 
         ModularUIMenuTypes.register(modBus);
-        if (ModularUI.isDev()) {
-            TestRegistration.register(modBus);
-        }
     }
 
     public static Identifier id(String path) {
@@ -136,11 +136,18 @@ public class ModularUI {
      */
     public static boolean canGetServerLevel() {
         if (isClientSide()) {
-            return Minecraft.getInstance().level != null;
+            return ClientLevelAccess.hasLevel();
         }
         var server = getMinecraftServer();
         return server != null &&
                 !(server.isStopped() || server.isShutdown() || !server.isRunning() || server.isCurrentlySaving());
+    }
+
+    private static final class ClientLevelAccess {
+
+        private static boolean hasLevel() {
+            return Minecraft.getInstance().level != null;
+        }
     }
 
     /**
@@ -157,13 +164,19 @@ public class ModularUI {
     }
 
     private void onPlayerLeave(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!ModularUI.isClientSide()) {
-            ModularNetwork.SERVER.onPlayerLeave(event.getEntity());
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ModularNetwork.SERVER.onPlayerLeave(player);
         }
     }
 
     private void onRegisterDataReloadListener(AddServerReloadListenersEvent event) {
-        RegistryAccessContainer.update(event.getRegistryAccess(), event.getConditionContext());
+        // In 26.3 the full registry holder wraps layers().compositeAccess(), but its accessor is typed as Provider.
+        var lookup = event.getServerResources().fullRegistries().lookup();
+        if (lookup instanceof RegistryAccess registries) {
+            RegistryAccessContainer.update(registries, event.getConditionContext());
+        } else {
+            ModularUI.LOGGER.warn("Server reload did not supply a full RegistryAccess; keeping the previous access");
+        }
     }
 
     private void onRegisterCommand(RegisterCommandsEvent event) {

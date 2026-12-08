@@ -15,7 +15,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = ModularUI.MOD_ID)
 public class NetworkHandler {
 
-    public static final String NETWORK_VERSION = "1.0.0";
+    public static final String NETWORK_VERSION = "2.0.0";
 
     @SubscribeEvent
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {

@@ -3,20 +3,20 @@ package brachy.modularui.utils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.neoforged.api.distmarker.Dist;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 public record KeyboardData(Dist side, int keyCode, int scanCode, int modifiers) {
 
     public boolean hasControlDown() {
-        return (this.modifiers & GLFW.GLFW_MOD_CONTROL) != 0;
+        return (this.modifiers & InputConstants.MOD_CONTROL) != 0;
     }
 
     public boolean hasShiftDown() {
-        return (this.modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
+        return (this.modifiers & InputConstants.MOD_SHIFT) != 0;
     }
 
     public boolean hasAltDown() {
-        return (this.modifiers & GLFW.GLFW_MOD_ALT) != 0;
+        return (this.modifiers & InputConstants.MOD_ALT) != 0;
     }
 
     public boolean isClient() {

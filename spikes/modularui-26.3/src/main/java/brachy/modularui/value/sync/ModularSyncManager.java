@@ -12,10 +12,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -160,12 +156,6 @@ public class ModularSyncManager implements ISyncRegistrar<ModularSyncManager> {
         if (slot == null) return false;
         if (slot.container instanceof Inventory) {
             return slot.getSlotIndex() >= 0 && slot.getSlotIndex() < 36;
-        }
-        if (slot instanceof SlotItemHandler slotItemHandler) {
-            IItemHandler iItemHandler = slotItemHandler.getItemHandler();
-            if (iItemHandler instanceof PlayerMainInvWrapper || iItemHandler instanceof PlayerInvWrapper) {
-                return slot.getSlotIndex() >= 0 && slot.getSlotIndex() < 36;
-            }
         }
         return false;
     }

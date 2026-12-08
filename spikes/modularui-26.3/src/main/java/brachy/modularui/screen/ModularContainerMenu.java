@@ -11,9 +11,8 @@ import brachy.modularui.widgets.slot.ModularSlot;
 import brachy.modularui.widgets.slot.PlayerSlotGroup;
 import brachy.modularui.widgets.slot.SlotGroup;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,7 +20,6 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Contract;
@@ -112,7 +110,7 @@ public class ModularContainerMenu extends AbstractContainerMenu {
      * Called when this container closes.
      * <p>
      * This is different to {@link AbstractContainerMenu#removed(Player)}, since that one is also called from
-     * {@link AbstractContainerScreen#removed()}, which means it is called even when the container may still exist.
+     * the client screen's removal hook, which runs even when the container may still exist.
      * That happens when a temporary client screen takes over (like EMI, JEI, etc.).
      * This is only called when the container actually closes.
      */
@@ -257,7 +255,7 @@ public class ModularContainerMenu extends AbstractContainerMenu {
         }
 
         if ((clickTypeIn == ContainerInput.PICKUP || clickTypeIn == ContainerInput.QUICK_MOVE) &&
-                (mouseButton == InputConstants.MOUSE_BUTTON_LEFT || mouseButton == InputConstants.MOUSE_BUTTON_RIGHT)) {
+                (mouseButton == CONTAINER_CLICK_PRIMARY || mouseButton == CONTAINER_CLICK_SECONDARY)) {
             if (slotId == SLOT_CLICKED_OUTSIDE) {
                 superClicked(slotId, mouseButton, clickTypeIn, player);
                 return;
@@ -287,7 +285,7 @@ public class ModularContainerMenu extends AbstractContainerMenu {
                 if (slotStack.isEmpty()) {
                     // no dif
                     if (!heldStack.isEmpty() && clickedSlot.mayPlace(heldStack)) {
-                        int stackCount = mouseButton == InputConstants.MOUSE_BUTTON_LEFT ? heldStack.getCount() : 1;
+                        int stackCount = mouseButton == CONTAINER_CLICK_PRIMARY ? heldStack.getCount() : 1;
 
                         int limit = clickedSlot.getMaxStackSize(heldStack);
                         if (stackCount > limit) {
@@ -300,13 +298,13 @@ public class ModularContainerMenu extends AbstractContainerMenu {
                     if (heldStack.isEmpty() && !slotStack.isEmpty()) {
                         // checking max stack size here, probably for oversized slots
                         int s = Math.min(slotStack.getCount(), slotStack.getMaxStackSize());
-                        int toRemove = mouseButton == InputConstants.MOUSE_BUTTON_LEFT ? s : (s + 1) / 2;
+                        int toRemove = mouseButton == CONTAINER_CLICK_PRIMARY ? s : (s + 1) / 2;
                         this.setCarried(slotStack.split(toRemove));
                         clickedSlot.setByPlayer(slotStack);
                         clickedSlot.onTake(player, this.getCarried());
                     } else if (clickedSlot.mayPlace(heldStack)) {
                         if (ItemStack.isSameItemSameComponents(slotStack, heldStack)) {
-                            int stackCount = mouseButton == InputConstants.MOUSE_BUTTON_LEFT ? heldStack.getCount() : 1;
+                            int stackCount = mouseButton == CONTAINER_CLICK_PRIMARY ? heldStack.getCount() : 1;
 
                             int lim = clickedSlot.getMaxStackSize(heldStack) - slotStack.getCount();
                             if (stackCount > lim) {
@@ -347,8 +345,8 @@ public class ModularContainerMenu extends AbstractContainerMenu {
             if (carried.isEmpty() || (slot.hasItem() && slot.mayPickup(player))) {
                 return;
             }
-            int start = mouseButton == InputConstants.MOUSE_BUTTON_LEFT ? 0 : slots.size() - 1;
-            int step = mouseButton == InputConstants.MOUSE_BUTTON_LEFT ? 1 : -1;
+            int start = mouseButton == CONTAINER_CLICK_PRIMARY ? 0 : slots.size() - 1;
+            int step = mouseButton == CONTAINER_CLICK_PRIMARY ? 1 : -1;
 
             for (int i = 0; i < 2; ++i) {
                 for (int s = start; s >= 0 && s < slots.size() &&
@@ -441,8 +439,8 @@ public class ModularContainerMenu extends AbstractContainerMenu {
                 if (slot.hasItem() && slot.mayPickup(player)) {
                     ItemStack stackInSlot = slot.getItem().copy();
                     int amountToDrop = 1;
-                    // mouseButton 1 is CTRL+Q
-                    if (mouseButton == 1) {
+                    // The secondary menu button also encodes Ctrl+Q.
+                    if (mouseButton == CONTAINER_CLICK_SECONDARY) {
                         amountToDrop = Math.min(stackInSlot.getCount(), stackInSlot.getMaxStackSize());
                     }
 
@@ -450,7 +448,7 @@ public class ModularContainerMenu extends AbstractContainerMenu {
                         ItemStack droppedStack = stackInSlot.copyWithCount(amountToDrop);
                         stackInSlot.shrink(amountToDrop);
                         slot.set(stackInSlot);
-                        player.drop(droppedStack, true);
+                        player.drop(droppedStack, true, Prediction.PREDICTED);
                     }
                 }
             } else {

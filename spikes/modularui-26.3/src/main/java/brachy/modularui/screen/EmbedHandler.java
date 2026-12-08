@@ -50,7 +50,7 @@ public class EmbedHandler {
 
         @Override
         public Screen wrappedScreen() {
-            return Minecraft.getInstance().screen;
+            return Minecraft.getInstance().gui.screen();
         }
 
         @Override

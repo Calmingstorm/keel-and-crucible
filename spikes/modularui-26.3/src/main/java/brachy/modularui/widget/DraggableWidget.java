@@ -9,6 +9,7 @@ import brachy.modularui.widget.sizer.Area;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 
 /**
@@ -35,7 +36,7 @@ public class DraggableWidget<W extends DraggableWidget<W>> extends Widget<W> imp
 
     @Override
     public boolean onDragStart(int mouseButton) {
-        if (mouseButton == 0) {
+        if (mouseButton == InputConstants.MOUSE_BUTTON_LEFT) {
             this.realX = getContext().transformX(0, 0) - getParentArea().x;
             this.realY = getContext().transformY(0, 0) - getParentArea().y;
             this.movingArea.x = this.realX;

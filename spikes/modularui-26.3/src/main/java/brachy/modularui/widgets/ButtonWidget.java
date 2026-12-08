@@ -10,6 +10,7 @@ import brachy.modularui.theme.WidgetThemeEntry;
 import brachy.modularui.value.sync.InteractionSyncHandler;
 import brachy.modularui.widget.SingleChildWidget;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -21,7 +22,7 @@ public class ButtonWidget<W extends ButtonWidget<W>> extends SingleChildWidget<W
                 .top(4).right(4)
                 .overlay(GuiTextures.CROSS_TINY)
                 .onMousePressed((context, button) -> {
-                    if (button == 0 || button == 1) {
+                    if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT) {
                         buttonWidget.getPanel().closeIfOpen();
                         return true;
                     }

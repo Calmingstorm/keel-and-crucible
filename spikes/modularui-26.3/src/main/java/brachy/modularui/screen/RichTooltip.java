@@ -405,10 +405,10 @@ public class RichTooltip implements IRichTextBuilder<RichTooltip> {
     public static void findIngredientArea(Area area, int x, int y) {
         Screen screen = MCHelper.getCurrentScreen();
         if (screen instanceof AbstractContainerScreen<?> containerScreen) {
-            Slot slot = containerScreen.getSlotUnderMouse();
+            Slot slot = containerScreen.getHoveredSlot();
             if (slot != null) {
-                int sx = slot.x + containerScreen.getGuiLeft();
-                int sy = slot.y + containerScreen.getGuiTop();
+                int sx = slot.x + containerScreen.getLeftPos();
+                int sy = slot.y + containerScreen.getTopPos();
                 if (sx >= 0 && sy >= 0) {
                     area.set(sx - 1, sy - 1, 18, 18);
                     return;

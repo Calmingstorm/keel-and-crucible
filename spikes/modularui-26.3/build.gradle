@@ -1,0 +1,85 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.149'
+}
+
+group = 'brachy.modularui'
+version = '3.3.1-kc-n01.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories { mavenCentral() }
+
+sourceSets {
+    main {
+        java {
+            exclude '**/integration/jei/**', '**/integration/rei/**', '**/integration/emi/**'
+            exclude '**/integration/embeddium/**', '**/core/mixins/jei/**', '**/core/mixins/rei/**', '**/core/mixins/emi/**'
+            exclude '**/factory/inventory/CuriosHandler.java', '**/test/**'
+        }
+    }
+    probe
+}
+
+dependencies {
+    compileOnly 'org.jetbrains:annotations:26.0.1'
+    compileOnly 'com.demonwav.mcdev:annotations:2.0.0'
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    compileOnly 'org.projectlombok:lombok:1.18.44'
+    annotationProcessor 'org.projectlombok:lombok:1.18.44'
+    jarJar(implementation('com.ezylang:EvalEx:3.6.0'))
+    probeImplementation sourceSets.main.output
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+neoForge {
+    version = '26.3.0.119'
+    addModdingDependenciesTo(sourceSets.probe)
+    addModdingDependenciesTo(sourceSets.test)
+    mods {
+        modularui { sourceSet sourceSets.main }
+        kc13probe { sourceSet sourceSets.probe }
+    }
+    unitTest {
+        enable()
+        testedMod = mods.named('modularui')
+        loadedMods = [mods.modularui]
+    }
+    runs {
+        server {
+            server()
+            gameDirectory = file('runs/server')
+            programArguments.add '--nogui'
+            jvmArguments.add '-Xmx1536m'
+        }
+        client {
+            client()
+            gameDirectory = file('runs/client')
+            jvmArguments.add '-Xmx2560m'
+        }
+    }
+}
+
+tasks.named('processResources') {
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: project.version }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '1000']
+}
+tasks.named('test') {
+    useJUnitPlatform()
+    systemProperty 'unit.testing', 'true'
+}
+tasks.named('jar') {
+    from('LICENSE', 'SOURCE-NOTICE.md')
+    from('licenses') { into 'licenses' }
+}
+tasks.register('probeJar', Jar) {
+    archiveBaseName = 'kc13-probe'
+    from sourceSets.probe.output
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

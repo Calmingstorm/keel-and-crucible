@@ -1,6 +1,6 @@
 package brachy.modularui.drawable.schema;
 
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -75,21 +75,23 @@ public class BlockHighlight {
         this.thickness = frameThickness;
     }
 
-    public final void renderHighlight(PoseStack pose, MultiBufferSource bufferSource, @Nullable BlockHitResult result,
+    public final void renderHighlight(PoseStack pose, SubmitNodeCollector submitNodes, @Nullable BlockHitResult result,
                                       Vector3f camera) {
         if (result != null && result.getType() == HitResult.Type.BLOCK) {
-            renderHighlight(pose, bufferSource, result.getBlockPos(), result.getDirection(), camera);
+            renderHighlight(pose, submitNodes, result.getBlockPos(), result.getDirection(), camera);
         }
     }
 
-    public void renderHighlight(PoseStack poseStack, MultiBufferSource bufferSource, BlockPos pos,
+    public void renderHighlight(PoseStack poseStack, SubmitNodeCollector submitNodes, BlockPos pos,
                                 Direction direction, Vector3f camera) {
-        VertexConsumer buffer = bufferSource.getBuffer(renderType());
+        float distance = camera.distance(pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f);
         poseStack.pushPose();
         poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
-
-        float distance = camera.distance(pos.getX() + 0.5f, pos.getY() + 0.5f, pos.getZ() + 0.5f);
-        doRender(poseStack, buffer, direction, distance);
+        submitNodes.order(2).submitCustomGeometry(poseStack, renderType(), (pose, buffer) -> {
+            PoseStack highlightPose = new PoseStack();
+            highlightPose.last().set(pose);
+            doRender(highlightPose, buffer, direction, distance);
+        });
         poseStack.popPose();
     }
 

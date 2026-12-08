@@ -3,7 +3,9 @@ package brachy.modularui.utils.handlers.fluid;
 import brachy.modularui.integration.recipeviewer.entry.fluid.FluidEntryList;
 
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -17,7 +19,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @NullMarked
-public class CycleFluidEntryHandler implements IFluidHandler {
+public class CycleFluidEntryHandler implements ResourceHandler<FluidResource> {
 
     @Getter
     private final List<FluidEntryList> entries;
@@ -47,49 +49,43 @@ public class CycleFluidEntryHandler implements IFluidHandler {
     }
 
     @Override
-    public int getTanks() {
+    public int size() {
         return entries.size();
     }
 
-    @Override
     public FluidStack getFluidInTank(int tank) {
         List<FluidStack> stackList = getUnwrapped().get(tank);
         return stackList == null || stackList.isEmpty() ? FluidStack.EMPTY :
                 stackList.get(Math.abs((int) (System.currentTimeMillis() / 1000) % stackList.size()));
     }
 
-    /*
-     * @Override
-     * public void setFluidInTank(int tank, @NotNull FluidStack fluidStack) {
-     * if (tank >= 0 && tank < entries.size()) {
-     * entries.set(tank, FluidStackList.of(fluidStack));
-     * unwrapped = null;
-     * }
-     * }
-     */
-
     @Override
-    public int getTankCapacity(int tank) {
-        return getFluidInTank(tank).getAmount();
+    public FluidResource getResource(int index) {
+        return FluidResource.of(getFluidInTank(index));
     }
 
     @Override
-    public boolean isFluidValid(int tank, FluidStack stack) {
+    public long getAmountAsLong(int index) {
+        return getFluidInTank(index).getAmount();
+    }
+
+    @Override
+    public long getCapacityAsLong(int index, FluidResource resource) {
+        return getAmountAsLong(index);
+    }
+
+    @Override
+    public boolean isValid(int index, FluidResource resource) {
         return true;
     }
 
     @Override
-    public int fill(FluidStack resource, FluidAction action) {
+    public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
         return 0;
     }
 
     @Override
-    public FluidStack drain(FluidStack resource, FluidAction action) {
-        return FluidStack.EMPTY;
-    }
-
-    @Override
-    public FluidStack drain(int maxDrain, FluidAction action) {
-        return FluidStack.EMPTY;
+    public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+        return 0;
     }
 }

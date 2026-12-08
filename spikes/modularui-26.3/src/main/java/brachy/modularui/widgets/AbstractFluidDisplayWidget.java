@@ -47,14 +47,15 @@ public abstract class AbstractFluidDisplayWidget<W extends AbstractFluidDisplayW
     @Override
     public void draw(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme) {
         FluidStack fluid = getFluidStack();
-        if (fluid == null) return;
+        if (fluid == null || fluid.isEmpty()) return;
         int x = this.contentPadding.left();
         int y = this.contentPadding.top();
         int w = getArea().width - this.contentPadding.horizontal();
         int h = getArea().height - this.contentPadding.vertical();
+        if (w <= 0 || h <= 0) return;
         float c = getCapacity();
         if (c > 0 && fluid.getAmount() > 0) {
-            int newH = (int) MathUtils.rescaleLinear(fluid.getAmount(), 0, c, 1, h);
+            int newH = (int) MathUtils.rescaleLinear(Math.min(fluid.getAmount(), c), 0, c, 1, h);
             if (!this.flipLighterThanAir || !fluid.getFluid().getFluidType().isLighterThanAir()) y += h - newH;
             h = newH;
         }
@@ -65,7 +66,7 @@ public abstract class AbstractFluidDisplayWidget<W extends AbstractFluidDisplayW
     public void drawOverlay(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme) {
         super.drawOverlay(context, widgetTheme);
         FluidStack fluid = getFluidStack();
-        if (!fluid.isEmpty() && displayAmountText()) {
+        if (fluid != null && !fluid.isEmpty() && displayAmountText()) {
             String s = NumberFormat.format(getBaseUnitAmount(fluid.getAmount()), NumberFormat.AMOUNT_TEXT) +
                     getBaseUnit();
             // mc doesn't consider the 1px border in item slots for amount text, but it looks weird when it touches the

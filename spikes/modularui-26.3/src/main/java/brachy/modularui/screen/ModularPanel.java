@@ -415,6 +415,11 @@ public class ModularPanel<W extends ModularPanel<W>> extends ParentWidget<W> imp
         });
     }
 
+    @ApiStatus.Internal
+    public @Nullable ResizeDragArea getActiveResizeDragArea() {
+        return this.currentResizing != null ? this.draggingDragArea : null;
+    }
+
     public boolean onMouseReleased(int button) {
         return doSafeBool(() -> {
             if (this.currentResizing != null) {

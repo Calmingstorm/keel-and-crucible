@@ -3,7 +3,6 @@ package brachy.modularui.utils.sides;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.world.item.alchemy.PotionBrewing;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -19,7 +18,4 @@ import org.jetbrains.annotations.Nullable;
         return connection != null ? connection.registryAccess() : null;
     }
 
-    static PotionBrewing getClientPotionBrewing() {
-        return Minecraft.getInstance().getConnection().potionBrewing();
-    }
 }

@@ -1,34 +1,25 @@
 package brachy.modularui.factory;
 
 import brachy.modularui.ModularUI;
-import brachy.modularui.api.IMuiScreen;
-import brachy.modularui.api.MCHelper;
 import brachy.modularui.api.RecipeViewerSettings;
 import brachy.modularui.api.UIFactory;
-import brachy.modularui.client.ClientCode;
 import brachy.modularui.core.extensions.IRegistryFriendlyByteBufExtension;
 import brachy.modularui.core.mixins.common.ServerPlayerAccessor;
 import brachy.modularui.network.ModularNetwork;
 import brachy.modularui.network.packets.OpenGuiPacket;
-import brachy.modularui.screen.ContainerScreenWrapper;
 import brachy.modularui.screen.ModularContainerMenu;
 import brachy.modularui.screen.ModularPanel;
-import brachy.modularui.screen.ModularScreen;
-import brachy.modularui.screen.ScreenWrapper;
 import brachy.modularui.screen.UISettings;
 import brachy.modularui.value.sync.ModularSyncManager;
 import brachy.modularui.value.sync.PanelSyncManager;
 import brachy.modularui.widget.WidgetTree;
 
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
@@ -88,7 +79,13 @@ public class GuiManager {
         // create the menu
         ((ServerPlayerAccessor) player).invokeNextContainerCounter();
         if (player.containerMenu != player.inventoryMenu) {
-            player.closeContainer();
+            if (player.containerMenu instanceof ModularContainerMenu previous && !previous.isClientOnly() &&
+                    ModularNetwork.SERVER.sessionId(previous.getSyncManager()) != 0) {
+                // The following MUI open changes the client screen; a vanilla close would clear its whole stack.
+                player.doCloseContainer();
+            } else {
+                player.closeContainer();
+            }
         }
         int windowId = ((ServerPlayerAccessor) player).getContainerCounter();
         ModularContainerMenu menu = settings.hasCustomContainer() ? settings.createContainer(windowId) :
@@ -98,7 +95,7 @@ public class GuiManager {
         // sync to client
         RegistryFriendlyByteBuf buffer = IRegistryFriendlyByteBufExtension.createEmpty(player.registryAccess());
         factory.writeGuiData(guiData, buffer);
-        int nid = ModularNetwork.SERVER.activate(player, msm);
+        long nid = ModularNetwork.SERVER.activate(player, msm);
         PacketDistributor.sendToPlayer(player, new OpenGuiPacket<>(windowId, nid, factory, buffer));
         // open the menu // this mimics forge behaviour
         ((ServerPlayerAccessor) player).invokeInitMenu(menu);
@@ -110,42 +107,14 @@ public class GuiManager {
     }
 
     @ApiStatus.Internal
-    public static <T extends GuiData> void openFromClient(int windowId, int networkId, @NotNull UIFactory<T> factory,
+    public static <T extends GuiData> void openFromClient(int windowId, long networkId, @NotNull UIFactory<T> factory,
                                                           @NotNull RegistryFriendlyByteBuf data,
                                                           @NotNull Player player) {
-        T guiData = factory.readGuiData(player, data);
-        UISettings settings = new UISettings();
-        settings.defaultCanInteractWith(factory, guiData);
-        ModularSyncManager msm = new ModularSyncManager(true);
-        PanelSyncManager syncManager = new PanelSyncManager(msm, true);
-        ModularPanel<?> panel = factory.createPanel(guiData, syncManager, settings);
-        WidgetTree.collectSyncValues(syncManager, panel);
-        guiData.addSyncHandlers(syncManager);
-        ModularScreen screen = factory.createScreen(guiData, panel);
-        screen.getContext().setSettings(settings);
-        ModularContainerMenu container = settings.hasCustomContainer() ? settings.createContainer(windowId) :
-                factory.createContainer(windowId);
-        container.construct(player, msm, settings, panel.getName(), guiData);
-        IMuiScreen wrapper = settings.hasCustomGui() ? settings.createGui(container, screen) :
-                factory.createScreenWrapper(container, screen);
-        if (!(wrapper.wrappedScreen() instanceof AbstractContainerScreen<?> guiContainer)) {
-            throw new IllegalStateException("The wrapping screen must be a GuiContainer for synced GUIs!");
-        }
-        if (guiContainer.getMenu() != container)
-            throw new IllegalStateException("Custom Containers are not yet allowed!");
-        ModularNetwork.CLIENT.activate(networkId, msm);
-        MCHelper.setScreen(wrapper.wrappedScreen());
-        player.containerMenu = guiContainer.getMenu();
-        msm.onOpen();
+        ClientGuiManager.open(windowId, networkId, factory, data, player);
     }
 
     public static <T extends GuiData> void openFromClient(@NotNull UIFactory<T> factory, @NotNull T guiData) {
-        // notify server to open the gui
-        // server will send packet back to actually open the gui
-        RegistryFriendlyByteBuf buffer = IRegistryFriendlyByteBufExtension
-                .createEmpty(MCHelper.getMc().getConnection().registryAccess());
-        factory.writeGuiData(guiData, buffer);
-        ClientPacketDistributor.sendToServer(new OpenGuiPacket<>(0, 0, factory, buffer));
+        ClientGuiManager.requestOpen(factory, guiData);
     }
 
     @SubscribeEvent

@@ -18,9 +18,7 @@ import brachy.modularui.drawable.text.TextIcon;
 import brachy.modularui.network.ModularNetwork;
 import brachy.modularui.screen.ContainerScreenWrapper;
 import brachy.modularui.screen.ModularContainerMenu;
-import brachy.modularui.test.TestHandler;
 import brachy.modularui.theme.ThemeManager;
-import brachy.modularui.utils.CursorHandler;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -30,9 +28,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLConstructModEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -52,8 +47,6 @@ public class ModularUIClient {
     private static final DeltaTracker.Timer timer60Fps = new DeltaTracker.Timer(60f, 0, FloatUnaryOperator.identity());
 
     public ModularUIClient(IEventBus modBus, ModContainer modContainer) {
-        modBus.addListener(this::onPreInit);
-        modBus.addListener(this::onInit);
         modBus.addListener(this::registerScreens);
         modBus.addListener(this::onRegisterClientTooltipComponents);
         modBus.addListener(this::onRegisterAssetReloadListeners);
@@ -64,8 +57,6 @@ public class ModularUIClient {
         forgeBus.addListener(this::onUnloadWorld);
 
         if (!ModularUI.isDataGen()) {
-            // the window does not exist yet while mods are constructed in 26.1
-            modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(CursorHandler::init));
             AnimatorManager.init();
         }
     }
@@ -73,12 +64,6 @@ public class ModularUIClient {
     private void registerPictureInPictureRenderers(RegisterPictureInPictureRenderersEvent event) {
         event.register(SchemaRenderState.class, SchemaPictureRenderer::new);
     }
-
-    protected void onPreInit(FMLConstructModEvent event) {
-        TestHandler.onPreInit();
-    }
-
-    protected void onInit(FMLCommonSetupEvent event) {}
 
     @SuppressWarnings("deprecation")
     public void registerScreens(final RegisterMenuScreensEvent event) {

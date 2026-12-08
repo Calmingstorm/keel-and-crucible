@@ -1,21 +1,21 @@
 package brachy.modularui.widgets.slot;
 
-import brachy.modularui.core.mixins.common.CombinedInvWrapperAccessor;
-import brachy.modularui.core.mixins.common.SlotAccessor;
 import brachy.modularui.value.sync.ItemSlotSyncHandler;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import net.neoforged.neoforge.items.SlotItemHandler;
-import net.neoforged.neoforge.items.wrapper.PlayerArmorInvWrapper;
-import net.neoforged.neoforge.items.wrapper.PlayerInvWrapper;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
-import net.neoforged.neoforge.items.wrapper.PlayerOffhandInvWrapper;
+import net.neoforged.neoforge.transfer.IndexModifier;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.StacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.PlayerInventoryWrapper;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -29,10 +29,12 @@ import java.util.function.Predicate;
 
 /**
  * The base class for slots in a modular ui.
- * It represents an interface between a player (via gui) and a slot in a {@link IItemHandler} that exists
+ * It represents an interface between a player (via gui) and a slot in a {@link ResourceHandler} that exists
  * on server and client.
  */
-public class ModularSlot extends SlotItemHandler {
+public class ModularSlot extends Slot {
+
+    private static final Container NON_VANILLA_CONTAINER = new SimpleContainer(0);
 
     public static final Comparator<ModularSlot> SHIFT_CLICK_PRIORITY = Comparator.comparingInt(
             slot -> Objects.requireNonNull(slot.getSlotGroup()).getShiftClickPriority());
@@ -55,21 +57,20 @@ public class ModularSlot extends SlotItemHandler {
     private boolean phantom = false;
 
     private ItemSlotSyncHandler syncHandler = null;
+    @Getter
+    private final ResourceHandler<ItemResource> itemHandler;
+    private final IndexModifier<ItemResource> modifier;
+    private @Nullable ItemStack returnedStack;
+    private @Nullable ItemStack originalStack;
 
-    public static ModularSlot playerSlot(PlayerInvWrapper inv, int index, Player player) {
-        return new ModularSlot(inv, index, player);
-    }
-
-    public static ModularSlot playerSlot(PlayerMainInvWrapper inv, int index, Player player) {
-        return new ModularSlot(inv, index, player);
-    }
-
-    public static ModularSlot playerSlot(PlayerArmorInvWrapper inv, int index, Player player) {
-        return new ModularSlot(inv, index, player);
+    public static ModularSlot playerSlot(Player player, int index) {
+        Inventory inventory = player.getInventory();
+        return new ModularSlot(PlayerInventoryWrapper.of(inventory),
+                (slot, resource, amount) -> inventory.setItem(slot, resource.toStack(amount)), index, inventory);
     }
 
     public static ModularSlot playerOffhandSlot(Player player) {
-        return new ModularSlot(new PlayerOffhandInvWrapper(player.getInventory()), 0, player);
+        return playerSlot(player, Inventory.SLOT_OFFHAND);
     }
 
     /**
@@ -78,21 +79,22 @@ public class ModularSlot extends SlotItemHandler {
      * @param itemHandler item handler of the slot
      * @param index       slot index in the item handler
      */
-    public ModularSlot(IItemHandlerModifiable itemHandler, int index) {
-        super(itemHandler, index, Integer.MIN_VALUE, Integer.MIN_VALUE);
-        validateIndex(itemHandler, index);
-        if (isPlayerInvWrapper(itemHandler)) {
-            throw new IllegalArgumentException("This constructor must NOT use forge player inventory wrapper.");
-        }
+    public ModularSlot(StacksResourceHandler<ItemStack, ItemResource> itemHandler, int index) {
+        this(itemHandler, itemHandler::set, index);
     }
 
-    protected ModularSlot(IItemHandlerModifiable itemHandler, int index, Player player) {
-        super(itemHandler, index, Integer.MIN_VALUE, Integer.MIN_VALUE);
-        validateIndex(itemHandler, index);
-        if (!isPlayerInvWrapper(itemHandler)) {
-            throw new IllegalArgumentException("This constructor must use forge player inventory wrapper.");
+    public ModularSlot(ResourceHandler<ItemResource> itemHandler, IndexModifier<ItemResource> modifier, int index) {
+        this(itemHandler, modifier, index, NON_VANILLA_CONTAINER);
+    }
+
+    private ModularSlot(ResourceHandler<ItemResource> itemHandler, IndexModifier<ItemResource> modifier, int index,
+                        Container container) {
+        super(container, index, Integer.MIN_VALUE, Integer.MIN_VALUE);
+        if (index < 0 || index >= itemHandler.size()) {
+            throw new IllegalArgumentException("Invalid slot " + index + " for handler of size " + itemHandler.size());
         }
-        ((SlotAccessor) this).setContainer(player.getInventory());
+        this.itemHandler = itemHandler;
+        this.modifier = modifier;
     }
 
     @ApiStatus.Internal
@@ -112,18 +114,51 @@ public class ModularSlot extends SlotItemHandler {
     }
 
     @Override
-    public @NotNull IItemHandlerModifiable getItemHandler() {
-        return (IItemHandlerModifiable) super.getItemHandler();
+    public @NotNull ItemStack getItem() {
+        int index = getSlotIndex();
+        this.returnedStack = this.itemHandler.getResource(index).toStack(this.itemHandler.getAmountAsInt(index));
+        this.originalStack = this.returnedStack.copy();
+        return this.returnedStack;
+    }
+
+    @Override
+    public void set(@NotNull ItemStack stack) {
+        this.returnedStack = this.originalStack = null;
+        this.modifier.set(getSlotIndex(), ItemResource.of(stack), stack.getCount());
+        setChanged();
+    }
+
+    @Override
+    public @NotNull ItemStack remove(int amount) {
+        if (amount <= 0) return ItemStack.EMPTY;
+        int index = getSlotIndex();
+        ItemResource resource = this.itemHandler.getResource(index);
+        if (resource.isEmpty()) return ItemStack.EMPTY;
+        int removed;
+        try (var tx = Transaction.openRoot()) {
+            removed = this.itemHandler.extract(index, resource, amount, tx);
+            if (removed > 0) tx.commit();
+        }
+        this.returnedStack = this.originalStack = null;
+        if (removed > 0) setChanged();
+        return resource.toStack(removed);
     }
 
     @Override
     public boolean mayPlace(@NotNull ItemStack stack) {
-        return this.canPut && !stack.isEmpty() && this.filter.test(stack) && super.mayPlace(stack);
+        return this.canPut && !stack.isEmpty() && this.filter.test(stack) &&
+                this.itemHandler.isValid(getSlotIndex(), ItemResource.of(stack));
     }
 
     @Override
     public boolean mayPickup(Player playerIn) {
-        return this.canTake && super.mayPickup(playerIn);
+        if (!this.canTake) return false;
+        int index = getSlotIndex();
+        ItemResource resource = this.itemHandler.getResource(index);
+        if (resource.isEmpty()) return true;
+        try (var tx = Transaction.openRoot()) {
+            return this.itemHandler.extract(index, resource, 1, tx) == 1;
+        }
     }
 
     public boolean canDragIntoSlot() {
@@ -131,12 +166,25 @@ public class ModularSlot extends SlotItemHandler {
     }
 
     @Override
+    public int getMaxStackSize() {
+        return this.itemHandler.getCapacityAsInt(getSlotIndex(), ItemResource.EMPTY);
+    }
+
+    @Override
     public int getMaxStackSize(@NotNull ItemStack stack) {
-        return this.ignoreMaxStackSize ? getMaxStackSize() : super.getMaxStackSize(stack);
+        return this.ignoreMaxStackSize ? getMaxStackSize() :
+                Math.min(stack.getMaxStackSize(), this.itemHandler.getCapacityAsInt(getSlotIndex(), ItemResource.of(stack)));
     }
 
     @Override
     public void setChanged() {
+        // Vanilla can mutate the stack returned by getItem() before calling setChanged().
+        if (this.returnedStack != null && !ItemStack.matches(this.returnedStack, this.originalStack)) {
+            ItemStack stack = this.returnedStack;
+            this.returnedStack = this.originalStack = null;
+            this.modifier.set(getSlotIndex(), ItemResource.of(stack), stack.getCount());
+        }
+        if (this.container instanceof Inventory) this.container.setChanged();
         if (this.syncHandler != null) {
             this.syncHandler.checkUpdate();
         }
@@ -177,8 +225,9 @@ public class ModularSlot extends SlotItemHandler {
 
     @Override
     public boolean isSameInventory(@NotNull Slot other) {
-        return other instanceof SlotItemHandler slotItemHandler &&
-                slotItemHandler.getItemHandler() == this.getItemHandler();
+        if (this.container instanceof Inventory && other.container == this.container) return true;
+        return other instanceof ModularSlot slot && slot.itemHandler == this.itemHandler ||
+                other instanceof ResourceHandlerSlot handlerSlot && handlerSlot.getResourceHandler() == this.itemHandler;
     }
 
     /**
@@ -302,48 +351,8 @@ public class ModularSlot extends SlotItemHandler {
         return slot.container instanceof Inventory;
     }
 
-    public static boolean isPlayerSlot(SlotItemHandler slot) {
-        return slot.getItemHandler() instanceof PlayerInvWrapper ||
-                slot.getItemHandler() instanceof PlayerMainInvWrapper ||
-                slot.getItemHandler() instanceof PlayerArmorInvWrapper ||
-                slot.getItemHandler() instanceof PlayerOffhandInvWrapper;
-    }
-
     public static Player getPlayerFromInventorySlot(Slot slot) {
         return slot.container instanceof Inventory inv ? inv.player : null;
-    }
-
-    public static Player getPlayerFromInventorySlot(SlotItemHandler slot) {
-        switch (slot.getItemHandler()) {
-            case PlayerInvWrapper inv -> {
-                for (IItemHandlerModifiable ih : ((CombinedInvWrapperAccessor) inv).getItemHandler()) {
-                    if (ih instanceof PlayerMainInvWrapper mainInv) {
-                        return mainInv.getInventoryPlayer().player;
-                    }
-                }
-                return null;
-            }
-            case PlayerMainInvWrapper wrapper -> {
-                return wrapper.getInventoryPlayer().player;
-            }
-            case PlayerArmorInvWrapper wrapper -> {
-                return wrapper.getInventoryPlayer().player;
-            }
-            default -> {}
-        }
-        return null;
-    }
-
-    public static boolean isPlayerInvWrapper(IItemHandler itemHandler) {
-        return itemHandler instanceof PlayerInvWrapper || itemHandler instanceof PlayerMainInvWrapper ||
-                itemHandler instanceof PlayerArmorInvWrapper || itemHandler instanceof PlayerOffhandInvWrapper;
-    }
-
-    private static void validateIndex(IItemHandler itemHandler, int index) {
-        if (index < 0 || index >= itemHandler.getSlots()) {
-            throw new IllegalArgumentException("Tried to create a slot with invalid index " + index +
-                    ". Valid index range is [0," + itemHandler.getSlots() + ")");
-        }
     }
 
     public static boolean onlyAmountChanged(ItemStack a, ItemStack b) {

@@ -65,7 +65,7 @@ public class ModularUIConfig {
     public static final ConfigValue<String> MOD_NAME_FORMAT = BUILDER
             .comment("The format prefix of the mod name tooltip line.", "Default: 'blue italic' (converted to §9§o)")
             .translation("config.modularui.modNameFormat")
-            .define("modNameFormat", ChatFormatting.BLUE.getName() + " " + ChatFormatting.ITALIC.getName());
+            .define("modNameFormat", "blue italic");
     public static final ConfigValue<String> DEBUG_TEXT_COLOR = BUILDER
             .comment("Debug text color. Prefix Hex values with a #. Common colors can be referred by their name.")
             .translation("config.modularui.debugTextColor")
@@ -183,8 +183,13 @@ public class ModularUIConfig {
             String[] split = lastValue.split("\\s");
             lastParsed = new ChatFormatting[split.length];
             for (int i = 0; i < split.length; i++) {
-                String name = split[i];
-                lastParsed[i] = ChatFormatting.getByName(name);
+                String name = split[i].replaceAll("[^a-zA-Z]", "");
+                for (ChatFormatting format : ChatFormatting.values()) {
+                    if (format.name().replace("_", "").equalsIgnoreCase(name)) {
+                        lastParsed[i] = format;
+                        break;
+                    }
+                }
             }
         }
         return lastParsed;

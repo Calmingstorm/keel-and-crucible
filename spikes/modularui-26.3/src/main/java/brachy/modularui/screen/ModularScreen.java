@@ -69,7 +69,7 @@ public class ModularScreen implements Renderable {
     }
 
     public static boolean isActive(String owner, String name) {
-        return isScreen(Minecraft.getInstance().screen, owner, name);
+        return isScreen(Minecraft.getInstance().gui.screen(), owner, name);
     }
 
     @Nullable
@@ -276,7 +276,7 @@ public class ModularScreen implements Renderable {
     public void close(boolean force) {
         if (isActive()) {
             if (force) {
-                Minecraft.getInstance().popGuiLayer();
+                Minecraft.getInstance().gui.popScreenLayer();
                 return;
             }
             getMainPanel().closeIfOpen();
@@ -404,6 +404,7 @@ public class ModularScreen implements Renderable {
         }
         this.context.drawDraggable(graphics);
         this.context.popViewport(null);
+        this.context.requestResizeCursor(graphics);
     }
 
     /**
@@ -429,7 +430,7 @@ public class ModularScreen implements Renderable {
      * Focused widgets will be interacted with first in other interaction methods (mouse scroll, release and drag, key
      * press and release).
      *
-     * @param button mouse button (0 = left button, 1 = right button, 2 = scroll button, 4 and 5 = side buttons)
+     * @param button SDL mouse button (1 = left, 2 = middle, 3 = right)
      * @return true if the action was consumed and further processing should be canceled
      */
     public boolean mousePressed(int button) {
@@ -466,7 +467,7 @@ public class ModularScreen implements Renderable {
      * Interactable#onMouseRelease(int)} on every widget under
      * the mouse after gui action listeners have been called.
      *
-     * @param button mouse button (0 = left button, 1 = right button, 2 = scroll button, 4 and 5 = side buttons)
+     * @param button SDL mouse button (1 = left, 2 = middle, 3 = right)
      * @return true if the action was consumed and further processing should be canceled
      */
     public boolean mouseReleased(int button) {
@@ -494,8 +495,8 @@ public class ModularScreen implements Renderable {
      * Interactable#onKeyPressed(int, int, int)} on every
      * widget under the mouse after gui action listeners have been called.
      *
-     * @param keyCode   the key code of the pressed key (see constants at {@link InputConstants})
-     * @param scanCode  the character of the pressed key or {@link Character#MIN_VALUE} for keys without a character
+     * @param keyCode   the SDL physical key (see {@code InputConstants.KEY_*})
+     * @param scanCode  the SDL virtual key (see {@code InputConstants.KEYCODE_*})
      * @param modifiers the key modifiers of the pressed key (see modifiers at {@link InputConstants})
      * @return true if the action was consumed and further processing should be canceled
      */
@@ -521,8 +522,8 @@ public class ModularScreen implements Renderable {
      * Interactable#onKeyRelease(int, int, int)} on every
      * widget under the mouse after gui action listeners have been called.
      *
-     * @param keyCode   the key code of the pressed key (see constants at {@link InputConstants})
-     * @param scanCode  the character of the pressed key or {@link Character#MIN_VALUE} for keys without a character
+     * @param keyCode   the SDL physical key (see {@code InputConstants.KEY_*})
+     * @param scanCode  the SDL virtual key (see {@code InputConstants.KEYCODE_*})
      * @param modifiers the key modifiers of the pressed key (see modifiers at {@link InputConstants})
      * @return true if the action was consumed and further processing should be canceled
      */

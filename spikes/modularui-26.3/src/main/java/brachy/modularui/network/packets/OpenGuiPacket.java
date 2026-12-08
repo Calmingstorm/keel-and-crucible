@@ -8,6 +8,7 @@ import brachy.modularui.utils.NetworkUtils;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.VarInt;
+import net.minecraft.network.VarLong;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -15,7 +16,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record OpenGuiPacket<T extends GuiData>(int windowId, int networkId, UIFactory<T> factory,
+public record OpenGuiPacket<T extends GuiData>(int windowId, long networkId, UIFactory<T> factory,
                                                RegistryFriendlyByteBuf data)
         implements CustomPacketPayload {
 
@@ -26,27 +27,34 @@ public record OpenGuiPacket<T extends GuiData>(int windowId, int networkId, UIFa
 
     public static <T extends GuiData> OpenGuiPacket<T> decode(RegistryFriendlyByteBuf buf) {
         int windowId = VarInt.read(buf);
-        int networkId = VarInt.read(buf);
+        long networkId = VarLong.read(buf);
         // noinspection unchecked
         UIFactory<T> factory = (UIFactory<T>) GuiManager.getFactory(Identifier.STREAM_CODEC.decode(buf));
-        RegistryFriendlyByteBuf data = buf.mui$wrapByteBuf(NetworkUtils.readByteBuf(buf));
+        RegistryFriendlyByteBuf data = new RegistryFriendlyByteBuf(NetworkUtils.readByteBuf(buf),
+                buf.registryAccess(), buf.getConnectionType());
 
         return new OpenGuiPacket<>(windowId, networkId, factory, data);
     }
 
     public void encode(RegistryFriendlyByteBuf buf) {
         VarInt.write(buf, this.windowId);
-        VarInt.write(buf, this.networkId);
+        VarLong.write(buf, this.networkId);
         Identifier.STREAM_CODEC.encode(buf, this.factory.getFactoryName());
         NetworkUtils.writeByteBuf(buf, this.data);
     }
 
     public void execute(IPayloadContext context) {
         if (context.flow() == PacketFlow.CLIENTBOUND) {
-            GuiManager.openFromClient(this.windowId, this.networkId, this.factory, this.data, context.player());
+            if (this.windowId > 0 && this.networkId > 0) {
+                GuiManager.openFromClient(this.windowId, this.networkId, this.factory, this.data, context.player());
+            }
         } else if (context.flow() == PacketFlow.SERVERBOUND && context.player() instanceof ServerPlayer serverPlayer) {
-            T guiData = this.factory.readGuiData(serverPlayer, this.data);
-            GuiManager.open(this.factory, guiData, serverPlayer);
+            if (this.windowId == 0 && this.networkId == 0) {
+                T guiData = this.factory.readGuiData(serverPlayer, this.data);
+                if (this.factory.canInteractWith(serverPlayer, guiData)) {
+                    GuiManager.open(this.factory, guiData, serverPlayer);
+                }
+            }
         }
     }
 

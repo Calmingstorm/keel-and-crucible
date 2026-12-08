@@ -8,6 +8,7 @@ import brachy.modularui.widget.sizer.Area;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 
 public class DraggablePanelWrapper implements IDraggable {
@@ -34,7 +35,7 @@ public class DraggablePanelWrapper implements IDraggable {
 
     @Override
     public boolean onDragStart(int button) {
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             ModularGuiContext context = this.panel.getContext();
             this.movingArea.x = context.transformX(0, 0);
             this.movingArea.y = context.transformY(0, 0);

@@ -2,9 +2,12 @@ package brachy.modularui.drawable.schema;
 
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
+import org.joml.Matrix4f;
 
 /**
  * A schema to draw in a GUI, through {@link SchemaPictureRenderer}.
@@ -14,6 +17,11 @@ import org.joml.Matrix3x2f;
  */
 public record SchemaRenderState(BaseSchemaRenderer renderer,
                                 float partialTick,
+                                Matrix4f projection,
+                                Matrix4f view,
+                                boolean isometric,
+                                Vec3 cameraPos,
+                                @Nullable BlockHitResult hit,
                                 Matrix3x2f pose,
                                 int x0,
                                 int y0,
@@ -25,14 +33,9 @@ public record SchemaRenderState(BaseSchemaRenderer renderer,
 
     public SchemaRenderState(BaseSchemaRenderer renderer, float partialTick, Matrix3x2f pose,
                              int x0, int y0, int x1, int y1, @Nullable ScreenRectangle scissorArea) {
-        this(renderer, partialTick, pose, x0, y0, x1, y1, scissorArea,
-                transformedBounds(pose, x0, y0, x1, y1, scissorArea));
-    }
-
-    private static @Nullable ScreenRectangle transformedBounds(Matrix3x2f pose, int x0, int y0, int x1, int y1,
-                                                               @Nullable ScreenRectangle scissorArea) {
-        ScreenRectangle bounds = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformMaxBounds(pose);
-        return scissorArea != null ? scissorArea.intersection(bounds) : bounds;
+        this(renderer, partialTick, renderer.copyGpuProjection(), renderer.copyView(), renderer.isIsometric(),
+                new Vec3(renderer.camera().pos()), renderer.lastRayTrace(), pose, x0, y0, x1, y1, scissorArea,
+                PictureInPictureRenderState.getBounds(x0, y0, x1, y1, pose, scissorArea));
     }
 
     @Override

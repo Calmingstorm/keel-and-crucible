@@ -25,7 +25,10 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.IndexModifier;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.StacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -91,7 +94,6 @@ public class ItemSlot extends Widget<ItemSlot> implements IVanillaSlot, Interact
     public void draw(ModularGuiContext context, WidgetThemeEntry<?> widgetTheme) {
         if (this.syncHandler == null) return;
         drawSlot(context, getSlot());
-        drawOverlay(context);
     }
 
     @Override
@@ -210,8 +212,12 @@ public class ItemSlot extends Widget<ItemSlot> implements IVanillaSlot, Interact
         return syncHandler(new ItemSlotSyncHandler(slot));
     }
 
-    public ItemSlot slot(IItemHandlerModifiable itemHandler, int index) {
+    public ItemSlot slot(StacksResourceHandler<ItemStack, ItemResource> itemHandler, int index) {
         return slot(new ModularSlot(itemHandler, index));
+    }
+
+    public ItemSlot slot(ResourceHandler<ItemResource> itemHandler, IndexModifier<ItemResource> modifier, int index) {
+        return slot(new ModularSlot(itemHandler, modifier, index));
     }
 
     public ItemSlot syncHandler(ItemSlotSyncHandler syncHandler) {
@@ -229,69 +235,53 @@ public class ItemSlot extends Widget<ItemSlot> implements IVanillaSlot, Interact
         AbstractContainerScreenAccessor acc = (AbstractContainerScreenAccessor) containerScreen;
         ItemStack slotStack = slot.getItem();
         boolean isDragPreview = false;
-        boolean doDrawItem = slot == acc.getClickedSlot() && !acc.getDraggingItem().isEmpty() &&
-                !acc.getIsSplittingStack();
 
         ItemStack carried = containerScreen.getMenu().getCarried();
         int amount = -1;
         String format = null;
 
-        if (!getSyncHandler().isPhantom()) {
-            if (slot == acc.getClickedSlot() && !acc.getDraggingItem().isEmpty() && acc.getIsSplittingStack() &&
-                    !slotStack.isEmpty()) {
-                slotStack = slotStack.copy();
-                slotStack.setCount(slotStack.getCount() / 2);
-            } else if (acc.getIsQuickCrafting() && acc.getQuickCraftSlots().contains(slot) && !carried.isEmpty()) {
-                if (acc.getQuickCraftSlots().size() == 1) {
-                    return;
-                }
+        if (!getSyncHandler().isPhantom() && acc.getIsQuickCrafting() && acc.getQuickCraftSlots().contains(slot) &&
+                !carried.isEmpty()) {
+            if (acc.getQuickCraftSlots().size() == 1) {
+                return;
+            }
 
-                if (AbstractContainerMenu.canItemQuickReplace(slot, carried, true) &&
-                        getScreen().getContainer().canDragTo(slot)) {
-                    slotStack = carried.copy();
-                    isDragPreview = true;
+            if (AbstractContainerMenu.canItemQuickReplace(slot, carried, true) &&
+                    getScreen().getContainer().canDragTo(slot)) {
+                slotStack = carried.copy();
+                isDragPreview = true;
 
-                    int maxSize = Math.min(slotStack.getMaxStackSize(), slot.getMaxStackSize(slotStack));
-                    amount = slot.getItem().getCount();
-                    amount += AbstractContainerMenu.getQuickCraftPlaceCount(acc.getQuickCraftSlots().size(),
-                            acc.getQuickCraftingType(), slotStack);
-                    if (amount > maxSize) {
-                        amount = maxSize;
-                        format = ChatFormatting.YELLOW.toString();
-                    }
-                } else {
-                    acc.getQuickCraftSlots().remove(slot);
-                    acc.invokeRecalculateQuickCraftRemaining();
+                int maxSize = Math.min(slotStack.getMaxStackSize(), slot.getMaxStackSize(slotStack));
+                amount = slot.getItem().getCount();
+                amount += AbstractContainerMenu.getQuickCraftPlaceCount(acc.getQuickCraftSlots().size(),
+                        acc.getQuickCraftingType(), slotStack);
+                if (amount > maxSize) {
+                    amount = maxSize;
+                    format = ChatFormatting.YELLOW.toString();
                 }
+            } else {
+                acc.getQuickCraftSlots().remove(slot);
+                acc.invokeRecalculateQuickCraftRemaining();
             }
         }
 
-        // makes sure items of different layers don't interfere with each other visually
         float z = context.getCurrentDrawingZ() + 100;
-        context.graphicsPose().pushMatrix();
-        context.graphicsPose().translate(0, 0);
 
-        if (!doDrawItem) {
-            if (isDragPreview) {
-                GuiDraw.drawRect(context.getGraphics(), 1, 1, 16, 16, 0x80FFFFFF);
-            }
-
-            if (!slotStack.isEmpty()) {
-                // render the item itself
-
-                context.getGraphics().item(slotStack, 1, 1);
-                if (amount < 0) {
-                    amount = slotStack.getCount();
-                }
-                GuiDraw.drawStandardSlotAmountText(context, amount, format, getArea(), z);
-
-                // count of 1 is required to not render the amount overlay
-                // render other overlays like durability bar
-                context.getGraphics().itemDecorations(((ScreenAccessor) screen).getFont(),
-                        slotStack.copyWithCount(1), 1, 1, null);
-            }
+        if (isDragPreview) {
+            GuiDraw.drawRect(context.getGraphics(), 1, 1, 16, 16, 0x80FFFFFF);
         }
-        context.graphicsPose().popMatrix();
+
+        if (!slotStack.isEmpty()) {
+            context.getGraphics().item(slotStack, 1, 1);
+            if (amount < 0) {
+                amount = slotStack.getCount();
+            }
+            GuiDraw.drawStandardSlotAmountText(context, amount, format, getArea(), z);
+
+            // Count of one suppresses vanilla's count, but leaves durability and other decorators intact.
+            context.getGraphics().itemDecorations(((ScreenAccessor) screen).getFont(),
+                    slotStack.copyWithCount(1), 1, 1, null);
+        }
     }
 
     @Override

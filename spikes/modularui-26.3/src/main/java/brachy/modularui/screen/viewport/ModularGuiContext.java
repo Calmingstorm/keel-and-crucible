@@ -9,6 +9,7 @@ import brachy.modularui.api.widget.IFocusedWidget;
 import brachy.modularui.api.widget.IVanillaSlot;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.api.widget.ResizeDragArea;
+import brachy.modularui.core.mixins.client.AbstractContainerScreenAccessor;
 import brachy.modularui.screen.DraggablePanelWrapper;
 import brachy.modularui.screen.ModularPanel;
 import brachy.modularui.screen.ModularScreen;
@@ -17,11 +18,13 @@ import brachy.modularui.utils.CursorHandler;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 
 import com.google.common.collect.AbstractIterator;
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import lombok.Setter;
 import org.jetbrains.annotations.ApiStatus;
@@ -259,7 +262,7 @@ public class ModularGuiContext extends GuiContext {
 
     @ApiStatus.Internal
     public boolean onMousePressed(int button) {
-        if ((button == 0 || button == 1) && isMouseItemEmpty() && hasDraggable()) {
+        if (isPrimaryOrSecondaryButton(button) && isMouseItemEmpty() && hasDraggable()) {
             dropDraggable(true);
             return true;
         }
@@ -293,7 +296,7 @@ public class ModularGuiContext extends GuiContext {
 
     @ApiStatus.Internal
     public boolean onHoveredClick(int button, LocatedWidget hovered) {
-        if ((button == 0 || button == 1) && isMouseItemEmpty() && !hasDraggable()) {
+        if (isPrimaryOrSecondaryButton(button) && isMouseItemEmpty() && !hasDraggable()) {
             IWidget widget = hovered.getElement();
             LocatedElement<IDraggable> draggable;
             if (widget instanceof IDraggable iDraggable) {
@@ -330,6 +333,25 @@ public class ModularGuiContext extends GuiContext {
             this.draggable.applyMatrix(this);
             this.draggable.getElement().drawMovingState(graphics, this, getRenderPartialTicks());
             this.draggable.unapplyMatrix(this);
+        }
+    }
+
+    private static boolean isPrimaryOrSecondaryButton(int button) {
+        return button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT;
+    }
+
+    @ApiStatus.Internal
+    public void requestResizeCursor(GuiGraphicsExtractor graphics) {
+        for (ModularPanel<?> panel : this.screen.getPanelManager().getOpenPanels()) {
+            ResizeDragArea dragging = panel.getActiveResizeDragArea();
+            if (dragging != null) {
+                CursorHandler.setCursorResizeIcon(graphics, dragging);
+                return;
+            }
+        }
+        if (this.resizeable != null && this.resizeable.getElement().isValid() &&
+                this.resizeable.getAdditionalHoverInfo() instanceof ResizeDragArea hovered) {
+            CursorHandler.setCursorResizeIcon(graphics, hovered);
         }
     }
 
@@ -374,14 +396,13 @@ public class ModularGuiContext extends GuiContext {
             this.hovered = Collections.emptyList();
             this.belowMouse = Collections.emptyList();
             this.resizeable = null;
-            CursorHandler.resetCursorIcon();
+            updateHoveredContainerSlot(null);
         }
     }
 
     private List<LocatedWidget> getHoveredWidgets(List<LocatedWidget> belowMouse) {
         Slot slot = null;
         LocatedWidget resizeable = null;
-        ResizeDragArea newResizeDragArea = null;
         List<LocatedWidget> newHovered = new ArrayList<>();
         for (LocatedWidget lw : belowMouse) {
             if (!lw.getElement().isValid()) continue;
@@ -394,21 +415,29 @@ public class ModularGuiContext extends GuiContext {
                         vanillaSlot.handleAsVanillaSlot()) {
                     slot = vanillaSlot.getVanillaSlot();
                 }
-                if (lw.getAdditionalHoverInfo() instanceof ResizeDragArea resizeDragArea) {
+                if (lw.getAdditionalHoverInfo() instanceof ResizeDragArea) {
                     resizeable = lw;
-                    newResizeDragArea = resizeDragArea;
                 }
                 if (!lw.getElement().canHoverThrough()) break;
             }
         }
-        ResizeDragArea oldResizeDragArea = this.resizeable != null ?
-                (ResizeDragArea) this.resizeable.getAdditionalHoverInfo() : null;
-        if (newResizeDragArea != oldResizeDragArea) {
-            CursorHandler.setCursorResizeIcon(newResizeDragArea);
-            this.resizeable = resizeable;
-        }
-        this.screen.getScreenWrapper().setHoveredSlot(slot);
+        this.resizeable = resizeable;
+        updateHoveredContainerSlot(slot);
         return newHovered.isEmpty() ? Collections.emptyList() : newHovered;
+    }
+
+    private void updateHoveredContainerSlot(@Nullable Slot slot) {
+        // Overlays share the host screen, but must not overwrite its slot hover state.
+        if (!this.screen.isOverlay() &&
+                this.screen.getScreenWrapper().wrappedScreen() instanceof AbstractContainerScreen<?> container) {
+            Slot previous = container.getHoveredSlot();
+            if (previous != slot) {
+                this.screen.getScreenWrapper().setHoveredSlot(slot);
+                if (previous != null) {
+                    ((AbstractContainerScreenAccessor) container).invokeOnStopHovering(previous);
+                }
+            }
+        }
     }
 
     private void checkHoverEnd(List<LocatedWidget> newList, List<LocatedWidget> oldList, Consumer<IWidget> onHoverEnd) {

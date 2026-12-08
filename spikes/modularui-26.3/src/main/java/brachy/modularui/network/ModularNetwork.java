@@ -13,14 +13,14 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import org.jetbrains.annotations.ApiStatus;
 
+import java.util.IdentityHashMap;
 import java.util.Map;
-import java.util.UUID;
 
 @ApiStatus.Internal
 public abstract class ModularNetwork {
@@ -28,7 +28,7 @@ public abstract class ModularNetwork {
     // You have to make sure you are choosing the logical side you are currently on otherwise you can mess things up
     // badly,
     // since there is no validation.
-    public static final Client CLIENT = new Client();
+    public static final Client CLIENT = FMLEnvironment.getDist().isClient() ? new Client() : null;
     public static final ServerManager SERVER = new ServerManager();
 
     public static ModularNetworkSide get(boolean client) {
@@ -50,7 +50,7 @@ public abstract class ModularNetwork {
             return true;
         }
 
-        public void activate(int nid, ModularSyncManager msm) {
+        public void activate(long nid, ModularSyncManager msm) {
             activateInternal(nid, msm);
         }
 
@@ -65,7 +65,7 @@ public abstract class ModularNetwork {
             player.containerMenu = player.inventoryMenu;
         }
 
-        public void closeContainer(int networkId, boolean dispose, Player player) {
+        public void closeContainer(long networkId, boolean dispose, Player player) {
             closeContainer(networkId, dispose, player, true);
         }
 
@@ -83,74 +83,92 @@ public abstract class ModularNetwork {
 
     public static final class ServerManager extends Server {
 
-        private final Map<UUID, Server> playerHandlers = new Object2ObjectOpenHashMap<>();
+        private final Map<ServerPlayer, Server> playerHandlers = new IdentityHashMap<>();
 
-        public Server get(Player player) {
-            return playerHandlers.computeIfAbsent(player.getUUID(), k -> new Server());
+        private Server existing(Player player) {
+            return playerHandlers.get(player);
         }
 
-        public int activate(Player player, ModularSyncManager msm) {
-            return get(player).activate(msm);
+        public long activate(ServerPlayer player, ModularSyncManager msm) {
+            if (msm.getPlayer() != player) throw new IllegalArgumentException("Wrong menu owner");
+            return playerHandlers.computeIfAbsent(player, ignored -> new Server()).activate(msm);
+        }
+
+        @Override
+        public long sessionId(ModularSyncManager manager) {
+            Server server = existing(manager.getPlayer());
+            return server == null ? MenuSessions.NONE : server.sessionId(manager);
         }
 
         @Override
         public void onPlayerLeave(Player player) {
-            get(player).onPlayerLeave(player);
-            this.playerHandlers.remove(player.getUUID());
+            Server server = playerHandlers.remove(player);
+            if (server != null) server.onPlayerLeave(player);
         }
 
         @Override
         public void closeAll(Player player) {
-            get(player).closeAll(player);
+            closeAll(player, true);
         }
 
         @Override
         public void closeAll(Player player, boolean sync) {
-            get(player).closeAll(player, sync);
+            Server server = existing(player);
+            if (server != null) server.closeAll(player, sync);
+        }
+
+        @Override
+        public void receiveCloseAll(Player player, long id) {
+            Server server = existing(player);
+            if (server != null) server.receiveCloseAll(player, id);
         }
 
         @Override
         public void receivePacket(Player player, SyncHandlerPacket packet) {
-            get(player).receivePacket(player, packet);
+            Server server = existing(player);
+            if (server != null) server.receivePacket(player, packet);
         }
 
         @Override
         public void sendSyncHandlerPacket(String panel, SyncHandler<?> syncHandler, RegistryFriendlyByteBuf packet,
                                           Player player) {
-            get(player).sendSyncHandlerPacket(panel, syncHandler, packet, player);
+            Server server = existing(player);
+            if (server != null) server.sendSyncHandlerPacket(panel, syncHandler, packet, player);
         }
 
         @Override
         public void sendActionPacket(ModularSyncManager msm, String panel, String key, RegistryFriendlyByteBuf packet,
                                      Player player) {
-            get(player).sendActionPacket(msm, panel, key, packet, player);
+            Server server = existing(player);
+            if (server != null) server.sendActionPacket(msm, panel, key, packet, player);
         }
 
         @Override
-        public void closeContainer(int networkId, boolean dispose, Player player, boolean sync) {
-            get(player).closeContainer(networkId, dispose, player, sync);
+        public void closeContainer(long networkId, boolean dispose, Player player, boolean sync) {
+            Server server = existing(player);
+            if (server != null) server.closeContainer(networkId, dispose, player, sync);
         }
 
         @Override
-        public void reopen(Player player, int networkId, boolean sync) {
-            get(player).reopen(player, networkId, sync);
+        public void reopen(Player player, long networkId, boolean sync) {
+            Server server = existing(player);
+            if (server != null) server.reopen(player, networkId, sync);
         }
 
         @Override
         public void reopen(Player player, ModularSyncManager msm, boolean sync) {
-            get(player).reopen(player, msm, sync);
+            Server server = existing(player);
+            if (server != null) server.reopen(player, msm, sync);
         }
     }
 
     @ApiStatus.NonExtendable
     public static class Server extends ModularNetworkSide {
 
-        private int nextId = -1;
-
-        protected int activate(ModularSyncManager msm) {
-            if (++nextId > 100_000) nextId = 0;
-            activateInternal(nextId, msm);
-            return nextId;
+        protected long activate(ModularSyncManager msm) {
+            long id = MenuSessions.nextId();
+            activateInternal(id, msm);
+            return id;
         }
 
         @Override
@@ -168,7 +186,12 @@ public abstract class ModularNetwork {
             player.closeContainer();
         }
 
-        public void closeContainer(int networkId, boolean dispose, ServerPlayer player) {
+        @Override
+        void closeForReopen(Player player) {
+            ((ServerPlayer) player).doCloseContainer();
+        }
+
+        public void closeContainer(long networkId, boolean dispose, ServerPlayer player) {
             closeContainer(networkId, dispose, player, true);
         }
     }

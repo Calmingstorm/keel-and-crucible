@@ -6,7 +6,6 @@ import brachy.modularui.utils.RegistryAccessContainer;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -41,14 +40,6 @@ public final class SidedAccessHelper {
             throw new IllegalStateException("The recipe manager is only available on the server");
         }
         return server.getRecipeManager();
-    }
-
-    public static PotionBrewing getPotionBrewing() {
-        if (ModularUI.isClientThread()) {
-            return ClientCallWrapper.getClientPotionBrewing();
-        } else {
-            return getServer().potionBrewing();
-        }
     }
 
     public static RegistryFriendlyByteBuf makeRegistryByteBuf(ByteBuf buffer) {

@@ -11,13 +11,13 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import io.netty.buffer.ByteBuf;
 
-public record CloseGuiPacket(int networkId, boolean dispose) implements CustomPacketPayload {
+public record CloseGuiPacket(long networkId, boolean dispose) implements CustomPacketPayload {
 
     // @formatter:off
     public static final Identifier ID = ModularUI.id("close_gui");
     public static final Type<CloseGuiPacket> TYPE = new Type<>(ID);
     public static final StreamCodec<ByteBuf, CloseGuiPacket> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, CloseGuiPacket::networkId,
+            ByteBufCodecs.VAR_LONG, CloseGuiPacket::networkId,
             ByteBufCodecs.BOOL, CloseGuiPacket::dispose,
             CloseGuiPacket::new
     );

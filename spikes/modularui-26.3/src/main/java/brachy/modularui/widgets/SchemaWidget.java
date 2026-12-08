@@ -154,8 +154,8 @@ public class SchemaWidget extends Widget<SchemaWidget> implements Interactable {
                     Component.literal(Integer.toString(currentLayer)) : Component.literal("ALL")).scale(0.5f));
 
             onMousePressed((context, button) -> {
-                if (button == 0 || button == 1) {
-                    if (button == 0) {
+                if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT) {
+                    if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                         if (currentLayer == Integer.MIN_VALUE) {
                             currentLayer = minLayer;
                         } else {

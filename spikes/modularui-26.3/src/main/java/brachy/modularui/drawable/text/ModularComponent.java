@@ -39,7 +39,7 @@ import java.util.Optional;
 import java.util.function.IntSupplier;
 import java.util.function.UnaryOperator;
 
-public class ModularComponent extends MutableComponent implements Text {
+public class ModularComponent extends MutableComponent implements Text, ToModularComponent {
 
     public static final MutableObjectCodec<ModularComponent> CODEC = MutableObjectCodec
             .drawableBuilder(ModularComponent.class, "Text")

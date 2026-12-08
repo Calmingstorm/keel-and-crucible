@@ -3,6 +3,7 @@ package brachy.modularui.widgets.slot;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.RecipeCraftingHolder;
 import net.minecraft.world.inventory.Slot;
@@ -15,7 +16,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.StacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,10 +28,10 @@ import java.util.function.Consumer;
 /**
  * An output slot for crafting recipes for modular UIs. For input slots use regular {@link ModularSlot ModularSlots}.
  * The implementation is mostly copied from {@link net.minecraft.world.inventory.ResultSlot ResultSlot}.
- * To use this, you must call {@link #inputInventory(IItemHandlerModifiable, int)} or
- * {@link #inputInventory(IItemHandlerModifiable)}.
+ * To use this, you must call {@link #inputInventory(StacksResourceHandler, int)} or
+ * {@link #inputInventory(StacksResourceHandler)}.
  * If the grid has any other size than 3x3, you also need to call {@link #gridSize(int, int)}.
- * It is required that all input slots use the same {@link IItemHandlerModifiable}. Additionally, all input slots and
+ * It is required that all input slots use the same {@link StacksResourceHandler}. Additionally, all input slots and
  * this output slot, MUST
  * be in the same slot group.
  */
@@ -39,12 +41,12 @@ public class ModularCraftingSlot extends ModularSlot {
     private CraftingContainerWrapper craftSlots;
     private int cols = 3, rows = 3;
     private int inputStartIndex;
-    private IItemHandlerModifiable inputInventory;
+    private StacksResourceHandler<ItemStack, ItemResource> inputInventory;
 
     private int amountCrafted;
     private final Consumer<Slot> slotChangeListener = this::updateCraftResult;
 
-    public ModularCraftingSlot(IItemHandlerModifiable outputInventory, int index) {
+    public ModularCraftingSlot(StacksResourceHandler<ItemStack, ItemResource> outputInventory, int index) {
         super(outputInventory, index);
         this.canPut(false);
     }
@@ -78,7 +80,7 @@ public class ModularCraftingSlot extends ModularSlot {
      * @param inputInventory the input inventory which is used for all input slots
      * @return this
      */
-    public ModularCraftingSlot inputInventory(IItemHandlerModifiable inputInventory) {
+    public ModularCraftingSlot inputInventory(StacksResourceHandler<ItemStack, ItemResource> inputInventory) {
         return inputInventory(inputInventory, 0);
     }
 
@@ -97,7 +99,8 @@ public class ModularCraftingSlot extends ModularSlot {
      * @param startIndex     the starting index where the consecutive input slots can be found
      * @return this
      */
-    public ModularCraftingSlot inputInventory(IItemHandlerModifiable inputInventory, int startIndex) {
+    public ModularCraftingSlot inputInventory(StacksResourceHandler<ItemStack, ItemResource> inputInventory,
+                                              int startIndex) {
         this.inputInventory = inputInventory;
         this.inputStartIndex = startIndex;
         this.craftSlots = null;
@@ -137,11 +140,9 @@ public class ModularCraftingSlot extends ModularSlot {
      */
     @Override
     public @NotNull ItemStack remove(int amount) {
-        if (this.hasItem()) {
-            this.amountCrafted += Math.min(amount, this.getItem().getCount());
-        }
-
-        return super.remove(amount);
+        ItemStack removed = super.remove(amount);
+        this.amountCrafted += removed.getCount();
+        return removed;
     }
 
     /**
@@ -179,7 +180,7 @@ public class ModularCraftingSlot extends ModularSlot {
     @Override
     public void onCraftShiftClick(Player playerIn, ItemStack itemStack) {
         if (!itemStack.isEmpty()) {
-            playerIn.drop(itemStack, false);
+            playerIn.drop(itemStack, false, Prediction.PREDICTED);
         }
     }
 
@@ -187,34 +188,43 @@ public class ModularCraftingSlot extends ModularSlot {
     public void onTake(@NotNull Player player, @NotNull ItemStack stack) {
         this.checkTakeAchievements(stack);
 
+        CraftingContainerWrapper craftSlots = getCraftSlots();
+        CraftingInput.Positioned positioned = craftSlots.asPositionedCraftInput();
+        CraftingInput input = positioned.input();
+        NonNullList<ItemStack> recipeInputs;
         CommonHooks.setCraftingPlayer(player);
-        CraftingInput input = this.getCraftSlots().asCraftInput();
-        NonNullList<ItemStack> recipeInputs = player.level() instanceof ServerLevel serverLevel ?
-                serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, serverLevel)
-                        .map(recipe -> recipe.value().getRemainingItems(input))
-                        .orElseGet(() -> copyAllInputItems(input)) :
-                CraftingRecipe.defaultCraftingReminder(input);
-        CommonHooks.setCraftingPlayer(null);
+        try {
+            recipeInputs = player.level() instanceof ServerLevel serverLevel ?
+                    serverLevel.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, serverLevel)
+                            .map(recipe -> recipe.value().getRemainingItems(input))
+                            .orElseGet(() -> copyAllInputItems(input)) :
+                    CraftingRecipe.defaultCraftingReminder(input);
+        } finally {
+            CommonHooks.setCraftingPlayer(null);
+        }
 
         for (int i = 0; i < recipeInputs.size(); ++i) {
-            ItemStack slotItem = this.getCraftSlots().getItem(i);
+            int x = i % input.width() + positioned.left();
+            int y = i / input.width() + positioned.top();
+            int index = x + y * craftSlots.getWidth();
+            ItemStack slotItem = craftSlots.getItem(index);
             ItemStack recipeItem = recipeInputs.get(i);
 
             if (!slotItem.isEmpty()) {
-                this.getCraftSlots().removeItem(i, 1);
-                slotItem = this.getCraftSlots().getItem(i);
+                craftSlots.removeItem(index, 1);
+                slotItem = craftSlots.getItem(index);
             }
 
             if (recipeItem.isEmpty()) {
                 continue;
             }
             if (slotItem.isEmpty()) {
-                this.getCraftSlots().setItem(i, recipeItem);
+                craftSlots.setItem(index, recipeItem);
             } else if (ItemStack.isSameItemSameComponents(slotItem, recipeItem)) {
                 recipeItem.grow(slotItem.getCount());
-                this.getCraftSlots().setItem(i, recipeItem);
+                craftSlots.setItem(index, recipeItem);
             } else if (!player.getInventory().add(recipeItem)) {
-                player.drop(recipeItem, false);
+                player.drop(recipeItem, false, Prediction.PREDICTED);
             }
         }
 

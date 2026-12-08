@@ -11,6 +11,7 @@ import brachy.modularui.utils.Alignment;
 import brachy.modularui.widget.AbstractParentWidget;
 import brachy.modularui.widget.WidgetTree;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -69,7 +70,7 @@ public class CategoryList extends AbstractParentWidget<IWidget, CategoryList> im
 
     @Override
     public @NotNull Result onMousePressed(int button) {
-        if (button == 0 || button == 1) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT || button == InputConstants.MOUSE_BUTTON_RIGHT) {
             setExpanded(!this.expanded);
             return Result.SUCCESS;
         }

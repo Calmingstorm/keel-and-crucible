@@ -3,10 +3,11 @@ package brachy.modularui.factory.inventory;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.StacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 /**
- * A {@link InventoryType} implementation for {@link IItemHandlerModifiable}.
+ * A {@link InventoryType} implementation for a mutable NeoForge item resource handler.
  */
 public abstract class ItemHandler extends InventoryType<Void> {
 
@@ -14,20 +15,21 @@ public abstract class ItemHandler extends InventoryType<Void> {
         super(id);
     }
 
-    public abstract IItemHandlerModifiable getInventory(Player player);
+    public abstract StacksResourceHandler<ItemStack, ItemResource> getInventory(Player player);
 
     @Override
     public ItemStack getStackInSlot(Player player, Void context, int index) {
-        return getInventory(player).getStackInSlot(index);
+        var inventory = getInventory(player);
+        return inventory.getResource(index).toStack(inventory.getAmountAsInt(index));
     }
 
     @Override
     public void setStackInSlot(Player player, Void context, int index, ItemStack stack) {
-        getInventory(player).setStackInSlot(index, stack);
+        getInventory(player).set(index, ItemResource.of(stack), stack.getCount());
     }
 
     public int getSlotCount(Player player) {
-        return getInventory(player).getSlots();
+        return getInventory(player).size();
     }
 
     /**

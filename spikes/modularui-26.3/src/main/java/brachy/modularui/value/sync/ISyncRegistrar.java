@@ -8,7 +8,6 @@ import brachy.modularui.widgets.slot.SlotGroup;
 
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -83,17 +82,16 @@ public interface ISyncRegistrar<S extends ISyncRegistrar<S>> {
     }
 
     default S bindPlayerInventory(Player player) {
-        return bindPlayerInventory(player, (inv, i) -> ModularSlot.playerSlot(inv, i, player));
+        return bindPlayerInventory(player, ModularSlot::playerSlot);
     }
 
     default S bindPlayerInventory(Player player, @NotNull PanelSyncManager.SlotFunction slotFunction) {
         if (getSlotGroup(PlayerSlotGroup.NAME) != null) {
             throw new IllegalStateException("The player slot group is already registered!");
         }
-        PlayerMainInvWrapper playerInventory = new PlayerMainInvWrapper(player.getInventory());
         String key = "player";
         for (int i = 0; i < 36; i++) {
-            itemSlot(key, i, slotFunction.apply(playerInventory, i).slotGroup(PlayerSlotGroup.NAME));
+            itemSlot(key, i, slotFunction.apply(player, i).slotGroup(PlayerSlotGroup.NAME));
         }
         // player inv sorting is handled by bogosorter
         registerSlotGroup(new PlayerSlotGroup(PlayerSlotGroup.NAME));

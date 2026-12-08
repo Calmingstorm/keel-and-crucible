@@ -57,9 +57,9 @@ public class PlayerInventoryGuiData<T> extends GuiData {
     @Override
     public void addSyncHandlers(PanelSyncManager mainPSM) {
         if (mainPSM.getSlotGroup(PlayerSlotGroup.NAME) == null && this.inventoryType == InventoryTypes.PLAYER) {
-            mainPSM.bindPlayerInventory(getPlayer(), (inv, index) -> {
+            mainPSM.bindPlayerInventory(getPlayer(), (player, index) -> {
                 boolean accessible = index != this.slotIndex;
-                return ModularSlot.playerSlot(inv, index, getPlayer()).accessibility(accessible, accessible);
+                return ModularSlot.playerSlot(player, index).accessibility(accessible, accessible);
             });
         }
     }

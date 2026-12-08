@@ -7,10 +7,8 @@ import brachy.modularui.api.IMuiScreen;
 import brachy.modularui.api.ITheme;
 import brachy.modularui.api.MCHelper;
 import brachy.modularui.api.UIType;
-import brachy.modularui.api.widget.IVanillaSlot;
 import brachy.modularui.api.widget.IWidget;
 import brachy.modularui.api.widget.Interactable;
-import brachy.modularui.core.mixins.client.AbstractContainerScreenAccessor;
 import brachy.modularui.core.mixins.client.ScreenAccessor;
 import brachy.modularui.drawable.GuiDraw;
 import brachy.modularui.drawable.text.FontRenderHelper;
@@ -46,7 +44,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.ContainerScreenEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -57,7 +54,7 @@ import lombok.Getter;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLKeyboard;
 
 import java.util.Collections;
 import java.util.List;
@@ -81,6 +78,7 @@ public class ClientScreenHandler {
     private static final ObjectArrayList<IMuiScreen> muiStack = new ObjectArrayList<>(8);
 
     private static boolean debugToggleActive = false;
+    private static boolean doubleClick;
 
     // we need to know the actual gui and not some fake screen some other mod overwrites
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -108,9 +106,9 @@ public class ClientScreenHandler {
     // mouse scroll and mouse drag are needed. One case would may be draggable widgets.
     @SubscribeEvent
     public static void onScreenKeyPressedHigh(ScreenEvent.KeyPressed.Pre event) {
-        defaultContext.updateKey(event.getKeyCode(), event.getScanCode(), event.getModifiers(), true);
+        defaultContext.updateKey(event.getKey(), event.getKeycode(), event.getModifiers(), true);
         if (validateGui(event.getScreen())) {
-            currentScreen.getContext().updateKey(event.getKeyCode(), event.getScanCode(), event.getModifiers(), true);
+            currentScreen.getContext().updateKey(event.getKey(), event.getKeycode(), event.getModifiers(), true);
         }
         if (keyPressedEvent(event, InputPhase.EARLY)) {
             keyPressedEvent(event, InputPhase.LATE);
@@ -119,7 +117,7 @@ public class ClientScreenHandler {
 
     private static boolean keyPressedEvent(ScreenEvent.KeyPressed.Pre event, InputPhase phase) {
         if (handleKeyboardInput(currentScreen, event.getScreen(), true, phase,
-                event.getKeyCode(), event.getScanCode(), event.getModifiers())) {
+                event.getKey(), event.getKeycode(), event.getModifiers())) {
             event.setCanceled(true);
             return false;
         }
@@ -128,20 +126,17 @@ public class ClientScreenHandler {
 
     @SubscribeEvent
     public static void onScreenKeyReleasedHigh(ScreenEvent.KeyReleased.Pre event) {
-        defaultContext.updateKey(event.getKeyCode(), event.getScanCode(), event.getModifiers(), false);
-        if (validateGui(event.getScreen())) {
-            currentScreen.getContext().updateKey(event.getKeyCode(), event.getScanCode(), event.getModifiers(), true);
-        }
+        defaultContext.updateKey(event.getKey(), event.getKeycode(), event.getModifiers(), false);
         // dont need late for release event
         keyReleasedEvent(event, InputPhase.EARLY);
     }
 
     private static boolean keyReleasedEvent(ScreenEvent.KeyReleased.Pre event, InputPhase phase) {
         if (validateGui(event.getScreen())) {
-            currentScreen.getContext().updateKey(event.getKeyCode(), event.getScanCode(), event.getModifiers(), false);
+            currentScreen.getContext().updateKey(event.getKey(), event.getKeycode(), event.getModifiers(), false);
         }
         if (handleKeyboardInput(currentScreen, event.getScreen(), false, phase,
-                event.getKeyCode(), event.getScanCode(), event.getModifiers())) {
+                event.getKey(), event.getKeycode(), event.getModifiers())) {
             event.setCanceled(true);
             return false;
         }
@@ -171,10 +166,16 @@ public class ClientScreenHandler {
         if (button == -1) {
             return;
         }
-        if (currentScreen != null && currentScreen.handleDraggableInput(button, true) ||
-                doAction(currentScreen, ms -> ms.mousePressed(button))) {
-            RecipeViewerHandler.getCurrent().setSearchFocused(false);
-            event.setCanceled(true);
+        boolean previousDoubleClick = doubleClick;
+        doubleClick = event.isDoubleClick();
+        try {
+            if (currentScreen != null && currentScreen.handleDraggableInput(button, true) ||
+                    doAction(currentScreen, ms -> ms.mousePressed(button))) {
+                RecipeViewerHandler.getCurrent().setSearchFocused(false);
+                event.setCanceled(true);
+            }
+        } finally {
+            doubleClick = previousDoubleClick;
         }
     }
 
@@ -225,6 +226,8 @@ public class ClientScreenHandler {
             currentScreen.getContext().setGraphics(gc);
             currentScreen.getContext().updateState(mx, my, pt);
             drawScreen(gc, currentScreen, currentScreen.getScreenWrapper().wrappedScreen(), mx, my, pt);
+            // Canceling the vanilla extraction also bypasses its deferred tooltip/preedit pass.
+            gc.extractDeferredElements(mx, my, pt);
             event.setCanceled(true);
         }
     }
@@ -339,7 +342,7 @@ public class ClientScreenHandler {
     private static boolean keyTyped(Screen screen, int keyCode, int scanCode, int modifiers) {
         if (currentScreen == null) return false;
         // debug mode C + CTRL + SHIFT + ALT
-        if (keyCode == 'C' && Interactable.isControl(modifiers) && Interactable.isShift(modifiers) &&
+        if (keyCode == InputConstants.KEY_C && Interactable.isControl(modifiers) && Interactable.isShift(modifiers) &&
                 Interactable.isAlt(modifiers)) {
             if (!debugToggleActive) {
                 ModularUIConfig.DEBUG_UI.set(!ModularUIConfig.Dev.debugUI());
@@ -384,7 +387,7 @@ public class ClientScreenHandler {
 
     public static void dragSlot(int button, double dragX, double dragY) {
         ModularGuiContext ctx = currentScreen.getContext();
-        getMCScreen().mouseDragged(mouseEvent(ctx.getMouseX(), ctx.getMouseY(), button), dragX, dragY);
+        getMCScreen().mouseDragged(mouseEvent(ctx.getAbsMouseX(), ctx.getAbsMouseY(), button), dragX, dragY);
     }
 
     public static void clickSlot(ModularScreen ms, Slot slot) {
@@ -398,7 +401,7 @@ public class ClientScreenHandler {
                 acc.setChildren(Collections.emptyList());
                 // set clicked slot to make sure the container clicks the desired slot
                 clickableScreen.modularui$setClickedSlot(slot);
-                screen.mouseClicked(mouseEvent(ctx.getMouseX(), ctx.getMouseY(), ctx.getLastMouseButton()), false);
+                screen.mouseClicked(mouseEvent(ctx.getAbsMouseX(), ctx.getAbsMouseY(), ctx.getLastMouseButton()), doubleClick);
             } finally {
                 // undo modifications
                 clickableScreen.modularui$setClickedSlot(null);
@@ -410,7 +413,7 @@ public class ClientScreenHandler {
     public static void releaseSlot() {
         if (hasScreen() && getMCScreen() != null) {
             ModularGuiContext ctx = currentScreen.getContext();
-            getMCScreen().mouseReleased(mouseEvent(ctx.getMouseX(), ctx.getMouseY(), ctx.getLastMouseButton()));
+            getMCScreen().mouseReleased(mouseEvent(ctx.getAbsMouseX(), ctx.getAbsMouseY(), ctx.getLastMouseButton()));
         }
     }
 
@@ -419,15 +422,10 @@ public class ClientScreenHandler {
     }
 
     /**
-     * Minecraft 26.1 no longer passes modifiers with typed characters, so they are read from the keyboard state.
+     * Typed-character events do not carry modifiers; use the same SDL state as vanilla mouse events.
      */
     public static int currentModifiers() {
-        Minecraft mc = Minecraft.getInstance();
-        int modifiers = 0;
-        if (mc.hasShiftDown()) modifiers |= GLFW.GLFW_MOD_SHIFT;
-        if (mc.hasControlDown()) modifiers |= GLFW.GLFW_MOD_CONTROL;
-        if (mc.hasAltDown()) modifiers |= GLFW.GLFW_MOD_ALT;
-        return modifiers;
+        return SDLKeyboard.SDL_GetModState();
     }
 
     public static boolean shouldDrawWorldBackground() {
@@ -445,10 +443,6 @@ public class ClientScreenHandler {
             guiGraphics.fillGradient(0, 0, screen.width, screen.height,
                     Color.withAlpha(color, (int) (startAlpha * alpha)),
                     Color.withAlpha(color, (int) (endAlpha * alpha)));
-            // noinspection removal,UnstableApiUsage
-            NeoForge.EVENT_BUS.post(new ScreenEvent.Render.Background(screen, guiGraphics,
-                    defaultContext.getAbsMouseX(), defaultContext.getAbsMouseY(),
-                    defaultContext.getRenderPartialTicks()));
         }
     }
 
@@ -467,9 +461,11 @@ public class ClientScreenHandler {
         Stencil.reset();
         muiScreen.getContext().reset();
         muiScreen.getContext().getStencil().push(muiScreen.getScreenArea());
+        drawScreenBackground(graphics, mcScreen, mouseX, mouseY, partialTicks);
         muiScreen.render(graphics, mouseX, mouseY, partialTicks);
         drawVanillaElements(graphics, mcScreen, mouseX, mouseY, partialTicks);
         GuiDraw.resetShaderColor();
+        NeoForge.EVENT_BUS.post(new ScreenEvent.Render.Foreground(mcScreen, graphics, mouseX, mouseY, partialTicks));
         graphics.nextStratum();
         muiScreen.drawForeground(graphics);
         muiScreen.getContext().getStencil().pop();
@@ -478,17 +474,10 @@ public class ClientScreenHandler {
     public static void drawContainer(GuiGraphicsExtractor graphics, ModularScreen muiScreen,
                                      AbstractContainerScreen<?> mcScreen,
                                      int mouseX, int mouseY, float partialTicks) {
-        AbstractContainerScreenAccessor acc = (AbstractContainerScreenAccessor) mcScreen;
-
         Stencil.reset();
         muiScreen.getContext().reset();
         muiScreen.getContext().getStencil().push(muiScreen.getScreenArea());
-        // container screens draw their background texture in extractBackground since 1.21.6
-        mcScreen.extractBackground(graphics, mouseX, mouseY, partialTicks);
-        NeoForge.EVENT_BUS.post(new ScreenEvent.Render.Background(mcScreen, graphics, mouseX, mouseY, partialTicks));
-        graphics.nextStratum();
-        int x = mcScreen.getGuiLeft();
-        int y = mcScreen.getGuiTop();
+        drawScreenBackground(graphics, mcScreen, mouseX, mouseY, partialTicks);
 
         muiScreen.render(graphics, mouseX, mouseY, partialTicks);
 
@@ -496,24 +485,23 @@ public class ClientScreenHandler {
         drawVanillaElements(graphics, mcScreen, mouseX, mouseY, partialTicks);
         GuiDraw.resetShaderColor();
 
-        acc.setHoveredSlot(null);
-        IWidget hovered = muiScreen.getContext().getTopHovered();
-        if (hovered instanceof IVanillaSlot vanillaSlot && vanillaSlot.handleAsVanillaSlot()) {
-            acc.setHoveredSlot(vanillaSlot.getVanillaSlot());
-        }
-
-        graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        NeoForge.EVENT_BUS.post(new ContainerScreenEvent.Render.Foreground(mcScreen, graphics, mouseX, mouseY));
-        graphics.pose().popMatrix();
+        // The replacement event uses absolute GUI coordinates, as in vanilla's extraction.
+        NeoForge.EVENT_BUS.post(new ScreenEvent.Render.Foreground(mcScreen, graphics, mouseX, mouseY, partialTicks));
 
         mcScreen.extractCarriedItem(graphics, mouseX, mouseY);
-        mcScreen.extractSnapbackItem(graphics);
 
         graphics.nextStratum();
         muiScreen.drawForeground(graphics);
 
         muiScreen.getContext().getStencil().pop();
+    }
+
+    private static void drawScreenBackground(GuiGraphicsExtractor graphics, Screen screen,
+                                             int mouseX, int mouseY, float partialTicks) {
+        graphics.nextStratum();
+        screen.extractBackground(graphics, mouseX, mouseY, partialTicks);
+        NeoForge.EVENT_BUS.post(new ScreenEvent.Render.Background(screen, graphics, mouseX, mouseY, partialTicks));
+        graphics.nextStratum();
     }
 
     @ApiStatus.Internal

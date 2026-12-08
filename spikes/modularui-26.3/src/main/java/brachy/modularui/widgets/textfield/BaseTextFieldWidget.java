@@ -4,7 +4,6 @@ import brachy.modularui.ModularUIConfig;
 import brachy.modularui.api.ITheme;
 import brachy.modularui.api.widget.IFocusedWidget;
 import brachy.modularui.api.widget.IWidget;
-import brachy.modularui.screen.ClientScreenHandler;
 import brachy.modularui.screen.viewport.ModularGuiContext;
 import brachy.modularui.theme.TextFieldTheme;
 import brachy.modularui.theme.WidgetThemeEntry;
@@ -22,7 +21,6 @@ import net.minecraft.util.Util;
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
@@ -184,7 +182,7 @@ public class BaseTextFieldWidget<W extends BaseTextFieldWidget<W>> extends Abstr
         if (!isHovering()) {
             return Result.IGNORE;
         }
-        if (button == 1) {
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
             this.handler.clear();
         } else {
             // the current transformation does not include the transformation of the children (the scroll) so we need to
@@ -230,6 +228,7 @@ public class BaseTextFieldWidget<W extends BaseTextFieldWidget<W>> extends Abstr
         if (!isFocused()) {
             return Result.IGNORE;
         }
+        KeyEvent event = new KeyEvent(keyCode, scanCode, modifiers);
         switch (keyCode) {
             case InputConstants.KEY_NUMPADENTER:
             case InputConstants.KEY_RETURN:
@@ -247,23 +246,19 @@ public class BaseTextFieldWidget<W extends BaseTextFieldWidget<W>> extends Abstr
                 getContext().removeFocus();
                 return Result.SUCCESS;
             case InputConstants.KEY_LEFT: {
-                this.handler.moveCursorLeft((modifiers & GLFW.GLFW_MOD_CONTROL) != 0,
-                        (modifiers & GLFW.GLFW_MOD_SHIFT) != 0);
+                this.handler.moveCursorLeft(event.hasControlDownWithQuirk(), event.hasShiftDown());
                 return Result.SUCCESS;
             }
             case InputConstants.KEY_RIGHT: {
-                this.handler.moveCursorRight((modifiers & GLFW.GLFW_MOD_CONTROL) != 0,
-                        (modifiers & GLFW.GLFW_MOD_SHIFT) != 0);
+                this.handler.moveCursorRight(event.hasControlDownWithQuirk(), event.hasShiftDown());
                 return Result.SUCCESS;
             }
             case InputConstants.KEY_UP: {
-                this.handler.moveCursorUp((modifiers & GLFW.GLFW_MOD_CONTROL) != 0,
-                        (modifiers & GLFW.GLFW_MOD_SHIFT) != 0);
+                this.handler.moveCursorUp(event.hasControlDownWithQuirk(), event.hasShiftDown());
                 return Result.SUCCESS;
             }
             case InputConstants.KEY_DOWN: {
-                this.handler.moveCursorDown((modifiers & GLFW.GLFW_MOD_CONTROL) != 0,
-                        (modifiers & GLFW.GLFW_MOD_SHIFT) != 0);
+                this.handler.moveCursorDown(event.hasControlDownWithQuirk(), event.hasShiftDown());
                 return Result.SUCCESS;
             }
             case InputConstants.KEY_DELETE:
@@ -273,11 +268,11 @@ public class BaseTextFieldWidget<W extends BaseTextFieldWidget<W>> extends Abstr
                 this.handler.delete();
                 return Result.SUCCESS;
         }
-        if (new KeyEvent(keyCode, 0, ClientScreenHandler.currentModifiers()).isCopy()) {
+        if (event.isCopy()) {
             // copy marked text
             Minecraft.getInstance().keyboardHandler.setClipboard(this.handler.getSelectedText());
             return Result.SUCCESS;
-        } else if (new KeyEvent(keyCode, 0, ClientScreenHandler.currentModifiers()).isPaste()) {
+        } else if (event.isPaste()) {
             if (this.handler.hasTextMarked()) {
                 this.handler.delete();
             }
@@ -285,18 +280,14 @@ public class BaseTextFieldWidget<W extends BaseTextFieldWidget<W>> extends Abstr
             this.handler.insert(Minecraft.getInstance().keyboardHandler.getClipboard().replace("§", ""),
                     canScrollHorizontally());
             return Result.SUCCESS;
-        } else if (new KeyEvent(keyCode, 0, ClientScreenHandler.currentModifiers()).isCut() &&
-                this.handler.hasTextMarked()) {
-                    // copy and delete copied text
-                    Minecraft.getInstance().keyboardHandler.setClipboard(this.handler.getSelectedText());
-                    this.handler.delete();
-                    return Result.SUCCESS;
-                } else
-            if (new KeyEvent(keyCode, 0, ClientScreenHandler.currentModifiers()).isSelectAll()) {
-                // mark whole text
-                this.handler.markAll();
-                return Result.SUCCESS;
-            }
+        } else if (event.isCut() && this.handler.hasTextMarked()) {
+            Minecraft.getInstance().keyboardHandler.setClipboard(this.handler.getSelectedText());
+            this.handler.delete();
+            return Result.SUCCESS;
+        } else if (event.isSelectAll()) {
+            this.handler.markAll();
+            return Result.SUCCESS;
+        }
         return Result.STOP;
     }
 

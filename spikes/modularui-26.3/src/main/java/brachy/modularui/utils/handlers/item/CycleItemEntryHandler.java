@@ -4,7 +4,10 @@ import brachy.modularui.integration.recipeviewer.entry.item.ItemEntryList;
 import brachy.modularui.integration.recipeviewer.entry.item.ItemStackList;
 
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.transfer.IndexModifier;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
@@ -18,7 +21,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @NullMarked
-public class CycleItemEntryHandler implements IItemHandlerModifiable {
+public class CycleItemEntryHandler implements ResourceHandler<ItemResource>, IndexModifier<ItemResource> {
 
     @Getter
     private final List<ItemEntryList> entries;
@@ -47,18 +50,16 @@ public class CycleItemEntryHandler implements IItemHandlerModifiable {
     }
 
     @Override
-    public int getSlots() {
+    public int size() {
         return entries.size();
     }
 
-    @Override
     public ItemStack getStackInSlot(int slot) {
         List<ItemStack> stackList = getUnwrapped().get(slot);
         return stackList == null || stackList.isEmpty() ? ItemStack.EMPTY :
                 stackList.get(Math.abs((int) (System.currentTimeMillis() / 1000) % stackList.size()));
     }
 
-    @Override
     public void setStackInSlot(int index, ItemStack stack) {
         if (index >= 0 && index < entries.size()) {
             entries.set(index, ItemStackList.of(stack));
@@ -67,22 +68,37 @@ public class CycleItemEntryHandler implements IItemHandlerModifiable {
     }
 
     @Override
-    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-        return stack;
+    public void set(int index, ItemResource resource, int amount) {
+        setStackInSlot(index, resource.toStack(amount));
     }
 
     @Override
-    public ItemStack extractItem(int slot, int amount, boolean simulate) {
-        return ItemStack.EMPTY;
+    public ItemResource getResource(int index) {
+        return ItemResource.of(getStackInSlot(index));
     }
 
     @Override
-    public int getSlotLimit(int slot) {
+    public long getAmountAsLong(int index) {
+        return getStackInSlot(index).getCount();
+    }
+
+    @Override
+    public long getCapacityAsLong(int index, ItemResource resource) {
         return Integer.MAX_VALUE;
     }
 
     @Override
-    public boolean isItemValid(int slot, ItemStack stack) {
+    public boolean isValid(int index, ItemResource resource) {
         return true;
+    }
+
+    @Override
+    public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+        return 0;
+    }
+
+    @Override
+    public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+        return 0;
     }
 }

@@ -118,7 +118,7 @@ public interface Text extends IDrawable {
         if (keys.length == 0) {
             return ModularComponent.empty();
         }
-        ModularComponent main = keys[0].asModular();
+        ModularComponent main = ModularComponent.of(keys[0]);
         for (int i = 1; i < keys.length; i++) {
             main.append(keys[i]);
         }

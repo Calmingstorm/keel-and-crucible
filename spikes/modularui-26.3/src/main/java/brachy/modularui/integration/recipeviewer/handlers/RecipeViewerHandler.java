@@ -1,33 +1,16 @@
 package brachy.modularui.integration.recipeviewer.handlers;
 
-import brachy.modularui.ModularUI;
-import brachy.modularui.integration.jei.handler.JeiScreenHandler;
 import brachy.modularui.integration.recipeviewer.RecipeViewerSlotWidget;
-import brachy.modularui.screen.ScreenWrapper;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Function;
-import java.util.function.Supplier;
-
 public abstract class RecipeViewerHandler {
-
-    private static RecipeViewerHandler current = null;
 
     @NotNull
     public static RecipeViewerHandler getCurrent() {
-        if (current == null) {
-            Supplier<Function<Class<ScreenWrapper>, ? extends RecipeViewerHandler>> supplier;
-            // EMI has no Minecraft 26.1 release; its handler is excluded from the build
-            if (ModularUI.Mods.JEI.isLoaded()) {
-                supplier = () -> JeiScreenHandler::of;
-            } else {
-                supplier = () -> cls -> DUMMY;
-            }
-            current = supplier.get().apply(ScreenWrapper.class);
-        }
-        return current;
+        // Optional recipe viewers are outside the local spike build.
+        return DUMMY;
     }
 
     public abstract void setSearchFocused(boolean focused);

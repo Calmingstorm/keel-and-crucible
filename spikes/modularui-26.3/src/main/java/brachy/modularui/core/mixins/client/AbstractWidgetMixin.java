@@ -24,7 +24,8 @@ public abstract class AbstractWidgetMixin {
     @Inject(method = "extractRenderState",
             at = @At(value = "FIELD",
                      opcode = Opcodes.PUTFIELD,
-                     target = "Lnet/minecraft/client/gui/components/AbstractWidget;isHovered:Z"))
+                     target = "Lnet/minecraft/client/gui/components/AbstractWidget;isHovered:Z",
+                     shift = At.Shift.AFTER))
     public void mui$fixHoveredState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY,
                                     float partialTick, CallbackInfo ci) {
         // fixes buttons being hovered when an overlay element is already hovered

@@ -1,18 +1,17 @@
 package brachy.modularui.utils;
 
-import brachy.modularui.ModularUI;
 import brachy.modularui.api.widget.ResizeDragArea;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-import org.jetbrains.annotations.ApiStatus;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.platform.cursor.CursorType;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFWErrorCallback;
-import org.lwjgl.glfw.GLFWImage;
+import org.lwjgl.sdl.SDLMouse;
 
 import java.awt.image.BufferedImage;
-import java.nio.ByteBuffer;
 
 public class CursorHandler {
 
@@ -30,126 +29,73 @@ public class CursorHandler {
         RESIZE_ALL,
     }
 
-    // the normal pointer cursor
-    private static long CURSOR_NORMAL;
-    // text input cursor
-    // usually I-beam shaped
-    private static long CURSOR_TEXT_INPUT;
-    // "hovering over a clickable object" cursor
-    // usually a pointing finger
-    private static long CURSOR_POINT_HOVERED;
-    // crosshair cursor
-    private static long CURSOR_CROSSHAIR;
-    // "operation not allowed" cursor
-    // usually a circle with a line through it
-    private static long CURSOR_NOT_ALLOWED;
-    // left to right resize cursor
-    private static long CURSOR_RESIZE_HORIZONTAL;
-    // top to down resize cursor
-    private static long CURSOR_RESIZE_VERTICAL;
-    // top right to bottom left resize cursor
-    private static long CURSOR_RESIZE_TR_BL;
-    // top-left to bottom right resize cursor
-    private static long CURSOR_RESIZE_TL_BR;
-    // omnidirectional resize cursor
-    // has arrows up-down and left-right
-    private static long CURSOR_RESIZE_ALL;
+    // Allocate these only once, and only after SDL and the window are initialized.
+    private static final class DiagonalCursors {
 
-    private static long windowHandle;
+        static final CursorType TL_BR = createSafeCursor(SDLMouse.SDL_SYSTEM_CURSOR_NWSE_RESIZE, "modularui_nwse");
+        static final CursorType TR_BL = createSafeCursor(SDLMouse.SDL_SYSTEM_CURSOR_NESW_RESIZE, "modularui_nesw");
+    }
 
     public static void setCursorResizeIcon(@Nullable ResizeDragArea dragArea) {
-        if (dragArea == null) {
-            resetCursorIcon();
-            return;
-        }
-        CursorIcon icon = switch (dragArea) {
+        setCursorIcon(resizeIcon(dragArea));
+    }
+
+    public static void setCursorResizeIcon(GuiGraphicsExtractor graphics, @Nullable ResizeDragArea dragArea) {
+        setCursorIcon(graphics, resizeIcon(dragArea));
+    }
+
+    private static CursorIcon resizeIcon(@Nullable ResizeDragArea dragArea) {
+        if (dragArea == null) return CursorIcon.DEFAULT;
+        return switch (dragArea) {
             case TOP_LEFT, BOTTOM_RIGHT -> CursorIcon.RESIZE_TL_BR;
             case TOP_RIGHT, BOTTOM_LEFT -> CursorIcon.RESIZE_TR_BL;
             case TOP, BOTTOM -> CursorIcon.RESIZE_VERTICAL;
             case RIGHT, LEFT -> CursorIcon.RESIZE_HORIZONTAL;
         };
-        setCursorIcon(icon);
     }
 
     public static void setCursorIcon(CursorIcon cursorIcon) {
-        long icon = switch (cursorIcon) {
-            case DEFAULT -> CURSOR_NORMAL;
-            case TEXT -> CURSOR_TEXT_INPUT;
-            case POINTER -> CURSOR_POINT_HOVERED;
-            case CROSSHAIR -> CURSOR_CROSSHAIR;
-            case RESIZE_HORIZONTAL -> CURSOR_RESIZE_HORIZONTAL;
-            case RESIZE_VERTICAL -> CURSOR_RESIZE_VERTICAL;
-            case RESIZE_TL_BR -> CURSOR_RESIZE_TL_BR;
-            case RESIZE_TR_BL -> CURSOR_RESIZE_TR_BL;
-            case RESIZE_ALL -> CURSOR_RESIZE_ALL;
-            case NOT_ALLOWED -> CURSOR_NOT_ALLOWED;
+        Minecraft.getInstance().getWindow().selectCursor(cursorType(cursorIcon));
+    }
+
+    public static void setCursorIcon(GuiGraphicsExtractor graphics, CursorIcon cursorIcon) {
+        graphics.requestCursor(cursorType(cursorIcon));
+    }
+
+    private static CursorType cursorType(CursorIcon cursorIcon) {
+        return switch (cursorIcon) {
+            case DEFAULT -> CursorType.DEFAULT;
+            case TEXT -> CursorTypes.IBEAM;
+            case POINTER -> CursorTypes.POINTING_HAND;
+            case CROSSHAIR -> CursorTypes.CROSSHAIR;
+            case RESIZE_HORIZONTAL -> CursorTypes.RESIZE_EW;
+            case RESIZE_VERTICAL -> CursorTypes.RESIZE_NS;
+            case RESIZE_TL_BR -> DiagonalCursors.TL_BR;
+            case RESIZE_TR_BL -> DiagonalCursors.TR_BL;
+            case RESIZE_ALL -> CursorTypes.RESIZE_ALL;
+            case NOT_ALLOWED -> CursorTypes.NOT_ALLOWED;
         };
-        GLFW.glfwSetCursor(windowHandle, icon);
     }
 
     public static void resetCursorIcon() {
         setCursorIcon(CursorIcon.DEFAULT);
     }
 
-    public static long createSafeCursor(int shape) {
-        try (GLFWErrorCallback ignored = GLFW.glfwSetErrorCallback(null)) {
-            long cursor = GLFW.glfwCreateStandardCursor(shape);
-            if (cursor == 0L) { // Couldn't load platform-specific default cursors
-                ModularUI.LOGGER.warn(
-                        "GLFW: Failed to create standard cursor shape {}. Falling back to default pointer.",
-                        shape);
-                // TODO: Load custom textures
-                return 0L;
-            }
-            return cursor;
-        }
+    public static CursorType createSafeCursor(int shape, String name) {
+        return CursorType.createStandardCursor(shape, name, CursorType.DEFAULT);
     }
 
-    @ApiStatus.Internal
-    public static void init() {
-        windowHandle = Minecraft.getInstance().getWindow().handle();
-
-        // load platform-specific default cursors (instead of using custom textures)
-
-        // GLFW will switch to the default cursor when 0 is passed into glfwSetCursor
-        CURSOR_NORMAL = createSafeCursor(GLFW.GLFW_ARROW_CURSOR);
-        CURSOR_TEXT_INPUT = createSafeCursor(GLFW.GLFW_IBEAM_CURSOR);
-        CURSOR_CROSSHAIR = createSafeCursor(GLFW.GLFW_CROSSHAIR_CURSOR);
-        CURSOR_POINT_HOVERED = createSafeCursor(GLFW.GLFW_POINTING_HAND_CURSOR);
-        CURSOR_NOT_ALLOWED = createSafeCursor(GLFW.GLFW_NOT_ALLOWED_CURSOR);
-
-        CURSOR_RESIZE_HORIZONTAL = createSafeCursor(GLFW.GLFW_RESIZE_EW_CURSOR);
-        CURSOR_RESIZE_VERTICAL = createSafeCursor(GLFW.GLFW_RESIZE_NS_CURSOR);
-        CURSOR_RESIZE_TR_BL = createSafeCursor(GLFW.GLFW_RESIZE_NESW_CURSOR);
-        CURSOR_RESIZE_TL_BR = createSafeCursor(GLFW.GLFW_RESIZE_NWSE_CURSOR);
-        CURSOR_RESIZE_ALL = createSafeCursor(GLFW.GLFW_RESIZE_ALL_CURSOR);
-    }
-
-    public static GLFWImage readGLImage(BufferedImage img, boolean inverse, boolean transpose) {
-        int width = img.getWidth(), height = img.getHeight();
-        ByteBuffer buffer = ByteBuffer.allocate(4 * width * height);
-
-        int y = inverse ? 0 : height - 1;
-        while (inverse ? y < height : y >= 0) {
+    /** Convert a cursor image to Minecraft's native image format. The caller owns the returned image. */
+    public static NativeImage readCursorImage(BufferedImage img, boolean inverse, boolean transpose) {
+        int width = transpose ? img.getHeight() : img.getWidth();
+        int height = transpose ? img.getWidth() : img.getHeight();
+        NativeImage image = new NativeImage(width, height, false);
+        for (int y = 0; y < height; y++) {
+            int sourceY = inverse ? y : height - 1 - y;
             for (int x = 0; x < width; x++) {
-                int x0, y0;
-                if (transpose) {
-                    x0 = y;
-                    y0 = x;
-                } else {
-                    x0 = x;
-                    y0 = y;
-                }
-                int argb = img.getRGB(x0, y0);
-                buffer.putInt(argb);
+                image.setPixel(x, y, transpose ? img.getRGB(sourceY, x) : img.getRGB(x, sourceY));
             }
-            if (inverse) y++;
-            else y--;
         }
-        buffer.flip();
-
-        GLFWImage image = GLFWImage.malloc();
-        image.width(width).height(height).pixels(buffer);
         return image;
     }
 }

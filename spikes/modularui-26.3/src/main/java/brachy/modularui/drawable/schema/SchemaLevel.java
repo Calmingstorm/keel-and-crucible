@@ -21,13 +21,13 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+import net.minecraft.world.clock.ClockInstance;
 import net.minecraft.world.clock.ClockManager;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
-import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.crafting.RecipeAccess;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ExplosionDamageCalculator;
@@ -38,7 +38,6 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.chunk.DataLayer;
@@ -74,6 +73,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -84,6 +84,29 @@ public class SchemaLevel extends Level implements ISchema {
 
     private static final ResourceKey<Level> LEVEL_ID = ResourceKey.create(Registries.DIMENSION,
             ModularUI.id("fake_level"));
+    private static final AtomicInteger NEXT_ENTITY_ID = new AtomicInteger();
+    private static final ClockInstance NOON = new ClockInstance() {
+
+        @Override
+        public long totalTicks() {
+            return 6000L;
+        }
+
+        @Override
+        public float partialTick() {
+            return 0.0f;
+        }
+
+        @Override
+        public float rate() {
+            return 0.0f;
+        }
+
+        @Override
+        public boolean isPaused() {
+            return true;
+        }
+    };
 
     private final TransientEntitySectionManager<Entity> entityStorage = new TransientEntitySectionManager<>(
             Entity.class, new EntityCallbacks());
@@ -105,7 +128,6 @@ public class SchemaLevel extends Level implements ISchema {
     private final Holder<Biome> biome;
     private final EnvironmentAttributeSystem environmentAttributes;
     private final WorldBorder worldBorder = new WorldBorder();
-    private final FuelValues fuelValues;
     private final DataLayer defaultDataLayer;
 
     public SchemaLevel() {
@@ -125,7 +147,6 @@ public class SchemaLevel extends Level implements ISchema {
                 SharedConstants.MAX_CHAINED_NEIGHBOR_UPDATES);
         this.biome = registryAccess.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.THE_VOID);
         this.environmentAttributes = EnvironmentAttributeSystem.builder().build();
-        this.fuelValues = FuelValues.vanillaBurnTimes(registryAccess, enabledFeatures());
 
         // the argument named "size" is actually the default value.
         // We want all blocks to have max light, so we create a pre-filled light data layer
@@ -203,6 +224,16 @@ public class SchemaLevel extends Level implements ISchema {
 
     public Iterable<Entity> getAllEntities() {
         return this.getEntities().getAll();
+    }
+
+    @Override
+    public int getNextEntityId() {
+        // Since 26.3, Entity delegates allocation to its Level. Base Level always returns zero.
+        int id;
+        do {
+            id = NEXT_ENTITY_ID.incrementAndGet();
+        } while (id == 0 || this.getEntity(id) != null);
+        return id;
     }
 
     public void addEntity(Entity entity) {
@@ -283,11 +314,6 @@ public class SchemaLevel extends Level implements ISchema {
     }
 
     @Override
-    public PotionBrewing potionBrewing() {
-        return SidedAccessHelper.getPotionBrewing();
-    }
-
-    @Override
     public void playSeededSound(@Nullable Entity except, double x, double y, double z, Holder<SoundEvent> sound,
                                 SoundSource source, float volume, float pitch, long seed) {}
 
@@ -352,18 +378,12 @@ public class SchemaLevel extends Level implements ISchema {
 
     @Override
     public ClockManager clockManager() {
-        // always noon
-        return definition -> 6000L;
+        return definition -> NOON;
     }
 
     @Override
     public EnvironmentAttributeSystem environmentAttributes() {
         return environmentAttributes;
-    }
-
-    @Override
-    public FuelValues fuelValues() {
-        return fuelValues;
     }
 
     @Override

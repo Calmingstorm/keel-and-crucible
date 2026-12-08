@@ -14,8 +14,6 @@ import brachy.modularui.theme.SlotTheme;
 import brachy.modularui.theme.WidgetThemeEntry;
 import brachy.modularui.utils.LangUtil;
 import brachy.modularui.utils.MouseData;
-import brachy.modularui.utils.handlers.fluid.EmptyFluidTank;
-import brachy.modularui.utils.handlers.fluid.IMultiTankFluidHandler;
 import brachy.modularui.value.sync.FluidSlotSyncHandler;
 import brachy.modularui.widgets.AbstractFluidDisplayWidget;
 
@@ -23,7 +21,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.IFluidTank;
+import net.neoforged.neoforge.transfer.EmptyResourceHandler;
+import net.neoforged.neoforge.transfer.IndexModifier;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import lombok.Getter;
@@ -58,14 +60,15 @@ public class FluidSlot extends AbstractFluidDisplayWidget<FluidSlot>
     }
 
     protected void addTooltip(RichTooltip tooltip) {
-        IFluidTank fluidTank = getFluidTank();
+        if (this.syncHandler == null) return;
         FluidStack fluid = this.syncHandler.getValue();
+        boolean hasFluid = fluid != null && !fluid.isEmpty();
         boolean phantom = this.syncHandler.phantom();
-        if (fluid != null && !fluid.isEmpty()) {
+        if (hasFluid) {
             tooltip.addLine(fluid.getHoverName()).spaceLine(2);
         }
         if (phantom) {
-            if (fluid != null) {
+            if (hasFluid) {
                 if (this.syncHandler.controlsAmount()) {
                     tooltip.addLine(Text.lang("modularui.fluid.phantom.amount",
                             formatFluidTooltipAmount(fluid.getAmount()), getUnit()));
@@ -73,13 +76,13 @@ public class FluidSlot extends AbstractFluidDisplayWidget<FluidSlot>
             } else {
                 tooltip.addLine(Text.lang("modularui.fluid.empty"));
                 tooltip.addLine(
-                        Text.lang("modularui.fluid.capacity", formatFluidTooltipAmount(fluidTank.getCapacity()),
+                        Text.lang("modularui.fluid.capacity", formatFluidTooltipAmount(getTankCapacity()),
                                 getUnit()));
             }
         } else {
-            if (fluid != null) {
+            if (hasFluid) {
                 tooltip.addLine(Text.lang("modularui.fluid.amount", formatFluidTooltipAmount(fluid.getAmount()),
-                        formatFluidTooltipAmount(fluidTank.getCapacity()), getUnit()));
+                        formatFluidTooltipAmount(getTankCapacity()), getUnit()));
                 addAdditionalFluidInfo(tooltip, fluid);
             } else {
                 tooltip.addLine(Text.lang("modularui.fluid.empty"));
@@ -104,7 +107,7 @@ public class FluidSlot extends AbstractFluidDisplayWidget<FluidSlot>
                 tooltip.addLine(Text.lang("modularui.fluid.controls_info"));
             }
         }
-        if (fluid != null && !fluid.isEmpty()) {
+        if (hasFluid) {
             tooltip.add(LangUtil.getFluidModName(fluid));
         }
     }
@@ -166,13 +169,12 @@ public class FluidSlot extends AbstractFluidDisplayWidget<FluidSlot>
     @NotNull
     @Override
     public Result onMousePressed(int button) {
-        if (!this.syncHandler.canFillSlot() && !this.syncHandler.canDrainSlot()) {
+        if (this.syncHandler == null || !this.syncHandler.canFillSlot() && !this.syncHandler.canDrainSlot()) {
             return Result.ACCEPT;
         }
         ItemStack cursorStack = MCHelper.getPlayer().containerMenu.getCarried();
-        if (this.syncHandler.phantom() ||
-                (!cursorStack.isEmpty() &&
-                        net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(cursorStack).orElse(null) != null)) {
+        // The server resolves the player's carried-item fluid capability before transferring.
+        if (this.syncHandler.phantom() || !cursorStack.isEmpty()) {
             MouseData mouseData = MouseData.create(button);
             this.syncHandler.syncToServer(FluidSlotSyncHandler.SYNC_CLICK, mouseData::writeToPacket);
         }
@@ -181,7 +183,8 @@ public class FluidSlot extends AbstractFluidDisplayWidget<FluidSlot>
 
     @Override
     public boolean onMouseScrolled(double scrollX, double scrollY) {
-        if ((scrollY > 0 && !this.syncHandler.canFillSlot()) || (scrollY < 0 && !this.syncHandler.canDrainSlot())) {
+        if (this.syncHandler == null || scrollY == 0 || (scrollY > 0 && !this.syncHandler.canFillSlot()) ||
+                (scrollY < 0 && !this.syncHandler.canDrainSlot())) {
             return false;
         }
         MouseData mouseData = MouseData.create(scrollY > 0 ? 1 : -1);
@@ -207,15 +210,20 @@ public class FluidSlot extends AbstractFluidDisplayWidget<FluidSlot>
 
     @Override
     public int getCapacity() {
-        return this.alwaysShowFull ? 0 : getFluidTank().getCapacity();
+        return this.alwaysShowFull ? 0 : getTankCapacity();
+    }
+
+    private int getTankCapacity() {
+        return this.syncHandler == null ? 0 : this.syncHandler.fluidTank().getCapacityAsInt(
+                this.syncHandler.tankIndex(), FluidResource.of(getFluidStack()));
     }
 
     public FluidStack getFluidStack() {
         return this.syncHandler == null ? FluidStack.EMPTY : this.syncHandler.getOrDefault(FluidStack.EMPTY);
     }
 
-    public IFluidTank getFluidTank() {
-        return this.syncHandler == null ? EmptyFluidTank.INSTANCE : this.syncHandler.fluidTank();
+    public ResourceHandler<FluidResource> getFluidTank() {
+        return this.syncHandler == null ? EmptyResourceHandler.instance() : this.syncHandler.fluidTank();
     }
 
     /**
@@ -226,12 +234,12 @@ public class FluidSlot extends AbstractFluidDisplayWidget<FluidSlot>
         return this;
     }
 
-    public FluidSlot syncHandler(IFluidTank fluidTank) {
+    public FluidSlot syncHandler(FluidStacksResourceHandler fluidTank) {
         return syncHandler(new FluidSlotSyncHandler(fluidTank));
     }
 
-    public FluidSlot syncHandler(IMultiTankFluidHandler fluidTank, int index) {
-        return syncHandler(new FluidSlotSyncHandler(fluidTank, index));
+    public FluidSlot syncHandler(FluidStacksResourceHandler fluidTank, int index) {
+        return tank(fluidTank, fluidTank::set, index);
     }
 
     public FluidSlot syncHandler(FluidSlotSyncHandler syncHandler) {
@@ -239,12 +247,16 @@ public class FluidSlot extends AbstractFluidDisplayWidget<FluidSlot>
         return this;
     }
 
-    public FluidSlot tank(IFluidTank fluidTank) {
+    public FluidSlot tank(FluidStacksResourceHandler fluidTank) {
         return syncHandler(fluidTank);
     }
 
-    public FluidSlot tank(IMultiTankFluidHandler fluidTank, int index) {
+    public FluidSlot tank(FluidStacksResourceHandler fluidTank, int index) {
         return syncHandler(fluidTank, index);
+    }
+
+    public FluidSlot tank(ResourceHandler<FluidResource> fluidTank, IndexModifier<FluidResource> modifier, int index) {
+        return syncHandler(new FluidSlotSyncHandler(fluidTank, modifier, index));
     }
 
     /* === recipe viewer ghost slot === */
@@ -262,7 +274,8 @@ public class FluidSlot extends AbstractFluidDisplayWidget<FluidSlot>
 
     @Override
     public @Nullable FluidStack castGhostIngredientIfValid(@NotNull Object ingredient) {
-        return areAncestorsEnabled() && this.syncHandler.phantom() && ingredient instanceof FluidStack fluidStack ?
+        return areAncestorsEnabled() && this.syncHandler != null && this.syncHandler.phantom() &&
+                ingredient instanceof FluidStack fluidStack ?
                 fluidStack : null;
     }
 }

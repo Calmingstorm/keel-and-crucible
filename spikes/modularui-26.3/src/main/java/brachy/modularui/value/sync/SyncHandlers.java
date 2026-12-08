@@ -2,8 +2,13 @@ package brachy.modularui.value.sync;
 
 import brachy.modularui.widgets.slot.ModularSlot;
 
-import net.neoforged.neoforge.fluids.IFluidTank;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.transfer.IndexModifier;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.StacksResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
@@ -34,12 +39,22 @@ public class SyncHandlers {
         return new StringSyncValue(getter, setter);
     }
 
-    public static ModularSlot itemSlot(IItemHandlerModifiable inventory, int index) {
+    public static ModularSlot itemSlot(StacksResourceHandler<ItemStack, ItemResource> inventory, int index) {
         return new ModularSlot(inventory, index);
     }
 
-    public static FluidSlotSyncHandler fluidSlot(IFluidTank fluidTank) {
+    public static ModularSlot itemSlot(ResourceHandler<ItemResource> inventory, IndexModifier<ItemResource> modifier,
+                                       int index) {
+        return new ModularSlot(inventory, modifier, index);
+    }
+
+    public static FluidSlotSyncHandler fluidSlot(FluidStacksResourceHandler fluidTank) {
         return new FluidSlotSyncHandler(fluidTank);
+    }
+
+    public static FluidSlotSyncHandler fluidSlot(ResourceHandler<FluidResource> fluidTank,
+                                                  IndexModifier<FluidResource> modifier, int index) {
+        return new FluidSlotSyncHandler(fluidTank, modifier, index);
     }
 
     public static <T extends Enum<T>> EnumSyncValue<T> enumValue(Class<T> clazz, Supplier<T> getter,
