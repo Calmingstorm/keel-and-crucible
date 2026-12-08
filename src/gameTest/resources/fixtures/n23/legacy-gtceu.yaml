@@ -1,0 +1,17 @@
+# Excerpt in the legacy gtceu.yaml format. Omitted keys use defaults; out-of-range values are repaired.
+recipes:
+  generateLowQualityGems: true
+  casingsPerCraft: 99
+machines:
+  ownerOPBypass: 9
+  onlyOwnerGUI: true
+client:
+  bloom:
+    type: DISABLED
+  ui:
+    tooltipPos: VERTICAL
+    defaultUIColor: #D2DCFF
+compat:
+  energy:
+    enableFEConverters: true
+    feToEuRatio: 7

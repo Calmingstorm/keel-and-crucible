@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu;
 
 import com.gregtechceu.gtceu.common.CommonProxy;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.mojang.serialization.Codec;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -20,6 +21,7 @@ public class GTCEu {
             id -> id.getNamespace().equals(MOD_ID) ? id.getPath() : id.toString());
 
     public GTCEu(IEventBus modBus) {
+        ConfigHolder.init();
         CommonProxy.init(modBus);
     }
 

@@ -1,0 +1,66 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+}
+
+group = 'com.keel.crucible'
+version = '3.3.1-kc-n23.1'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+repositories { mavenCentral() }
+
+sourceSets.main.java {
+    exclude '**/integration/jei/**', '**/integration/rei/**', '**/integration/emi/**'
+    exclude '**/integration/embeddium/**', '**/core/mixins/jei/**', '**/core/mixins/rei/**', '**/core/mixins/emi/**'
+    exclude '**/factory/inventory/CuriosHandler.java', '**/test/**'
+}
+
+dependencies {
+    compileOnly 'org.jetbrains:annotations:26.0.1'
+    compileOnly 'com.demonwav.mcdev:annotations:2.0.0'
+    compileOnly 'org.jspecify:jspecify:1.0.0'
+    compileOnly 'org.projectlombok:lombok:1.18.44'
+    annotationProcessor 'org.projectlombok:lombok:1.18.44'
+    // EvalEx is supplied at runtime by this JAR, not transitively or by K&C.
+    jarJar('com.ezylang:EvalEx:3.6.0')
+    compileOnly 'com.ezylang:EvalEx:3.6.0'
+    testRuntimeOnly 'com.ezylang:EvalEx:3.6.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+neoForge {
+    version = rootProject.neo_version
+    addModdingDependenciesTo(sourceSets.test)
+    mods { modularui { sourceSet sourceSets.main } }
+    unitTest {
+        enable()
+        testedMod = mods.named('modularui')
+        loadedMods = [mods.modularui]
+    }
+}
+
+tasks.named('processResources') {
+    inputs.property('version', project.version)
+    filesMatching('META-INF/neoforge.mods.toml') { expand version: project.version }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('test') {
+    useJUnitPlatform()
+    systemProperty 'unit.testing', 'true'
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    dirPermissions { unix('rwxr-xr-x') }
+    filePermissions { unix('rw-r--r--') }
+    from('LICENSE', 'SOURCE-NOTICE.md', 'UPSTREAM-AI-POLICY.md')
+    from('licenses') { into 'licenses' }
+}
+tasks.named('sourcesJar') {
+    from('build.gradle', 'lombok.config')
+}
