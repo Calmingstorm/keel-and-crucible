@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "kc_f07_test",
+  "version": "0.1.0",
+  "name": "K&C F07 disposable render companion",
+  "description": "Local-only fixtures. Not a K&C gameplay mod.",
+  "license": "LGPL-3.0-only",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["net.calmingstorm.kcf07test.Scene", "net.calmingstorm.kcf07test.TintFixture"],
+    "client": ["net.calmingstorm.kcf07test.SceneClient", "net.calmingstorm.kcf07test.TintFixtureClient"]
+  },
+  "depends": { "fabricloader": ">=0.16.14", "minecraft": "1.21.1", "java": ">=21", "gtceu": "*", "fabric-api": "*" }
+}
