@@ -1,0 +1,20 @@
+// Fabric registration of the supported native serializers. LGPL-3.0; see LICENSE.
+package com.gregtechceu.gtceu.common.data;
+
+import com.gregtechceu.gtceu.api.recipe.StrictShapedRecipe;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+
+public final class GTRecipeSerializers {
+
+    public static final FabricRegistrations.Entry<RecipeSerializer<?>, StrictShapedRecipe.Serializer> CRAFTING_SHAPED_STRICT =
+            FabricRegistryBootstrap.REGISTRATIONS.defer(BuiltInRegistries.RECIPE_SERIALIZER,
+                    "crafting_shaped_strict", StrictShapedRecipe.Serializer::new);
+
+    private GTRecipeSerializers() {}
+
+    public static void init() {}
+}

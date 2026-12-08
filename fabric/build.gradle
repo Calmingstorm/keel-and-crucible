@@ -109,6 +109,15 @@ def projectCasings = tasks.register('projectCasings', Exec) {
 sourceSets.main.java.srcDir(projectCasings.map { projectedCasings.get().dir('java') })
 sourceSets.main.resources.srcDir(projectCasings.map { projectedCasings.get().dir('resources') })
 
+def recipeProjection = layout.buildDirectory.dir('generated/f08-recipes')
+def projectRecipes = tasks.register('projectRecipes', Exec) {
+    outputs.dir recipeProjection
+    outputs.upToDateWhen { false } // Keep the native source and owned replacements hash-checked.
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/f08-recipes.json',
+            '--out', recipeProjection.get().asFile
+}
+sourceSets.main.java.srcDir(projectRecipes.map { recipeProjection.get().dir('java') })
+
 def projectedTags = layout.buildDirectory.dir('generated/f08-tags')
 def projectTags = tasks.register('projectTags', Exec) {
     outputs.dir projectedTags

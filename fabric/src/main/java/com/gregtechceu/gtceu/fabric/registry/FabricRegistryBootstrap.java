@@ -5,9 +5,11 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.common.data.GTCasingBlocks;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTParticleTypes;
+import com.gregtechceu.gtceu.common.data.GTRecipeSerializers;
 import com.gregtechceu.gtceu.common.data.GTValueProviderTypes;
 import com.gregtechceu.gtceu.common.data.loot.GTLootConditions;
 import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
+import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 import com.gregtechceu.gtceu.fabric.GTFabric;
 
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
@@ -40,6 +42,8 @@ public final class FabricRegistryBootstrap {
         GTParticleTypes.init();
         GTValueProviderTypes.init();
         GTLootConditions.init();
+        GTIngredientTypes.init();
+        GTRecipeSerializers.init();
         REGISTRATIONS.registerAll();
     }
 
