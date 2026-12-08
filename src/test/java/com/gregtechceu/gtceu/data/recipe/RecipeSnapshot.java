@@ -194,6 +194,7 @@ public final class RecipeSnapshot {
             json.addProperty("overrideCharge", transfer.isOverrideCharge());
         }
         if (recipe instanceof AbstractCookingRecipe cooking) {
+            json.addProperty("category", cooking.category().name());
             json.addProperty("cookingTime", cooking.getCookingTime());
             json.addProperty("experience", cooking.getExperience());
         }

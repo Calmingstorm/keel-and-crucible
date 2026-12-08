@@ -6,8 +6,10 @@ import com.gregtechceu.gtceu.common.recipe.type.EquipmentFoundryRecipe;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -67,6 +69,24 @@ public class RecipeSnapshotTest {
             helper.assertTrue(payload.has(field) && !payload.get(field).isJsonNull(),
                     "The snapshot of " + recipe.getId() + " lacks its " + field);
         }
+        helper.succeed();
+    }
+    @GameTest(template = "empty")
+    public static void cookingCategoryChangesTheSnapshot(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var registries = level.registryAccess();
+        var smelting = level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING).stream()
+                .filter(recipe -> GTCEu.MOD_ID.equals(recipe.getId().getNamespace()))
+                .findFirst();
+        helper.assertTrue(smelting.isPresent(), "No GregTech smelting recipe to snapshot");
+        var recipe = smelting.get();
+        var other = recipe.category() == CookingBookCategory.MISC ? CookingBookCategory.BLOCKS :
+                CookingBookCategory.MISC;
+        var changed = new SmeltingRecipe(recipe.getId(), recipe.getGroup(), other, recipe.getIngredients().get(0),
+                recipe.getResultItem(registries), recipe.getExperience(), recipe.getCookingTime());
+        helper.assertFalse(RecipeSnapshot.payload(recipe, registries).equals(RecipeSnapshot.payload(changed, registries)),
+                "Changing only the recipe-book category (" + recipe.category() + " -> " + other +
+                        ") left the snapshot the same");
         helper.succeed();
     }
 }
