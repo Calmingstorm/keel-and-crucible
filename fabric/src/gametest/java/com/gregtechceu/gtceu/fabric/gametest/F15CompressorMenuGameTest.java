@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.fabric.gametest;
 
 import com.gregtechceu.gtceu.common.blockentity.SteamCompressorBlockEntity;
-import com.gregtechceu.gtceu.fabric.registry.FabricSteamCompressor;
+import com.gregtechceu.gtceu.common.block.SteamCompressorBlock;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
@@ -35,7 +35,9 @@ public final class F15CompressorMenuGameTest implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void realCompressorOpens(GameTestHelper test) {
-        var pos = place(test, new BlockPos(1, 2, 1), FabricSteamCompressor.BLOCK.get());
+        var block = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("gtceu", "lp_steam_compressor"));
+        test.assertTrue(block instanceof SteamCompressorBlock, "Expected the registered Bronze Steam Compressor");
+        var pos = place(test, new BlockPos(1, 2, 1), block);
         try (var client = new DetachedPeer(test, profile(), pos, false)) {
             use(test, pos, client.player);
             test.assertTrue(client.player.containerMenu == client.player.inventoryMenu,

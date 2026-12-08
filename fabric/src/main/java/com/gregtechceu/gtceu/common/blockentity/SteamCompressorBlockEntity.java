@@ -80,7 +80,8 @@ public final class SteamCompressorBlockEntity extends CompressorBlockEntity impl
         boolean client = data.getLevel().isClientSide;
         IItemHandlerModifiable input = client ? new ItemStackHandler(1) : new TransactionalMenuSlot(inputInventory(), 0, true);
         IItemHandlerModifiable output = client ? new ItemStackHandler(1) : new TransactionalMenuSlot(outputInventory(), 0, false);
-        return SteamCompressorPanel.build(syncManager, input, output, new DoubleSyncValue(this::progressFraction),
+        return SteamCompressorPanel.build(definition().id(), getBlockState().getBlock().getName(), syncManager,
+                input, output, new DoubleSyncValue(this::progressFraction),
                 new IntSyncValue(steam::getFluidAmount), TANK_CAPACITY_MB);
     }
 

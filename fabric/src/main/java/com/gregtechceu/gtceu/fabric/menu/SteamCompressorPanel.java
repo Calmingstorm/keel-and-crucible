@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.fabric.menu;
 
 import com.gregtechceu.gtceu.fabric.GTFabric;
-import com.gregtechceu.gtceu.fabric.registry.FabricSteamCompressor;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -37,14 +36,14 @@ public final class SteamCompressorPanel {
 
     private SteamCompressorPanel() {}
 
-    public static ModularPanel<?> build(PanelSyncManager sync, IItemHandlerModifiable input,
+    public static ModularPanel<?> build(ResourceLocation id, Component title, PanelSyncManager sync, IItemHandlerModifiable input,
                                         IItemHandlerModifiable output, DoubleSyncValue progress, IntSyncValue steam,
                                         int steamCapacity) {
         sync.syncValue("progress", 0, progress);
         sync.syncValue("steamTank", 0, steam);
-        var panel = ModularPanel.defaultPanel(FabricSteamCompressor.ID, 176, 166);
+        var panel = ModularPanel.defaultPanel(id.getPath(), 176, 166);
         panel.background(BACKGROUND);
-        panel.child(Text.of(FabricSteamCompressor.BLOCK.get().getName()).asWidget().left(8).top(8));
+        panel.child(Text.of(title).asWidget().left(8).top(8));
         panel.child(slot(sync, "import", input, true, INPUT_OVERLAY).pos(53, 35));
         panel.child(new ProgressWidget().value(progress).size(20, 20)
                 .texture(PROGRESS, ProgressDrawable.Direction.RIGHT).pos(78, 34));
