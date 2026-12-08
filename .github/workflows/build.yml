@@ -35,6 +35,7 @@ jobs:
           ./gradlew --no-daemon --no-build-cache clean build spotlessCheck stageReleaseJar
           python3 tools/check-release.py build/release/*.jar
           python3 tools/check-reobf.py build/release/*.jar build/libs/*-dev.jar
+          python3 tools/test-check-reobf.py
           python3 tools/test-sound-subtitles.py build/release/*.jar
           cp build/release/*.jar "$RUNNER_TEMP/first.jar"
       - name: GameTests and live recipe determinism (two clean JVMs)

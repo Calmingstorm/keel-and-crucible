@@ -29,7 +29,10 @@ names is still an override in the release jar's production names. AutoRenamingTo
 on every processor and once renamed half of a method family on a loaded CI runner; CI runs the check after both
 release builds. It also checks interface methods that a class implements with a method it inherits, such as a
 block entity's `getBlockPos()`, which the renamer renames only in the superclass; a default method that forwards to
-the inherited method passes, read from its bytecode.
+the inherited method passes, read from its bytecode: it must call the inherited method's production name with
+`invokevirtual`, its cast and the call's class must each be the implementing class or one of its superclasses, and the
+method must resolve from the call's class upward in production names, as the JVM resolves it.
+`tools/test-check-reobf.py` pins that rule on fixtures compiled by `javac`.
 
 The Gradle wrapper verifies the distribution ZIP. ModularUI is resolved from its timestamped Maven coordinate
 (build 25 of `modularui-mc1.20.1`), not whichever binary `3.3.1-SNAPSHOT` currently names, and MixinExtras is
