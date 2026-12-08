@@ -14,6 +14,10 @@ Based on GregTech CEu Modern's `1.21` branch at
 [`2918b17`](https://github.com/GregTechCEu/GregTech-Modern/commit/2918b1729a102b207d56013a15571e22e600a433)
 (2026-11-22, version 8.0.0). Keel & Crucible's changes, newest first:
 
+- 2026-12-07: `8.0.0-kc.5` releases the fix below; the jar is now `keel-and-crucible-neoforge-1.21.1-<version>.jar`,
+  and the same changes ship for Minecraft Forge 1.20.1 from the `mc/1.20.1` branch.
+- 2026-12-07: GregTech's generated furnace recipes cover materials that other mods add again. GregTech registers
+  an addon material's items under the addon's namespace, and the furnace fix had kept only `gtceu` items.
 - 2026-11-24: `8.0.0-kc.4` releases the fix below.
 - 2026-11-24: GregTech's generated recipes are the same on every boot: recycling yields and durations,
   and the concrete solidifier's output (light concrete), no longer depend on iteration order. CI compares

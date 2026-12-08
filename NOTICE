@@ -1,4 +1,4 @@
-Keel & Crucible 8.0.0-kc.4
+Keel & Crucible 8.0.0-kc.5
 ===========================
 
 Keel & Crucible is an independent fork of GregTech CEu Modern by the
@@ -47,6 +47,11 @@ each ingredient's materials are counted once, equal amounts are ordered by
 registry ID, and the concrete solidifier always casts light concrete; CI
 compares the live recipes of two fresh JVMs (fork PR #9).
 2026-11-24: Bumped to 8.0.0-kc.4.
+2026-12-07: Restored GregTech's generated furnace recipes for materials that
+other mods add: GregTech registers an addon material's items under the
+addon's namespace, and the kc.2 furnace fix had kept only `gtceu` items.
+2026-12-07: Bumped to 8.0.0-kc.5; the jar is now named
+keel-and-crucible-neoforge-1.21.1-<version>.jar, beside the Forge 1.20.1 line.
 
 Embedded third-party libraries
 ------------------------------
