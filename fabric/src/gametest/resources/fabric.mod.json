@@ -31,7 +31,10 @@
       "com.gregtechceu.gtceu.fabric.gametest.ScopedTagGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.StaticRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.TagRemovalGameTest",
-      "com.gregtechceu.gtceu.fabric.gametest.WorldgenRegistrationGameTest"
+      "com.gregtechceu.gtceu.fabric.gametest.WorldgenRegistrationGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.FluidAreaRotorProjectionGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.MonitorFusionProjectionGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.TankBoilerProjectionGameTest"
     ]
   },
   "depends": {

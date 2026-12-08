@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 
 EXPECTED = {
     'bootstrapgametest.commoninit',
+    'bootstrapgametest.machinedetailsnapshotisolation',
     'bootstrapgametest.rendersnapshotisolation',
     'bootstrapgametest.requiredresourceinjection',
     'bootstrapgametest.widenedcraftinginput',
@@ -46,6 +47,10 @@ EXPECTED = {
     'reciperegistrationgametest.machinerecipecontentcodecs',
     'reciperegistrationgametest.rangedingredientdispatch',
     'reciperegistrationgametest.strictshapeddispatch',
+    'fluidarearotorprojectiongametest.fluidareaprojection',
+    'fluidarearotorprojectiongametest.rotorholderprojection',
+    'monitorfusionprojectiongametest.fusionprojection',
+    'monitorfusionprojectiongametest.monitorprojection',
     'registrationgametest.keyedvanillaentries',
     'registrationgametest.productionholdersandfactories',
     'registrationgametest.rejectsinvalidplan',
@@ -57,6 +62,8 @@ EXPECTED = {
     'worldgenregistrationgametest.boundfeaturedispatch',
     'worldgenregistrationgametest.boundplacementdispatch',
     'worldgenregistrationgametest.nativerawoilworldgendata',
+    'tankboilerprojectiongametest.boilerrelativefireboxlayer',
+    'tankboilerprojectiongametest.tankwindowandlongamounts',
 }
 
 

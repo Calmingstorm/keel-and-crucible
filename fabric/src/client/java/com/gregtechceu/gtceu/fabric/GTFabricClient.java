@@ -2,6 +2,9 @@ package com.gregtechceu.gtceu.fabric;
 
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.fabric.client.model.GTModelLoading;
+import com.gregtechceu.gtceu.fabric.client.render.ber.GTBlockEntityRenderers;
+import com.gregtechceu.gtceu.fabric.client.render.bloom.GTBloom;
+import com.gregtechceu.gtceu.fabric.client.render.item.GTItemModels;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
@@ -22,6 +25,9 @@ public final class GTFabricClient implements ClientModInitializer {
         PotionFluidRendering.register();
         MaterialFluidRendering.register();
         LaserPipeRendering.register();
+        GTBlockEntityRenderers.install();
+        GTBloom.install();
+        GTItemModels.register();
         GTFabric.LOGGER.info("Keel & Crucible Fabric client bootstrap");
     }
 

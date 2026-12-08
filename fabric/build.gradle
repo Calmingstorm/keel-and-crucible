@@ -232,6 +232,26 @@ tasks.named('processResources') {
     }
 }
 
+// 1.21.1 EffectInstance accepts only minecraft: program names, unlike NeoForge.
+// Keep the K&C shader bodies and give their programs collision-resistant names.
+tasks.named('processClientResources') {
+    from('../src/main/resources/assets/gtceu/shaders') {
+        include 'post/bloom_*.json', 'core/rendertype_bloom.*'
+        into 'assets/gtceu/shaders'
+        filesMatching('post/*.json') {
+            filter { line -> line.replace('"gtceu:', '"kc_fabric_bloom_') }
+        }
+    }
+    from('../src/main/resources/assets/gtceu/shaders/program') {
+        include '*.json', '*.fsh', '*.vsh'
+        into 'assets/minecraft/shaders/program'
+        rename { 'kc_fabric_bloom_' + it }
+        filesMatching('*.json') {
+            filter { line -> line.replace('"gtceu:', '"kc_fabric_bloom_') }
+        }
+    }
+}
+
 tasks.withType(AbstractArchiveTask).configureEach {
     preserveFileTimestamps = false
     reproducibleFileOrder = true
