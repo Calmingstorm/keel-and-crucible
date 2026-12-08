@@ -82,6 +82,26 @@ ModularUI with the exact supported mod version can replace the nested library.
 Other ports or versions with the same mod ID are not compatible. This row
 does not activate K&C machine screens or ModularUI's optional integrations.
 
+## N20: external native transfers
+
+The 26.3 bridge wraps NeoForge's item, fluid and FE capabilities. A block endpoint
+is tied to a receiving face and to its owner's lifetime. The cache re-queries
+after native invalidation; providers must call `invalidateCapabilities` when
+handler identity or sided exposure changes. Regular amount changes do not
+invalidate the cache. Endpoint keys and handler identity prevent self-moves,
+including across two faces of one block. K&C-owned wrappers over a shared
+store must share an explicit endpoint key; opaque third-party aliases cannot
+be inferred across different blocks.
+
+All moves participate in the caller's transaction. The existing N07 tank
+uses the fluid bridge for its held bucket; the slot and tank publish only at
+the root, after the separate energy debit succeeded. The generalized item
+and FE cases use test fixtures, not new machine or item registrations. The
+converter guard hides a disabled endpoint and fences a previously resolved
+handle. Raw FE is independent of that guard. No automatic EU-packet conversion
+is claimed: a partial packet remainder cannot safely live in a capability
+cache that may be invalidated.
+
 ## N10a: registry foundation slice
 
 The material registry closes to new entries, verifies the live declarations,

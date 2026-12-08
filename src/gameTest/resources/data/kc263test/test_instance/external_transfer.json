@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "kc263test:external_transfer",
+  "max_ticks": 40,
+  "structure": "minecraft:empty"
+}
