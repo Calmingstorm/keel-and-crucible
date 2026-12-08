@@ -70,6 +70,7 @@ public final class RubberWood {
         if (FMLEnvironment.getDist().isClient() && DatagenModLoader.isRunningDataGen()) {
             MachineModelLoader.configureDatagen(registrate);
             RubberWoodModels.configurePipeCores(registrate);
+            RubberWoodModels.configureTransferTank(registrate);
             RubberWoodModels.configure(planks, wallSign, wall, standing, item);
         }
         sign = item.build().register();
