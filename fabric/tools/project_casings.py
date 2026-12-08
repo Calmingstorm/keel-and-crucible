@@ -90,17 +90,17 @@ def derive(repo):
 
     # Until the rest of GTBlocks/Machines/material generators land, preserve the
     # native order and requiredness of the admitted members, not absent holders.
-    admitted = {f'gtceu:{path}' for path in paths} | {
-        '#gtceu:mineable/pickaxe_or_wrench', 'gtceu:lv_1a_energy_converter',
-    }
+    admitted = {f'gtceu:{path}' for path in paths} | {'#gtceu:mineable/pickaxe_or_wrench'}
     for name in TAG_PATHS:
         tag = json.loads(native(GENERATED + name))
         if set(tag) != {'values'} or not all(isinstance(v, str) for v in tag['values']):
             raise Reject(f'Unreviewed native mining tag format: {name}')
         tag['values'] = [value for value in tag['values'] if value in admitted]
         if name == 'data/gtceu/tags/block/mineable/pickaxe_or_wrench.json':
-            # The machine is registered in the K15 slice, not among the projected GTBlocks casings.
-            tag['values'].append('gtceu:lp_steam_compressor')
+            # Native adds these machine memberships dynamically, after the casing declarations.
+            tag['values'].extend(('gtceu:lp_steam_compressor', 'gtceu:lv_1a_energy_converter'))
+        if name == 'data/c/tags/block/mineable/wrench.json':
+            tag['values'].append('gtceu:lv_1a_energy_converter')
         result['resources/' + name] = as_json(tag)
 
     # Keep the complete native locale so subsequent content does not have to
