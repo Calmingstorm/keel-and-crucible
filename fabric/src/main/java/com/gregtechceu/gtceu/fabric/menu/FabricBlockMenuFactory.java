@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.fabric.menu;
 
 import com.gregtechceu.gtceu.fabric.GTFabric;
+import com.gregtechceu.gtceu.fabric.gameplay.FabricMachineGameplay;
 import com.gregtechceu.gtceu.fabric.network.GTFabricNetwork;
 
 import net.minecraft.core.BlockPos;
@@ -58,7 +59,8 @@ public final class FabricBlockMenuFactory extends AbstractUIFactory<PosGuiData> 
         return data.getSquaredDistance(player) <= UISettings.DEFAULT_INTERACT_RANGE * UISettings.DEFAULT_INTERACT_RANGE
                 && !data.target.isRemoved() && data.target.getLevel() == data.getLevel()
                 && data.getLevel().hasChunkAt(data.getBlockPos()) && data.getBlockEntity() == data.target
-                && (serverPlayer == null || getGuiHolder(data).canUseMenu(serverPlayer));
+                && (serverPlayer == null || FabricMachineGameplay.canOpen(serverPlayer, data.target)
+                        && getGuiHolder(data).canUseMenu(serverPlayer));
     }
 
     @Override
