@@ -30,5 +30,19 @@ side = "BOTH"
 [[accessTransformers]]
 file = "META-INF/accesstransformer.cfg"
 
+[[dependencies.gtceu]]
+modId = "configuration"
+type = "required"
+versionRange = "[4.1.5,4.2)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.gtceu]]
+modId = "modularui"
+type = "required"
+versionRange = "[3.3.1-kc-n23.1]"
+ordering = "NONE"
+side = "BOTH"
+
 [[mixins]]
 config = "gtceu.26.3.mixins.json"
