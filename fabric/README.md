@@ -7,7 +7,7 @@ cd fabric
 ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyGameTests
 ```
 
-On the campaign host, check for at least 8 GiB available and run the command under the lane's JVM lock. The remapped artifact is `build/libs/keel-and-crucible-fabric-1.21.1-8.0.0-kc.4.jar` (`gtceu`). `build/devlibs/` is named development output, not for installation. `verifyGameTests` runs the dedicated test server and validates `build/gametest.xml`; a zero exit with a missing or empty report is not a pass. The Fabric PR job runs this command on in-repo PRs to `fabric/1.21.1`.
+On the campaign host, check for at least 8 GiB available and run the command under the lane's JVM lock. The remapped artifact is `build/libs/keel-and-crucible-fabric-1.21.1-8.0.0-kc.4.jar` (`gtceu`). `build/devlibs/` is named development output, not for installation. `verifyGameTests` runs the dedicated test server and validates both its discovery manifest and `build/gametest.xml`; a zero exit with a missing or incomplete report is not a pass. The Fabric PR job runs this command on in-repo PRs to `fabric/1.21.1`. See [GameTest parity](gametest/README.md) for the distinction between the default harness pilot and the canonical gate.
 
 ## Projection and loader boundaries
 
