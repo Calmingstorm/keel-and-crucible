@@ -188,7 +188,7 @@ def check_material_storage_assets(jar, root, lang):
         "c/tags/block/storage_blocks/bismuth": {block},
         "c/tags/item/storage_blocks": {block},
         "c/tags/item/storage_blocks/bismuth": {block},
-        "minecraft/tags/block/mineable/pickaxe": {block, "gtceu:lv_electric_furnace"},
+        "minecraft/tags/block/mineable/pickaxe": {block, "gtceu:lv_electric_furnace", "gtceu:lv_electrolyzer"},
         "neoforge/tags/block/needs_wood_tool": {block},
     }.items():
         payload = document(jar, f"data/{tag}.json")

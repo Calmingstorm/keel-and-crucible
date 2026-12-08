@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.common.block.ElectricFurnaceBlock;
 import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
@@ -58,6 +59,7 @@ public final class CommonProxy {
         ElementMaterials.register();
         GTDataComponents.init(modBus);
         GTCreativeModeTabs.init();
+        GTMachines.register(modBus);
         GTItems.init();
 
         // Keep the accepted slices active until their original owners migrate.
@@ -65,7 +67,8 @@ public final class CommonProxy {
         ItemPipeRegistration.register(modBus);
         TransferTankBlock.register(modBus);
         REGISTRATE.addDataGenerator(ProviderType.BLOCK_TAGS, provider -> provider.tag(BlockTags.MINEABLE_WITH_PICKAXE)
-                .add(ResourceKey.create(Registries.BLOCK, ElectricFurnaceBlock.ID)));
+                .add(ResourceKey.create(Registries.BLOCK, ElectricFurnaceBlock.ID))
+                .add(GTMachines.LV_ELECTROLYZER_BLOCK.getKey()));
         GTRecipeSnapshot.register(NeoForge.EVENT_BUS);
         modBus.addListener(CommonProxy::commonSetup);
     }
