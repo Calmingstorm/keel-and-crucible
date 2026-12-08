@@ -128,7 +128,7 @@ final class FurnaceRecipeGameTests {
         var key = ResourceKey.create(Registries.RECIPE, GTCEu.id(id));
         helper.assertTrue(matches.equals(List.of(key)), "expected only " + id + " for " + itemId(input) + ", got " + matches);
         var recipe = (AbstractCookingRecipe) level.recipeAccess().byKey(key).orElseThrow().value();
-        helper.assertTrue(ItemStack.matches(recipe.result().create(), result) && recipe.cookingTime() == 200
+        helper.assertTrue(ItemStack.matches(recipe.assemble(new SingleRecipeInput(input)), result) && recipe.cookingTime() == 200
                 && recipe.experience() == experience, "wrong result, duration or XP for " + id);
     }
 
