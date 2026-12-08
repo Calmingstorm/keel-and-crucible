@@ -211,6 +211,15 @@ def projectComponents = tasks.register('projectComponents', Exec) {
 }
 sourceSets.main.java.srcDir(projectComponents.map { projectedComponents.get().dir('java') })
 
+def projectedMachines = layout.buildDirectory.dir('projection-machines')
+def projectMachines = tasks.register('projectMachines', Exec) {
+    outputs.dir projectedMachines
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_machines.py', '--out', projectedMachines.get().asFile
+}
+sourceSets.main.java.srcDir(projectMachines.map { projectedMachines.get().dir('java') })
+sourceSets.main.resources.srcDir(projectMachines.map { projectedMachines.get().dir('resources') })
+
 def projectedWorldgen = layout.buildDirectory.dir('projection-worldgen')
 def projectWorldgen = tasks.register('projectWorldgen', Exec) {
     outputs.dir projectedWorldgen

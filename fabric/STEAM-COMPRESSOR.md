@@ -25,9 +25,9 @@ This is an **automation slice**, not a survival progression port. The native
 crafting recipe needs small bronze fluid pipes that are not registered on Fabric;
 the native steam boiler and ModularUI machine panel are not part of this change.
 Place the block via its item or commands and use Fabric Transfer automation. The
-rear vent is fixed relative to the front in this slice. The native
-`gtceu:machine` definition registry is deferred until the definition lifecycle is
-available, rather than registering a placeholder. Only deterministic recipes with
+rear vent is fixed relative to the front in this slice. The
+[projected machine definition](MACHINE-PROJECTION.md) owns its real registry
+bindings, native all-axis facing, and the rear vent model selector. Only deterministic recipes with
 one item input, one item output, and one LV-or-lower per-tick EU input used as steam
 are supported. Recipes with other capability IO, conditions, chances or parallel
 processing are not run by this block.

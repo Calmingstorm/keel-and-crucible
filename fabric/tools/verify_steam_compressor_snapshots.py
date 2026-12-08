@@ -9,6 +9,7 @@ from project import Reject
 
 MACHINE = 'gtceu:lp_steam_compressor'
 ENTRIES = {
+    'gtceu:machine': {MACHINE},
     'minecraft:block': {MACHINE},
     'minecraft:block_entity_type': {MACHINE},
     'minecraft:item': {MACHINE, 'gtceu:steam_bucket'},

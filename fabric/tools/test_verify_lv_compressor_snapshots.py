@@ -12,10 +12,9 @@ from verify_lv_compressor_snapshots import BLOCK, ENTRIES, MACHINE, MACHINE_REGI
 def run_fixture(loader):
     run = {}
     for phase, reload_count in PHASES.items():
-        entries = ENTRIES | ({MACHINE_REGISTRY: MACHINE} if loader == 'neoforge' else {})
         registries = {registry: {'entries': [{'id': key, 'bound': True, 'raw_id': 20 if loader == 'fabric' else 100}],
                                  'tags': {}}
-                      for registry, key in entries.items()}
+                      for registry, key in ENTRIES.items()}
         for _, tag in TAGS:
             registries[BLOCK]['tags'][tag] = [MACHINE] if loader == 'fabric' else ['gtceu:mv_compressor', MACHINE]
         run[phase] = {'schema': 1, 'loader': loader, 'phase': phase, 'reload_count': reload_count, 'run_id': loader,
@@ -44,10 +43,11 @@ class LvCompressorSnapshotsTest(unittest.TestCase):
             f'fabric/restored/{BLOCK}/minecraft:mineable/pickaxe: expected 0 occurrence(s) of {MACHINE}, got 1',
         ])
 
-    def test_native_definition_must_be_real(self):
-        run = run_fixture('neoforge')
-        run['restored']['registries'].pop(MACHINE_REGISTRY)
-        self.assertEqual(verify_run(run, 'neoforge'), [f'neoforge/restored/{MACHINE_REGISTRY}: missing bound {MACHINE}'])
+    def test_each_loader_requires_a_bound_definition(self):
+        for loader in ('fabric', 'neoforge'):
+            run = run_fixture(loader)
+            run['restored']['registries'].pop(MACHINE_REGISTRY)
+            self.assertEqual(verify_run(run, loader), [f'{loader}/restored/{MACHINE_REGISTRY}: missing bound {MACHINE}'])
 
     def test_cli_statuses_and_same_jvm_requirement(self):
         with TemporaryDirectory() as directory:
