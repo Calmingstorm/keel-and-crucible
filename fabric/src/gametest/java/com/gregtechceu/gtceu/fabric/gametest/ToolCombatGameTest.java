@@ -13,8 +13,16 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.stats.Stat;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -28,6 +36,10 @@ import net.minecraft.world.item.ShieldItem;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.level.GameType;
+
+import com.mojang.authlib.GameProfile;
+
+import java.util.UUID;
 
 /** The Fabric registry has no material tool implementation yet; these are test-only items. */
 public final class ToolCombatGameTest implements ModInitializer, FabricGameTest {
@@ -99,19 +111,19 @@ public final class ToolCombatGameTest implements ModInitializer, FabricGameTest 
     public void gtWearBreaksPastStackLimitNotAtIt(GameTestHelper test) {
         var stack = new ItemStack(tool);
         stack.set(DataComponents.MAX_DAMAGE, 3);
-        var player = GameTestPlayers.makeMockSurvivalServerPlayer(test);
+        var player = new BreakProbePlayer(test);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-        var brokenStat = Stats.ITEM_BROKEN.get(tool);
-        int priorBreaks = player.getStats().getValue(brokenStat);
 
         GTToolDamage.damage(stack, player, 2);
         test.assertTrue(stack.getDamageValue() == 2, "Requested wear was not applied exactly once");
         GTToolDamage.damage(stack, player, 1);
         test.assertTrue(!stack.isEmpty() && stack.getDamageValue() == 3 &&
-                player.getStats().getValue(brokenStat) == priorBreaks, "The tool broke when wear merely reached max");
+                player.statAwards == 0 && player.breakNotifications == 0, "The tool broke when wear merely reached max");
         GTToolDamage.damage(stack, player, 1);
-        test.assertTrue(player.getMainHandItem().isEmpty() && player.getStats().getValue(brokenStat) == priorBreaks + 1,
-                "GT tool did not break once after passing its stack-specific maximum");
+        test.assertTrue(player.getMainHandItem().isEmpty(), "GT tool was not consumed after passing its maximum");
+        test.assertTrue(player.statAwards == 1, "Expected one ITEM_BROKEN award for the GT tool");
+        test.assertTrue(player.breakNotifications == 1 && player.sawToolBeforeShrink,
+                "Expected one main-hand break notification before the GT stack was consumed");
 
         var vanilla = new ItemStack(Items.IRON_PICKAXE);
         vanilla.setDamageValue(vanilla.getMaxDamage() - 1);
@@ -184,6 +196,45 @@ public final class ToolCombatGameTest implements ModInitializer, FabricGameTest 
 
     private static int calls(ItemStack stack) {
         return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getInt("calls");
+    }
+
+    /** Observe side effects directly; the dedicated GameTest server does not persist player stats. */
+    private static final class BreakProbePlayer extends ServerPlayer {
+
+        private int statAwards;
+        private int breakNotifications;
+        private boolean sawToolBeforeShrink;
+
+        private BreakProbePlayer(GameTestHelper test) {
+            this(test, CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "f13-tool-test"), false));
+        }
+
+        private BreakProbePlayer(GameTestHelper test, CommonListenerCookie cookie) {
+            super(test.getLevel().getServer(), test.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+            connection = new ServerGamePacketListenerImpl(test.getLevel().getServer(),
+                    new Connection(PacketFlow.SERVERBOUND), this, cookie) {
+
+                @Override
+                public void send(Packet<?> packet, PacketSendListener listener) {}
+            };
+            setGameMode(GameType.SURVIVAL);
+            setPos(test.absolutePos(new BlockPos(1, 2, 1)).getCenter());
+        }
+
+        @Override
+        public void awardStat(Stat<?> stat, int amount) {
+            if (stat.equals(Stats.ITEM_BROKEN.get(tool))) statAwards += amount;
+            super.awardStat(stat, amount);
+        }
+
+        @Override
+        public void onEquippedItemBroken(Item item, EquipmentSlot slot) {
+            if (item == tool && slot == EquipmentSlot.MAINHAND) {
+                breakNotifications++;
+                sawToolBeforeShrink = getMainHandItem().is(tool);
+            }
+            super.onEquippedItemBroken(item, slot);
+        }
     }
 
     private static final class CombatProbe extends Item implements ShieldDisableItem {

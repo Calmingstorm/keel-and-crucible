@@ -113,8 +113,9 @@ public final class AreaMiningGameTest implements FabricGameTest, ModInitializer 
         test.assertBlockPresent(Blocks.OAK_PLANKS, LAST);
 
         row(test);
-        player.setYRot(180);
-        player.yRotO = 180;
+        // Aim at a different block and move the center outside the player's ray range. Invoking
+        // the final game-mode operation directly still breaks that center; the sweep must not.
+        player.setPos(player.getX(), player.getY(), player.getZ() - 12);
         test.assertTrue(player.gameMode.destroyBlock(center), "Primary without a matching hit failed");
         assertCasings(test, FIRST, LAST);
         test.succeed();
