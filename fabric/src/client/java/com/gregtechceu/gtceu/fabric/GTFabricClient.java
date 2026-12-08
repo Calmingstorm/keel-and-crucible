@@ -18,6 +18,7 @@ public final class GTFabricClient implements ClientModInitializer {
             ColorProviderRegistry.ITEM.register((stack, layer) -> item.material.getLayerARGB(layer), item);
         }
         PotionFluidRendering.register();
+        MaterialFluidRendering.register();
         GTFabric.LOGGER.info("Keel & Crucible Fabric client bootstrap");
     }
 

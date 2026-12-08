@@ -43,7 +43,8 @@ public final class MaterialRegistrationGameTest implements FabricGameTest {
     public void materialDeclarations(GameTestHelper helper) {
         var materials = FabricRegistryBootstrap.MATERIALS;
         var prefixes = FabricRegistryBootstrap.TAG_PREFIXES;
-        helper.assertTrue(materials.size() == 19 && prefixes.size() == 3 && GTMaterialItems.entries().size() == 57,
+        helper.assertTrue(materials.stream().filter(material -> material.getDustProperty() != null).count() == 19
+                && prefixes.size() == 3 && GTMaterialItems.entries().size() == 57,
                 "Unexpected material production inventory");
         var calcium = GTMaterials.Calcium.get();
         var compound = GTMaterials.CalciumPhosphide.get();

@@ -18,6 +18,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.DataComponentGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.FluidContainerRecipeGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.MaterialFluidGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MaterialRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.PotionFluidGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RecipeRegistrationGameTest",

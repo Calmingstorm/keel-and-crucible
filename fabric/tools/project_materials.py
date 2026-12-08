@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Project pinned native dust declarations and the assets their models reference."""
+"""Project pinned native material declarations and the assets they reference."""
 
 import argparse
 import json
@@ -27,6 +27,10 @@ MATERIALS = {
     'GCYMMaterials': set(),
 }
 PREFIXES = {'small_dust', 'tiny_dust', 'dust'}
+FLUIDS = {'oil', 'heavy_oil', 'raw_oil', 'light_oil', 'natural_gas'}
+FLUID_DECLARATION = re.compile(r'\s*\.(liquid|gas)\(new FluidBuilder\(\)\.block\(\)\.customStill\(\)\)'
+                               r'(?:\s*\.color\(0x[0-9A-Fa-f]{6}\))?'
+                               r'\s*\.flags\((STICKY, FLAMMABLE|FLAMMABLE, EXPLOSIVE)\)')
 DECLARATION = re.compile(r'^        (\w+) = REGISTRATE\.material\("([a-z_0-9]+)", builder -> builder(.*?)\);', re.M | re.S)
 PREFIX = re.compile(r'public static final TagPrefixEntry (\w+) = REGISTRATE\.tagPrefix\("([a-z_]+)"\)(.*?)\.register\(\);', re.S)
 METHOD = re.compile(r'\.([a-z][A-Za-z]*)\(')
@@ -86,20 +90,33 @@ def derive(repo):
                  'api/data/tag/TagType.java', 'api/item/TagPrefixItem.java', 'api/registry/GTRegistries.java',
                  'api/registry/registrate/builder/TagPrefixBuilder.java', 'client/model/runtimegen/TagPrefixItemModelGenerator.java',
                  'common/CommonProxy.java', 'common/data/GTItems.java', 'common/data/GTMaterialItems.java',
-                 'core/MixinHelpers.java', 'data/tags/TagPrefixTagLoader.java'):
+                 'core/MixinHelpers.java', 'data/tags/TagPrefixTagLoader.java',
+                 'api/fluids/FluidBuilder.java', 'api/fluids/FluidConstants.java', 'api/fluids/FluidState.java',
+                 'api/fluids/GTFluid.java', 'api/fluids/GTFluidType.java', 'api/fluids/store/FluidStorageKeys.java',
+                 'api/fluids/store/FluidStorageImpl.java', 'api/data/chemical/material/properties/FluidProperty.java',
+                 'common/block/MaterialFluidBlock.java', 'common/item/GTBucketItem.java', 'common/data/GTFluids.java',
+                 'common/data/models/GTModels.java', 'data/tags/BlockTagLoader.java', 'utils/GTUtil.java'):
         source(name)
 
-    material_ids, declarations, icon_sets, previous = [], [], {}, set()
+    material_ids, fluid_ids, declarations, icon_sets, previous = [], [], [], {}, set()
     modifications = registrations[registrations.index('void modifyMaterials'):
                                   registrations.index('public static MaterialRegistryEntry Aluminium;')]
     for family in families:
+        selected_fluids = FLUIDS if family == 'UnknownCompositionMaterials' else set()
+        selected = MATERIALS[family] | selected_fluids
         seen = set()
         for field, name, body in DECLARATION.findall(source(f'common/data/materials/{family}.java')):
-            if name not in MATERIALS[family]:
+            if name not in selected:
                 continue
             methods = METHOD.findall(body)
-            if (methods.count('dust') != 1 or name in seen or field in previous
-                    or set(methods) - {'dust', 'color', 'secondaryColor', 'iconSet', 'element', 'components', 'flags'}):
+            if name in seen or field in previous:
+                raise Reject(f'Duplicate material declaration: {field}, {name}')
+            if name in selected_fluids:
+                if not FLUID_DECLARATION.fullmatch(body):
+                    raise Reject(f'Unsupported primary fluid declaration: {name}')
+                fluid_ids.append(name)
+            elif (methods.count('dust') != 1
+                  or set(methods) - {'dust', 'color', 'secondaryColor', 'iconSet', 'element', 'components', 'flags'}):
                 raise Reject(f'Unsupported declaration: {name}: {methods}')
             if re.search(r'\b' + field + r'\b', modifications):
                 raise Reject(f'{name} has a native post-material edit or ignored prefix')
@@ -107,7 +124,7 @@ def derive(repo):
                 composition = re.search(r'\.components\((\w+), (\d+), (\w+), (\d+)\)', body)
                 if composition is None or not {composition[1], composition[3]} <= previous:
                     raise Reject(f'{name} has unbound or unsupported composition')
-            if 'flags' in methods and not re.search(r'\.flags\(DISABLE_DECOMPOSITION\)', body):
+            if name not in selected_fluids and 'flags' in methods and not re.search(r'\.flags\(DISABLE_DECOMPOSITION\)', body):
                 raise Reject(f'{name} has unsupported flags')
             icon = re.search(r'\.iconSet\((\w+)\)', body)
             icon_sets[name] = icon[1].lower() if icon else 'dull'
@@ -115,11 +132,12 @@ def derive(repo):
             previous.add(field)
             material_ids.append(name)
             declarations.append(f'    public static final Entry<Material, Material> {field} = material("{name}", builder -> builder{body});')
-        if seen != MATERIALS[family]:
-            raise Reject(f'Missing native {family} declarations: {MATERIALS[family] - seen}')
+        if seen != selected:
+            raise Reject(f'Missing native {family} declarations: {selected - seen}')
 
     write(f'java/{PACKAGE}/common/data/GTMaterials.java', HEADER + '''import com.gregtechceu.gtceu.api.data.chemical.material.MaterialBuilder;
-import static com.gregtechceu.gtceu.api.data.chemical.material.Material.Flag.DISABLE_DECOMPOSITION;
+import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
+import static com.gregtechceu.gtceu.api.data.chemical.material.Material.Flag.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
 
 public final class GTMaterials {
@@ -183,8 +201,26 @@ public final class GTTagPrefixes {
         if lang.get(key) != expected:
             raise Reject(f'Native prefix lang differs from declaration: {key}')
     items, member_tags = [], []
+    for name in fluid_ids:
+        for path in (f'blockstates/{name}.json', f'models/block/{name}.json'):
+            copy_resource(ASSETS + path, GENERATED)
+        for suffix in ('.png', '.png.mcmeta'):
+            copy_resource(ASSETS + f'textures/block/fluids/fluid.{name}' + suffix)
+        # NeoForge's dynamic container model cannot load on Fabric. Use an upright layered bucket instead.
+        overlay = 'natural_gas' if name == 'natural_gas' else 'oil'
+        model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'minecraft:item/bucket',
+                                                                   'layer1': f'gtceu:item/material_bucket/{overlay}'}}
+        resource(ASSETS + f'models/item/{name}_bucket.json', json.dumps(model) + '\n')
+    if fluid_ids:
+        copy_resource('data/minecraft/tags/block/replaceable.json', GENERATED)
+        native(RESOURCES + ASSETS + 'models/item/bucket/bucket.json')
+        for key in ('gtceu.fluid.generic', 'item.gtceu.bucket'):
+            if key not in lang:
+                raise Reject(f'Missing native fluid translation: {key}')
     for pattern, model, tag_pattern in prefix_specs.values():
         for name in material_ids:
+            if name in FLUIDS:
+                continue
             item = pattern % name
             parent = f'item/material_sets/{icon_sets[name]}/{model}'
             parent_path = ASSETS + f'models/{parent}.json'
@@ -207,7 +243,7 @@ public final class GTTagPrefixes {
     ledger = {'native': PIN, 'inputs': {path: sha(raw) for path, raw in inputs.items()},
               'outputs': {path: sha(raw) for path, raw in outputs.items()},
               'materials': ['gtceu:' + key for key in material_ids], 'prefixes': ['gtceu:' + key for key in prefix_specs],
-              'items': items, 'member_tags': member_tags,
+              'items': items, 'member_tags': member_tags, 'fluid_materials': ['gtceu:' + name for name in fluid_ids],
               'parent_tags': ['c:' + tag.rsplit('/', 1)[0] for _, _, tag in prefix_specs.values()]}
     write('ledger.json', json.dumps(ledger, indent=2, sort_keys=True) + '\n')
     return outputs

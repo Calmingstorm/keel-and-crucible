@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.fabric.mixin;
 
+import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
@@ -50,6 +51,7 @@ abstract class TagLoaderMixin<T> {
     private void gtceu$appendDynamicTags(ResourceManager resources,
             CallbackInfoReturnable<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> callback) {
         if ("tags/item".equals(directory)) GTMaterialItems.appendItemTags(callback.getReturnValue());
+        if ("tags/fluid".equals(directory)) GTMaterialFluids.appendFluidTags(callback.getReturnValue());
         if (!"tags/block".equals(directory) || ConfigHolder.INSTANCE.machines.requireGTToolsForBlocks) return;
         var tags = callback.getReturnValue();
         var wrench = FabricRegistryBootstrap.id("mineable/pickaxe_or_wrench");

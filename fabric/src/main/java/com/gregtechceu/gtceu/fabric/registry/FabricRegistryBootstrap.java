@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTCasingBlocks;
 import com.gregtechceu.gtceu.common.data.GTDimensionMarkers;
 import com.gregtechceu.gtceu.common.data.GTElements;
+import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTParticleTypes;
@@ -68,6 +69,7 @@ public final class FabricRegistryBootstrap {
         GTIngredientTypes.init();
         GTRecipeSerializers.init();
         REGISTRATIONS.registerAll();
+        GTMaterialFluids.registerMaterialFluids();
         GTMaterialItems.generateMaterialItems();
         PotionFluid.registerTransfer();
         GTDimensionMarkers.registerVanillaMarkers();

@@ -3,7 +3,9 @@ package com.gregtechceu.gtceu.api.data.chemical.material;
 import com.gregtechceu.gtceu.api.data.chemical.Element;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.DustProperty;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
+import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations;
 
 import net.minecraft.core.Holder;
@@ -13,7 +15,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Objects;
 
 /** Builder for the supported native declaration vocabulary; it cannot silently discard unsupported properties. */
 public final class MaterialBuilder {
@@ -21,6 +22,7 @@ public final class MaterialBuilder {
     private Holder<MaterialIconSet> iconSet;
     private Holder<Element> element;
     private DustProperty dust;
+    private FluidProperty fluid;
     private int color = 0xffffff;
     private int secondaryColor = -1;
     private final List<MaterialStack> components = new ArrayList<>();
@@ -39,6 +41,14 @@ public final class MaterialBuilder {
         return this;
     }
     public MaterialBuilder color(int rgb) { this.color = rgb; return this; }
+    public MaterialBuilder liquid(FluidBuilder builder) { return fluid(builder, FluidProperty.Phase.LIQUID); }
+    public MaterialBuilder gas(FluidBuilder builder) { return fluid(builder, FluidProperty.Phase.GAS); }
+
+    private MaterialBuilder fluid(FluidBuilder builder, FluidProperty.Phase phase) {
+        if (fluid != null) throw new IllegalStateException("Multiple material fluid phases are not supported: " + id);
+        fluid = builder.build(phase);
+        return this;
+    }
     public MaterialBuilder secondaryColor(int rgb) { this.secondaryColor = rgb; return this; }
     public MaterialBuilder iconSet(FabricRegistrations.Entry<MaterialIconSet, MaterialIconSet> iconSet) {
         this.iconSet = iconSet.holder();
@@ -61,7 +71,12 @@ public final class MaterialBuilder {
 
     public Material createMaterial() {
         if (element != null && !components.isEmpty()) throw new IllegalStateException("Element and compound: " + id);
-        return new Material(id, iconSet, color, secondaryColor, element, components,
-                Objects.requireNonNull(dust, "Missing dust property: " + id), flags);
+        if (dust == null && fluid == null) throw new IllegalStateException("Missing material property: " + id);
+        if (fluid != null && (dust != null || element != null || !components.isEmpty())) {
+            throw new IllegalStateException("Only fluid-only materials are supported by this fluid builder: " + id);
+        }
+        var finalIconSet = fluid != null && iconSet == MaterialIconSet.DULL.holder()
+                ? MaterialIconSet.FLUID.holder() : iconSet;
+        return new Material(id, finalIconSet, color, secondaryColor, element, components, dust, fluid, flags);
     }
 }
