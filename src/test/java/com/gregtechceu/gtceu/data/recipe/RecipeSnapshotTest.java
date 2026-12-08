@@ -71,6 +71,7 @@ public class RecipeSnapshotTest {
         }
         helper.succeed();
     }
+
     @GameTest(template = "empty")
     public static void cookingCategoryChangesTheSnapshot(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -84,7 +85,8 @@ public class RecipeSnapshotTest {
                 CookingBookCategory.MISC;
         var changed = new SmeltingRecipe(recipe.getId(), recipe.getGroup(), other, recipe.getIngredients().get(0),
                 recipe.getResultItem(registries), recipe.getExperience(), recipe.getCookingTime());
-        helper.assertFalse(RecipeSnapshot.payload(recipe, registries).equals(RecipeSnapshot.payload(changed, registries)),
+        helper.assertFalse(
+                RecipeSnapshot.payload(recipe, registries).equals(RecipeSnapshot.payload(changed, registries)),
                 "Changing only the recipe-book category (" + recipe.category() + " -> " + other +
                         ") left the snapshot the same");
         helper.succeed();
