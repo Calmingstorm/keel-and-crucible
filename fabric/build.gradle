@@ -340,6 +340,7 @@ tasks.register('verifyGameTests', Exec) {
     commandLine 'python3', 'tools/check_gametest.py', gameTestReport.get().asFile
 }
 
+apply from: 'gradle/fluid-storage.gradle'
 apply from: 'remap-fixtures.gradle'
 
 def verifyFixtureDispatch = { String stem, String receiver, int provenDefaults ->
