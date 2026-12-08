@@ -154,6 +154,15 @@ def projectComponents = tasks.register('projectComponents', Exec) {
 }
 sourceSets.main.java.srcDir(projectComponents.map { projectedComponents.get().dir('java') })
 
+def projectedWorldgen = layout.buildDirectory.dir('projection-worldgen')
+def projectWorldgen = tasks.register('projectWorldgen', Exec) {
+    outputs.dir projectedWorldgen
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/f08-worldgen.json',
+            '--out', projectedWorldgen.get().asFile
+}
+sourceSets.main.java.srcDir(projectWorldgen.map { projectedWorldgen.get().dir('java') })
+
 def projectedTags = layout.buildDirectory.dir('generated/f08-tags')
 def projectTags = tasks.register('projectTags', Exec) {
     outputs.dir projectedTags

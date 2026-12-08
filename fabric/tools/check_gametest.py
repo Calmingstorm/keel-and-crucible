@@ -26,6 +26,7 @@ EXPECTED = {
     'staticregistrationgametest.productionsounds',
     'tagremovalgametest.orderedpackremovals',
     'tagremovalgametest.projectedcharcoalwalls',
+    'worldgenregistrationgametest.boundfeaturedispatch',
 }
 
 
