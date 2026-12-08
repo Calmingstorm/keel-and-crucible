@@ -38,9 +38,11 @@ STAGED = {
     'f07-companion.jar': 'kc_f07_test',
     'f07-configuration.jar': 'configuration',
     'f07-modularui.jar': 'modularui',
+    'f07-team-reborn-energy.jar': 'team_reborn_energy',
 }
-CONFIG_SHA256 = json.loads((Path(__file__).resolve().parents[1] / 'dependency-pins.json').read_text())[
-    'configuration-modrinth']['sha256']
+PINS = json.loads((Path(__file__).resolve().parents[1] / 'dependency-pins.json').read_text())
+CONFIG_SHA256 = PINS['configuration-modrinth']['sha256']
+ENERGY_SHA256 = PINS['team-reborn-energy']['sha256']
 MANIFEST = '.f07-stage.json'
 PACKS = ['vanilla', 'fabric', f'file/{PACK}']
 
@@ -183,7 +185,7 @@ def provision():
             pack.mkdir(parents=True)
             (pack / 'pack.mcmeta').write_text('{"pack":{"pack_format":34,"description":"F07 reload control"}}\n')
             root.rename(GAME)
-    print(f'Provisioned {GAME}. Stage the two F07 JARs before launch.')
+    print(f'Provisioned {GAME}. Stage the F07 JARs and dependencies before launch.')
 
 
 def verify_base(root):
@@ -206,7 +208,7 @@ def verify_mods(require_staged):
     if not require_staged and present == BASE.keys():
         return
     need(present == BASE.keys() | STAGED.keys() | {MANIFEST},
-         'Expected only Fabric API, YAMC and the four staged F07 JARs; missing or stale files in mods/')
+         'Expected only Fabric API, YAMC and the five staged F07 JARs; missing or stale files in mods/')
     private(mods / MANIFEST)
     manifest = json.loads((mods / MANIFEST).read_text())
     need(manifest.keys() == BASE.keys() | STAGED.keys(), 'Unexpected staged hash manifest')
@@ -264,6 +266,8 @@ def stage(paths):
                 sha = digest(target)
                 if name == 'f07-configuration.jar':
                     need(sha == CONFIG_SHA256, 'Configuration did not match the F06 install pin')
+                if name == 'f07-team-reborn-energy.jar':
+                    need(sha == ENERGY_SHA256, 'Energy did not match the F10 install pin')
                 manifest[name] = {'sha256': sha, 'source': path.name, 'mod_id': modid}
             (new / MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
             mods.rename(old)
@@ -288,12 +292,13 @@ def main():
     jars.add_argument('companion', type=Path)
     jars.add_argument('configuration', type=Path)
     jars.add_argument('modularui', type=Path)
+    jars.add_argument('energy', type=Path)
     args = p.parse_args()
     try:
         if args.command == 'provision':
             provision()
         elif args.command == 'stage':
-            stage((args.production, args.companion, args.configuration, args.modularui))
+            stage((args.production, args.companion, args.configuration, args.modularui, args.energy))
         else:
             verify(args.command)
             print(f'{GAME}: {args.command} passed')

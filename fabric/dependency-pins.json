@@ -18,5 +18,9 @@
   "fabric-api": {
     "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.116.19+1.21.1/fabric-api-0.116.19+1.21.1.jar",
     "sha256": "45eaea339da225d036151f1781566fd57359679f565e4677e040e448617db86d"
+  },
+  "team-reborn-energy": {
+    "url": "https://maven.fabricmc.net/teamreborn/energy/4.1.0/energy-4.1.0.jar",
+    "sha256": "47a3b8436ae4e0a4488c4a8b5bf3627d7924db06b8ca4e2f36a829bc4e2d9226"
   }
 }

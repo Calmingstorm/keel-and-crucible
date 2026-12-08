@@ -1,0 +1,18 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#side",
+    "side": "gtceu:block/cable/insulation_5",
+    "end": "gtceu:block/cable/insulation_0"
+  },
+  "elements": [
+    {
+      "from": [6, 0, 6], "to": [10, 6, 10],
+      "faces": {
+        "down": { "uv": [0, 0, 16, 16], "texture": "#end", "cullface": "down" },
+        "north": { "texture": "#side" }, "south": { "texture": "#side" },
+        "west": { "texture": "#side" }, "east": { "texture": "#side" }
+      }
+    }
+  ]
+}

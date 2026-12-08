@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,fe_to_eu=false": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter"
+    },
+    "facing=north,fe_to_eu=true": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter_reverse"
+    },
+    "facing=east,fe_to_eu=false": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter",
+      "y": 90
+    },
+    "facing=east,fe_to_eu=true": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter_reverse",
+      "y": 90
+    },
+    "facing=south,fe_to_eu=false": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter",
+      "y": 180
+    },
+    "facing=south,fe_to_eu=true": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter_reverse",
+      "y": 180
+    },
+    "facing=west,fe_to_eu=false": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter",
+      "y": 270
+    },
+    "facing=west,fe_to_eu=true": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter_reverse",
+      "y": 270
+    },
+    "facing=up,fe_to_eu=false": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter",
+      "x": 270
+    },
+    "facing=up,fe_to_eu=true": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter_reverse",
+      "x": 270
+    },
+    "facing=down,fe_to_eu=false": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter",
+      "x": 90
+    },
+    "facing=down,fe_to_eu=true": {
+      "model": "gtceu:block/machine/lv_1a_energy_converter_reverse",
+      "x": 90
+    }
+  }
+}

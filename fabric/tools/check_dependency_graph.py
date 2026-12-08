@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the exact four-artifact Fabric runtime, not Loom's flattened dev classpath."""
+"""Verify the exact Fabric runtime, not Loom's flattened dev classpath."""
 
 import argparse
 from hashlib import sha256
@@ -16,6 +16,7 @@ MUI = 'modularui'
 EVALEX = 'com_ezylang_evalex'
 CONFIG = 'configuration'
 API = 'fabric-api'
+ENERGY = 'team_reborn_energy'
 PLATFORM_IDS = {'minecraft', 'java', 'fabricloader'}
 
 
@@ -57,11 +58,12 @@ def same_text(jar, path, file):
     require(jar.read(path) == file.read_bytes(), f'{path}: missing or mismatched license/notice')
 
 
-def verify_install(kc, mui, config, config_pin, api):
+def verify_install(kc, mui, config, config_pin, api, energy):
     verify(config_pin, config)
     verify('fabric-api', api)
+    verify('team-reborn-energy', energy)
     ids = {}
-    for path, expected_id in ((kc, K_AND_C), (mui, MUI), (config, CONFIG), (api, API)):
+    for path, expected_id in ((kc, K_AND_C), (mui, MUI), (config, CONFIG), (api, API), (energy, ENERGY)):
         with ZipFile(path) as jar:
             mod, files, children = inspect(jar, expected_id, ids)
             require(mod['id'] == expected_id, f'{path}: expected {expected_id}')
@@ -73,7 +75,8 @@ def verify_install(kc, mui, config, config_pin, api):
                 require(not children, 'K&C must not embed any libraries')
                 require(mod['depends'].get(CONFIG) == '=3.1.1' and mod['depends'].get(MUI) == '>=3.3.1-kc.1 <3.3.2',
                         'K&C must require the tested Configuration and a compatible ModularUI Fabric port')
-                require(not any(p.startswith(('brachy/modularui/', 'dev/toma/configuration/', 'com/ezylang/evalex/')) for p in files),
+                require(mod['depends'].get(ENERGY) == '=4.1.0', 'K&C must require the tested Team Reborn Energy')
+                require(not any(p.startswith(('brachy/modularui/', 'dev/toma/configuration/', 'com/ezylang/evalex/', 'team/reborn/energy/')) for p in files),
                         'K&C must not shade dependencies')
                 same_text(jar, 'NOTICE-FABRIC', ROOT / 'NOTICE-FABRIC')
             if expected_id == MUI:
@@ -99,6 +102,11 @@ def verify_install(kc, mui, config, config_pin, api):
                 require(mod['version'] == '3.1.1' and not children, 'wrong external Configuration version or unexpected nesting')
             if expected_id == API:
                 require(mod['version'] == '0.116.19+1.21.1' and len(children) > 1, 'wrong external Fabric API runtime')
+            if expected_id == ENERGY:
+                require(mod['version'] == '4.1.0' and mod['license'] == 'MIT' and not children,
+                        'wrong external Team Reborn Energy runtime')
+                require('team/reborn/energy/api/EnergyStorage.class' in files and 'LICENSE' in files,
+                        'incomplete Team Reborn Energy library')
     require(not any(name == 'registrate-fabric' or name.startswith('porting_lib_') for name in ids),
             'Registrate/Porting Lib is unexpectedly present')
     print(f'Fabric dependency graph passed: {len(ids)} mod IDs and aliases, no duplicates')
@@ -106,12 +114,12 @@ def verify_install(kc, mui, config, config_pin, api):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ('kc', 'mui', 'configuration', 'fabric-api'):
+    for arg in ('kc', 'mui', 'configuration', 'fabric-api', 'energy'):
         parser.add_argument(f'--{arg}', required=True, type=Path)
     parser.add_argument('--configuration-pin', choices=('configuration-maven', 'configuration-modrinth'),
                         default='configuration-maven')
     args = parser.parse_args()
     try:
-        verify_install(args.kc, args.mui, args.configuration, args.configuration_pin, args.fabric_api)
+        verify_install(args.kc, args.mui, args.configuration, args.configuration_pin, args.fabric_api, args.energy)
     except (OSError, ValueError, KeyError, BadZipFile) as exc:
         parser.exit(1, f'Fabric dependency graph failed: {exc}\n')

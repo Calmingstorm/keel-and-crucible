@@ -1,0 +1,22 @@
+{
+  "multipart": [
+    { "when": { "down": "false" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/cap" } },
+    { "when": { "up": "false" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/cap", "x": 180 } },
+    { "when": { "north": "false" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/cap", "x": 90, "y": 180 } },
+    { "when": { "south": "false" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/cap", "x": 90 } },
+    { "when": { "west": "false" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/cap", "x": 90, "y": 90 } },
+    { "when": { "east": "false" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/cap", "x": 90, "y": 270 } },
+    { "when": { "down": "true" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/arm" } },
+    { "when": { "up": "true" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/arm", "x": 180 } },
+    { "when": { "north": "true" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/arm", "x": 90, "y": 180 } },
+    { "when": { "south": "true" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/arm", "x": 90 } },
+    { "when": { "west": "true" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/arm", "x": 90, "y": 90 } },
+    { "when": { "east": "true" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/arm", "x": 90, "y": 270 } },
+    { "when": { "shutter": "down" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/shutter" } },
+    { "when": { "shutter": "up" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/shutter", "x": 180 } },
+    { "when": { "shutter": "north" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/shutter", "x": 90, "y": 180 } },
+    { "when": { "shutter": "south" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/shutter", "x": 90 } },
+    { "when": { "shutter": "west" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/shutter", "x": 90, "y": 90 } },
+    { "when": { "shutter": "east" }, "apply": { "model": "gtceu:block/pipe/copper_single_cable/shutter", "x": 90, "y": 270 } }
+  ]
+}

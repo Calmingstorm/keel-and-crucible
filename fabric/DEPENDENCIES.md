@@ -1,16 +1,17 @@
 # Fabric 1.21.1 dependencies
 
 Build this directory with Java 21 and `./gradlew clean build verifyGameTests`.
-Install these four **separate** remapped mods into `mods/`:
+Install these five **separate** remapped mods into `mods/`:
 
 | Mod | Artifact |
 | --- | --- |
 | Keel & Crucible | `build/libs/keel-and-crucible-fabric-1.21.1-8.0.0-kc.4.jar` |
 | ModularUI | `modularui/build/libs/modularui-fabric-1.21.1-3.3.1-kc.1.jar`, built from brachy's exact `3.3.1-20261114.051318-8` sources |
 | Toma Configuration | [CurseForge Fabric 3.1.1 for Minecraft 1.21.1](https://www.curseforge.com/minecraft/mc-mods/configuration/files/6779572) or the [byte-identical Modrinth file](https://modrinth.com/mod/configuration/version/TaKZNDVf); Gradle tests use the equivalent Repsy Maven Fabric artifact |
+| Fabric API | `0.116.19+1.21.1` |
+| Team Reborn Energy | [Fabric Maven `teamreborn:energy:4.1.0`](https://maven.fabricmc.net/teamreborn/energy/4.1.0/energy-4.1.0.jar) (MIT); use the Transfer API already provided by Fabric API |
 
 For the eventual Fabric 1.21.1 CurseForge upload, declare project slug `configuration` (project `444699`) as a `requiredDependency` on that file. The relationship is project-level, not file-level; the verified install artifact is file `6779572`, `configuration-fabric-1.21.1-3.1.1.jar`, SHA-256 `75afb459040f5d4b3b5d6aaa19f3296d11c344faaaeae85677b4f7984d066242`. Do not substitute the Forge/NeoForge file or embed Configuration in the K&C jar.
-| Fabric API | `0.116.19+1.21.1` |
 
 Loader 0.16.14 and Java 21 are the tested build baseline. For development the
 separate ModularUI jar comes from the `modularui` project; do not install both a
