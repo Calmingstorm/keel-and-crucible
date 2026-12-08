@@ -1,0 +1,15 @@
+{
+  "type": "gtceu:large_boiler",
+  "category": "gtceu:large_boiler",
+  "duration": 35,
+  "inputs": {
+    "gtceu:fluid": [
+      {
+        "content": {
+          "amount": 250,
+          "ingredient": "#c:creosote"
+        }
+      }
+    ]
+  }
+}

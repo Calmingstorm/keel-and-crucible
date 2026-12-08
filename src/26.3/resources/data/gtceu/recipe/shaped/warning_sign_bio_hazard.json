@@ -1,0 +1,11 @@
+{
+  "type": "gtceu:crafting_shaped_strict",
+  "show_notification": false,
+  "pattern": [" Y ", " MB", "   "],
+  "key": {
+    "Y": "#c:dyes/yellow",
+    "M": "gtceu:solid_machine_casing",
+    "B": "#c:dyes/black"
+  },
+  "result": {"id": "gtceu:bio_hazard_sign_block"}
+}

@@ -1,0 +1,17 @@
+{
+  "type": "gtceu:crafting_shaped_strict",
+  "pattern": ["S B"],
+  "key": {
+    "S": {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "minecraft:stick",
+      "components": {"gtceu:item_material": "gtceu:sodium"}
+    },
+    "B": "minecraft:milk_bucket"
+  },
+  "result": {
+    "id": "minecraft:paper",
+    "count": 2,
+    "components": {"gtceu:item_material": "gtceu:boron"}
+  }
+}

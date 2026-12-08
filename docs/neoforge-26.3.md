@@ -157,8 +157,8 @@ generate their original three dust sizes. No ingot or storage-block
 declaration is added by this batch.
 
 The [manifest](neoforge-26.3-fluid-batch.json) records all 380 fluid-bearing
-declarations scanned, the 132 admitted chains with their pinned fingerprints,
-and 248 excluded rows with reasons. Exclusions include incomplete solid
+declarations scanned, the 132 original batch chains plus N13's Creosote,
+and the 247 remaining exclusions with reasons. Exclusions include incomplete solid
 forms and component dependencies, fluid blocks and attributes, hazards,
 vanilla aliases (Water, Lava and Milk), and multi-phase or plasma materials.
 Bismuth and its storage block belong to the separate storage branch. Recipe
@@ -186,6 +186,52 @@ datagen gate checks byte-for-byte reproduction of generated JSON.
 `kc263test:recipe_codecs` verifies the first native GT machine recipe types,
 their registered serializers and recipe payloads. See [the N11 codec notes](neoforge-26.3-recipe-codecs.md)
 for the exact datapack rows, transport boundaries, and test scope.
+
+## N13: first strict crafting slice
+
+The native `gtceu:crafting_shaped_strict` serializer loads the original
+`gtceu:shaped/warning_sign_bio_hazard` from the built-in datapack. The exact
+pattern and `c:dyes/yellow`/`c:dyes/black` bindings come from
+`MetaTileEntityLoader` at `35b1af9b5`. The two original block IDs and their
+matching block items, `gtceu:solid_machine_casing` and
+`gtceu:bio_hazard_sign_block`, come from that revision's `GTBlocks`. They retain
+their iron-block properties, spawn restriction, textures, translations,
+pickaxe-or-wrench tag and self-drop tables. The input casing's Steel-dependent
+crafting recipe, the Decoration tab, tool/config behavior, connected textures and recycling metadata are not
+part of this slice. The N10b registry counts above are that tranche's baseline;
+N13 adds two block IDs and two block-item IDs, not material forms.
+
+Strict matching permits translation, not mirroring. Empty outside borders trim
+normally; inner spaces must stay empty and stray ingredients outside the bounds
+prevent a match. Assembly, recipe-book placement/display and stack-sensitive
+remainders use the native shaped crafting path. `kc263test:strict_crafting`
+checks the live recipe registry, real crafting menu and recipe-book placement
+and ghost request. `kc263test:strict_invalid_layout` checks reflected, obstructed
+and malformed layouts. `kc263test:strict_components` uses a test-mod-only recipe
+to check partial and exhaustive NeoForge component ingredients and output transport, and verifies
+that taking the result returns a milk bucket's empty bucket to the original slot.
+No client GUI capture is claimed.
+
+The remaining strict catalog (including molds and fluid-cell component-clearing)
+and energy-transfer recipes are not ported here.
+
+## N13: Creosote and treated wood planks
+
+The pinned Creosote liquid has both native fluid forms, a real liquid block,
+the original custom texture and sticky viscosity, and a 6400-tick bucket fuel
+value. The source alone belongs to `c:creosote` and `c:liquid`. The block binds
+after the two fluid forms but before the NeoForge fluid type: light emission
+uses the declaration's computed value rather than the still-unbound type.
+
+`gtceu:shaped/treated_wood_planks` ports the original `PPP/PBP/PPP`: eight
+`minecraft:planks`-tagged items around a container that can supply 1000 mB of
+`c:creosote`, yielding eight native treated planks. The craft simulates an exact
+extraction on a detached single-item slot using the NeoForge fluid capability;
+the grid is not mutated by matching, and taking the result applies the drained
+container to the original slot. `kc263test:fluid_crafting` covers live lookup,
+disk and wire codecs, real bucket remainders, and a partially drained tank.
+Other Creosote recipes, other treated wood forms, and the default-off
+`brick_from_water` recipe remain unported.
 
 ## N02: recipe loading
 

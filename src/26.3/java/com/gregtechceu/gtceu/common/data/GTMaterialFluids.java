@@ -10,8 +10,10 @@ import com.gregtechceu.gtceu.api.fluids.GTFluid;
 import com.gregtechceu.gtceu.api.fluids.GTFluidType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.client.model.MaterialFluidModels;
+import com.gregtechceu.gtceu.common.block.MaterialFluidBlock;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -19,7 +21,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.SoundActions;
@@ -86,9 +93,10 @@ public final class GTMaterialFluids {
         ResourceKey<Fluid> sourceKey = ResourceKey.create(Registries.FLUID, material.getResourceLocation());
         TagKey<Fluid> commonTag = TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath("c", name));
         var builder = REGISTRATE.fluid(name, texture, texture,
-                properties -> new GTFluidType(properties, material, template), p -> new GTFluid.Flowing(p, key))
+                properties -> new GTFluidType(properties, material, template),
+                p -> new GTFluid.Flowing(p, key, settings.state(), settings.burnTime()))
                 .model(() -> () -> MaterialFluidModels.create(texture, tint))
-                .source(p -> new GTFluid.Source(p, key))
+                .source(p -> new GTFluid.Source(p, key, settings.state(), settings.burnTime()))
                 .properties(properties -> properties.temperature(temperature).density(gas ? -100 : 1000)
                         .viscosity(viscosity).lightLevel(light)
                         .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
@@ -96,18 +104,51 @@ public final class GTMaterialFluids {
                         .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH))
                 // The pinned GTFluid overrides the builder's calculated rate for both states.
                 .fluidProperties(properties -> properties.tickRate(5).explosionResistance(10))
-                .noBlock()
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 // Main's material tag loader contributes the storage source, not its flowing sibling.
                 .setData(ProviderType.FLUID_TAGS, (context, provider) -> {
                     provider.tag(commonTag).add(sourceKey);
                     provider.tag(gas ? Tags.Fluids.GASEOUS : LIQUIDS).add(sourceKey);
                 });
-        builder.bucket(GTBucketItem::new)
+        if (settings.hasFluidBlock()) {
+            builder.block(MaterialFluidBlock::new)
+                    // Block states are constructed before NeoForge binds the fluid-type registry.
+                    .properties(p -> p.lightLevel(state -> light).overrideDescription(material.getUnlocalizedName())
+                            .mapColor(nearestMapColor(material.getMaterialRGB())))
+                    .blockstate(() -> (ctx, provider) -> MaterialFluidModels.block(ctx.get(), provider, texture))
+                    .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+                    .register();
+        } else {
+            builder.noBlock();
+        }
+        var bucket = builder.bucket(GTBucketItem::new)
                 .properties(properties -> properties.craftRemainder(Items.BUCKET).stacksTo(1))
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
-                .model(() -> (context, provider) -> provider.bucketItem(context, gas, false))
-                .register();
+                .model(() -> (context, provider) -> provider.bucketItem(context, gas, false));
+        if (settings.burnTime() > 0) {
+            bucket.properties(p -> p.component(DataComponents.COOKING_FUEL, new CookingFuel(
+                    new ResolvableInt.Constant(settings.burnTime()),
+                    ResolvableFloat.fromKey(ContextFloatProviders.COOKING_DEFAULT_SPEED_MULTIPLIER))));
+        }
+        bucket.register();
         property.bindSource(builder.register()::getSource);
+    }
+
+    private static MapColor nearestMapColor(int rgb) {
+        MapColor nearest = MapColor.NONE;
+        int best = Integer.MAX_VALUE;
+        for (int id = 1; id <= MapColor.GLOW_LICHEN.id; id++) {
+            MapColor candidate = MapColor.byId(id);
+            int color = candidate.calculateARGBColor(MapColor.Brightness.NORMAL);
+            int r = (rgb >> 16 & 255) - (color >> 16 & 255);
+            int g = (rgb >> 8 & 255) - (color >> 8 & 255);
+            int b = (rgb & 255) - (color & 255);
+            int distance = r * r + g * g + b * b;
+            if (distance < best) {
+                nearest = candidate;
+                best = distance;
+            }
+        }
+        return nearest;
     }
 }

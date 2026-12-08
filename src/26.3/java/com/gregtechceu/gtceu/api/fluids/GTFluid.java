@@ -11,20 +11,34 @@ import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 public abstract class GTFluid extends BaseFlowingFluid {
 
     private final FluidStorageKey storageKey;
+    private final com.gregtechceu.gtceu.api.fluids.FluidState state;
+    private final int burnTime;
 
-    private GTFluid(Properties properties, FluidStorageKey storageKey) {
+    private GTFluid(Properties properties, FluidStorageKey storageKey,
+                    com.gregtechceu.gtceu.api.fluids.FluidState state, int burnTime) {
         super(properties);
         this.storageKey = storageKey;
+        this.state = state;
+        this.burnTime = burnTime;
     }
 
     public FluidStorageKey getStorageKey() {
         return storageKey;
     }
 
+    public com.gregtechceu.gtceu.api.fluids.FluidState getState() {
+        return state;
+    }
+
+    public int getBurnTime() {
+        return burnTime;
+    }
+
     public static final class Source extends GTFluid {
 
-        public Source(Properties properties, FluidStorageKey storageKey) {
-            super(properties, storageKey);
+        public Source(Properties properties, FluidStorageKey storageKey,
+                      com.gregtechceu.gtceu.api.fluids.FluidState state, int burnTime) {
+            super(properties, storageKey, state, burnTime);
         }
 
         @Override
@@ -40,8 +54,9 @@ public abstract class GTFluid extends BaseFlowingFluid {
 
     public static final class Flowing extends GTFluid {
 
-        public Flowing(Properties properties, FluidStorageKey storageKey) {
-            super(properties, storageKey);
+        public Flowing(Properties properties, FluidStorageKey storageKey,
+                       com.gregtechceu.gtceu.api.fluids.FluidState state, int burnTime) {
+            super(properties, storageKey, state, burnTime);
             registerDefaultState(getStateDefinition().any().setValue(LEVEL, 7));
         }
 

@@ -4,11 +4,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-/** Declaration options for one native, non-placeable material fluid. */
+/** Declaration options for one native material fluid. */
 public final class FluidBuilder {
 
     public record Settings(FluidState state, int temperature, boolean customStill, @Nullable String translation,
-                           int color, boolean colorEnabled) {}
+                           int color, boolean colorEnabled, boolean hasFluidBlock, int burnTime) {}
 
     private FluidState state = FluidState.LIQUID;
     private int temperature = -1;
@@ -16,6 +16,8 @@ public final class FluidBuilder {
     private @Nullable String translation;
     private int color = 0xFFFFFFFF;
     private boolean colorEnabled = true;
+    private boolean hasFluidBlock;
+    private int burnTime;
 
     public FluidBuilder state(FluidState state) {
         this.state = Objects.requireNonNull(state);
@@ -30,6 +32,17 @@ public final class FluidBuilder {
 
     public FluidBuilder customStill() {
         customStill = true;
+        return this;
+    }
+
+    public FluidBuilder block() {
+        hasFluidBlock = true;
+        return this;
+    }
+
+    public FluidBuilder burnTime(int burnTime) {
+        if (burnTime < 0) throw new IllegalArgumentException("burnTime must be >= 0");
+        this.burnTime = burnTime;
         return this;
     }
 
@@ -50,6 +63,6 @@ public final class FluidBuilder {
     }
 
     public Settings settings() {
-        return new Settings(state, temperature, customStill, translation, color, colorEnabled);
+        return new Settings(state, temperature, customStill, translation, color, colorEnabled, hasFluidBlock, burnTime);
     }
 }

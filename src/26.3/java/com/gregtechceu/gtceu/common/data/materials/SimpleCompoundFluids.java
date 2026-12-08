@@ -48,6 +48,7 @@ public final class SimpleCompoundFluids {
     public static MaterialRegistryEntry Biomass;
     public static MaterialRegistryEntry BioDiesel;
     public static MaterialRegistryEntry FermentedBiomass;
+    public static MaterialRegistryEntry Creosote;
     public static MaterialRegistryEntry Diesel;
     public static MaterialRegistryEntry RocketFuel;
     public static MaterialRegistryEntry Glue;
@@ -97,6 +98,8 @@ public final class SimpleCompoundFluids {
     public static MaterialRegistryEntry LPG;
     public static MaterialRegistryEntry RawGrowthMedium;
     public static MaterialRegistryEntry SterileGrowthMedium;
+    public static MaterialRegistryEntry Oil;
+    public static MaterialRegistryEntry HeavyOil;
     public static MaterialRegistryEntry Bacteria;
     public static MaterialRegistryEntry BacterialSludge;
     public static MaterialRegistryEntry EnrichedBacterialSludge;
@@ -290,6 +293,10 @@ public final class SimpleCompoundFluids {
 
         RocketFuel = REGISTRATE.material("rocket_fuel", builder -> builder
                 .fluid().flags(FLAMMABLE, EXPLOSIVE).color(0xBDB78C));
+
+        Creosote = REGISTRATE.material("creosote", builder -> builder
+                .liquid(new FluidBuilder().block().customStill().burnTime(6400)).color(0x804000)
+                .flags(STICKY));
 
         Glue = REGISTRATE.material("glue", builder -> builder
                 .liquid(new FluidBuilder().customStill()).flags(STICKY));
@@ -496,6 +503,17 @@ public final class SimpleCompoundFluids {
 
         SterileGrowthMedium = REGISTRATE.material("sterilized_growth_medium", builder -> builder
                 .fluid().color(0xAC876E));
+
+        // On main customStill() also disables tint; opt in explicitly on 26.3.
+        Oil = REGISTRATE.material("oil", builder -> builder
+                .liquid(new FluidBuilder().block().customStill().disableColor())
+                .color(0x0A0A0A)
+                .flags(STICKY, FLAMMABLE));
+
+        HeavyOil = REGISTRATE.material("heavy_oil", builder -> builder
+                .liquid(new FluidBuilder().block().customStill().disableColor())
+                .color(0x0A0A0A)
+                .flags(STICKY, FLAMMABLE));
 
         Bacteria = REGISTRATE.material("bacteria", builder -> builder
                 .fluid().color(0x808000));

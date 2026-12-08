@@ -42,7 +42,11 @@ public final class PortGameTests {
         MaterialFormsGameTest.register(bus);
         RegistrateGameTests.register(bus);
         RecipeCodecGameTests.register(bus);
+        StrictCraftingGameTests.register(bus);
+        FluidCraftingGameTest.register(bus);
         RecipeReloadGameTests.register(bus);
+        BoilerFuelProxyGameTest.register(bus);
+        BoilerRecipeGameTest.register(bus);
         RecipeLookupGameTests.register(bus);
         PersistenceGameTests.register(bus);
         TransferGameTests.register(bus);

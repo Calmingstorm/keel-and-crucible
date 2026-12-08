@@ -12,7 +12,10 @@ public final class GTRecipeTypes {
 
     public static final GTRecipeType COMPRESSOR_RECIPES = new GTRecipeType(GTCEu.id("compressor"));
     public static final GTRecipeType EXTRACTOR_RECIPES = new GTRecipeType(GTCEu.id("extractor"));
-    private static final List<GTRecipeType> TYPES = List.of(COMPRESSOR_RECIPES, EXTRACTOR_RECIPES);
+    public static final GTRecipeType STEAM_BOILER_RECIPES = new GTRecipeType(GTCEu.id("steam_boiler"));
+    public static final GTRecipeType LARGE_BOILER_RECIPES = new GTRecipeType(GTCEu.id("large_boiler"));
+    private static final List<GTRecipeType> TYPES = List.of(COMPRESSOR_RECIPES, EXTRACTOR_RECIPES,
+            STEAM_BOILER_RECIPES, LARGE_BOILER_RECIPES);
 
     private GTRecipeTypes() {}
 
