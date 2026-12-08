@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.chemical.material.registry.MaterialRegistry;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.condition.RecipeConditionType;
@@ -41,6 +42,8 @@ public final class GTRegistries {
                 ResourceKey.createRegistryKey(GTCEu.id("recipe_condition"));
         public static final ResourceKey<Registry<GTRecipeCategory>> RECIPE_CATEGORY =
                 ResourceKey.createRegistryKey(GTCEu.id("recipe_category"));
+        public static final ResourceKey<Registry<MachineDefinition>> MACHINE =
+                ResourceKey.createRegistryKey(GTCEu.id("machine"));
     }
 
     // Preserve main's relative order. Do not install registries without their real owners.
@@ -52,6 +55,7 @@ public final class GTRegistries {
     public static final Registry<RecipeCapability<?>> RECIPE_CAPABILITIES = makeRegistry(Keys.RECIPE_CAPABILITY);
     public static final Registry<RecipeConditionType<?>> RECIPE_CONDITIONS = makeRegistry(Keys.RECIPE_CONDITION);
     public static final Registry<GTRecipeCategory> RECIPE_CATEGORIES = makeRegistry(Keys.RECIPE_CATEGORY);
+    public static final Registry<MachineDefinition> MACHINES = makeRegistry(Keys.MACHINE);
 
     private static <T> Registry<T> makeRegistry(ResourceKey<Registry<T>> key) {
         return addRegistry(key, new RegistryBuilder<>(key).sync(true).create());
