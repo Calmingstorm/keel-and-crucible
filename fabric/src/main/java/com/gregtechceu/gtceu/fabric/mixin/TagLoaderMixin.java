@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.fabric.mixin;
 
+import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 import com.gregtechceu.gtceu.fabric.tag.TagRemovalEntry;
 
 import com.google.gson.JsonElement;
@@ -12,25 +14,49 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 
 import net.fabricmc.fabric.api.tag.v1.FabricTagFile;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagFile;
 import net.minecraft.tags.TagLoader;
 
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 @Mixin(TagLoader.class)
 abstract class TagLoaderMixin<T> {
 
+    @Shadow @Final private String directory;
+
     @Unique
     private static final Codec<List<TagEntry>> gtceu$REMOVALS = TagEntry.CODEC.listOf()
             .optionalFieldOf("remove", List.of()).codec();
+
+    /** Native MixinHelpers.generateGTDynamicTags appends this after all pack definitions. */
+    @Inject(method = "load", at = @At("RETURN"))
+    private void gtceu$appendCasingMiningAlias(ResourceManager resources,
+            CallbackInfoReturnable<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> callback) {
+        if (!"tags/block".equals(directory) || ConfigHolder.INSTANCE.machines.requireGTToolsForBlocks) return;
+        var tags = callback.getReturnValue();
+        var wrench = FabricRegistryBootstrap.id("mineable/pickaxe_or_wrench");
+        // Do not create a required reference in a pack stack that doesn't contain the casing tag.
+        if (tags.containsKey(wrench)) {
+            tags.computeIfAbsent(BlockTags.MINEABLE_WITH_PICKAXE.location(), ignored -> new ArrayList<>())
+                    .add(new TagLoader.EntryWithSource(TagEntry.tag(wrench), "GTCEu Custom Tags"));
+        }
+    }
 
     @ModifyExpressionValue(method = "load", at = @At(value = "INVOKE",
             target = "Lcom/mojang/serialization/DataResult;getOrThrow()Ljava/lang/Object;"))

@@ -9,6 +9,7 @@ EXPECTED = {
     'bootstrapgametest.commoninit',
     'bootstrapgametest.requiredresourceinjection',
     'bootstrapgametest.widenedcraftinginput',
+    'casingregistrationgametest.configurablepickaxealias',
     'casingregistrationgametest.productioncasings',
     'configurationgametest.configurationdefaultsandreload',
     'damagetypegametest.nativedefinitions',

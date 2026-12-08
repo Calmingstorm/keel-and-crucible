@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.fabric.gametest;
 
 import com.gregtechceu.gtceu.common.data.GTCasingBlocks;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.fabric.registry.FabricCasings;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
@@ -12,6 +13,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.tags.TagLoader;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
@@ -62,6 +64,27 @@ public final class CasingRegistrationGameTest implements FabricGameTest {
                         && brick.block().get().defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE)
                         && pumpState.is(wrench) && pumpState.is(BlockTags.MINEABLE_WITH_AXE),
                 "Native default-config mining tag memberships changed");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void configurablePickaxeAlias(GameTestHelper helper) {
+        var settings = ConfigHolder.INSTANCE.machines;
+        var resources = helper.getLevel().getServer().getResourceManager();
+        var loader = new TagLoader<>(id -> BuiltInRegistries.BLOCK.getHolder(id).map(ref -> ref.value()), "tags/block");
+        var casing = GTCasingBlocks.CASING_BRONZE_BRICKS.block().get();
+        var tag = BlockTags.MINEABLE_WITH_PICKAXE.location();
+        var original = settings.requireGTToolsForBlocks;
+        try {
+            settings.requireGTToolsForBlocks = false;
+            helper.assertTrue(loader.loadAndBuild(resources).get(tag).contains(casing),
+                    "An ordinary pickaxe should mine a casing with the native option disabled");
+            settings.requireGTToolsForBlocks = true;
+            helper.assertTrue(!loader.loadAndBuild(resources).get(tag).contains(casing),
+                    "A rebuilt pack stack should not retain the config-false alias");
+        } finally {
+            settings.requireGTToolsForBlocks = original;
+        }
         helper.succeed();
     }
 }
