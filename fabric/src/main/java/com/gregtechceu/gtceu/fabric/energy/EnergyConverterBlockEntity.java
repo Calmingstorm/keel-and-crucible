@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.fabric.energy;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.fabric.gameplay.FabricMachineBlockEntity;
 import com.gregtechceu.gtceu.fabric.registry.FabricEnergyConverters;
 
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
@@ -10,14 +11,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 
 /** The persistent unit is EU. Sided views never retain an authorization or a conversion ratio. */
-public final class EnergyConverterBlockEntity extends BlockEntity {
+public final class EnergyConverterBlockEntity extends FabricMachineBlockEntity {
 
     public static final long VOLTAGE = GTValues.V[GTValues.LV];
     public static final long CAPACITY = VOLTAGE * 16;

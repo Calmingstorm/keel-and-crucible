@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.fabric.energy;
 
+import com.gregtechceu.gtceu.fabric.gameplay.FabricMachineBlock;
 import com.gregtechceu.gtceu.fabric.registry.FabricEnergyConverters;
 
 import net.minecraft.core.BlockPos;
@@ -9,7 +10,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -24,7 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import org.jetbrains.annotations.Nullable;
 
-public final class EnergyConverterBlock extends Block implements EntityBlock {
+public final class EnergyConverterBlock extends FabricMachineBlock {
 
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty FE_TO_EU = BooleanProperty.create("fe_to_eu");

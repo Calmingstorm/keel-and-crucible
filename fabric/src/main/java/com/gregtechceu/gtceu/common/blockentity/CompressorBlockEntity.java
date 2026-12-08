@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedItemIngredient;
 import com.gregtechceu.gtceu.common.block.CompressorBlock;
+import com.gregtechceu.gtceu.fabric.gameplay.FabricMachineBlockEntity;
 import com.gregtechceu.gtceu.fabric.registry.FabricRecipeRegistries;
 import com.gregtechceu.gtceu.fabric.transfer.item.TransactionalItemStorage;
 
@@ -21,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Shared runtime for the one-input, one-output deterministic compressor recipe subset. */
-public abstract class CompressorBlockEntity extends BlockEntity {
+public abstract class CompressorBlockEntity extends FabricMachineBlockEntity {
 
     private final TransactionalItemStorage inputs = new TransactionalItemStorage(1, slot -> 64, (slot, stack) -> true,
             side -> allowsItemInput(side) ? TransactionalItemStorage.SideAccess.INPUT :
