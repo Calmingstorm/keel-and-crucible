@@ -15,6 +15,7 @@
     "MachineInteractionMixin",
     "PlayerTossMixin",
     "RecipeHolderMixin",
+    "RecipeManagerMixin",
     "ReloadableServerResourcesMixin",
     "ServerPlayerDropMixin",
     "TagEntryMixin",

@@ -20,10 +20,12 @@
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeNetGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MachineInteractionGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrySnapshotEvidence",
+      "com.gregtechceu.gtceu.fabric.gametest.FabricRecipeSnapshot",
       "com.gregtechceu.gtceu.fabric.gametest.LookupFixtures",
       "com.gregtechceu.gtceu.fabric.gametest.fluid.FluidTestFixtures",
       "com.gregtechceu.gtceu.fabric.gametest.F15MenuFixtures"
     ],
+    "gtceu:materials": ["com.gregtechceu.gtceu.fabric.gametest.FurnaceRecipeGameTest"],
     "fabric-gametest": [
       "com.gregtechceu.gtceu.fabric.gametest.F13BucketGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyRoutingGameTest",
@@ -55,6 +57,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.PotionFluidGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RecipeConditionGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RecipeRegistrationGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.FurnaceRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.ScopedTagGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.StaticRegistrationGameTest",

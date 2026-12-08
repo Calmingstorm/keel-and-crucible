@@ -15,3 +15,13 @@ The default `verifyGameTests` runs the Fabric-specific cases and two generated *
 To regenerate the reference after updating the canonical tree, use a disposable clean native worktree at the new pin. Copy `../tools/native/F17NativeCapture.java` into `src/test/java/com/gregtechceu/gtceu/gametest/` there. With Java 21 and the campaign JVM lock, run the root `./gradlew --no-daemon --max-workers=4 --no-build-cache runGameTestServer -PrecipeSnapshotRunDir=/absolute/new/run`. Compare `f17-discovered.tsv` and `f17-native.xml` from that run to the previous capture. Check the native results and review the manifest delta before updating the reference. The TSV columns are ID, required, structure ID, batch, timeout ticks, setup ticks, rotation, manual-only, attempts, required successes and sky access.
 
 The generator calls the canonical methods directly via vanilla `@GameTestGenerator` and delegates to the canonical batch hooks. It keeps unprefixed snake-case logical IDs and explicit `gtceu:` fixture IDs, rather than accepting Fabric's default `class.method` names for the canonical suite. Vanilla/Fabric-specific cases keep those default names. Only the dev GameTest mod receives the generated Java and unmodified canonical resource tree. `verifyGameTests` compares both metadata and outcomes from the real Fabric server, including the optional failure allowlist. When production recipes are ready, also pass `-PrecipeSnapshotFile=/absolute/file.jsonl` in canonical mode to capture them before batch hooks run.
+## Live Fabric recipe evidence
+
+The normal Fabric suite can export its live, currently ported recipe slice without enabling the unsupported canonical test inventory. With Java 21 and at least 8 GiB available, run from the checkout root:
+
+```sh
+flock -w 14400 /tmp/kc-jvm.lock python3 -u fabric/tools/recipe_snapshots.py run \
+  /absolute/new/evidence --reference /absolute/native/recipes.jsonl
+```
+
+Each boot gets a fresh game directory, and the exporter runs after resources load but before GameTest batches. It uses the schema from `tools/recipe-determinism.py`. A matching ID/type is reported separately from an exact payload match. The comparator only reports absent native recipe families; it does not treat them as a pass for parity. Compare full feature coverage separately from the two-boot byte-equality gate.

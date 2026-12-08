@@ -82,11 +82,16 @@ loom.runs.named('client') { runDir 'build/run/client' }
 loom.runs.named('server') { runDir 'build/run/server' }
 loom.runs.named('gameTest') {
     name 'Fabric dedicated GameTest'
-    runDir 'build/run/gameTest'
+    def snapshotRunId = providers.gradleProperty('recipeSnapshotRunId').orNull
+    if (snapshotRunId != null && !(snapshotRunId ==~ /[a-z0-9-]{1,64}/)) {
+        throw new GradleException('recipeSnapshotRunId must be a lowercase identifier')
+    }
+    def gameTestRunDir = snapshotRunId == null ? 'build/run/gameTest' : "build/run/recipe-snapshot-${snapshotRunId}"
+    runDir gameTestRunDir
     vmArg '-Xmx2G'
     vmArg '-Dmixin.debug.countInjections=true'
     vmArg "-Dfabric-api.gametest.report-file=${gameTestReport.get().asFile}"
-    vmArg "-Dkc.f06.configTestRunDir=${file('build/run/gameTest').absolutePath}"
+    vmArg "-Dkc.f06.configTestRunDir=${file(gameTestRunDir).absolutePath}"
     // Opt in only for a dedicated evidence run; ordinary GameTests never reload resources.
     def snapshotDir = providers.gradleProperty('f08SnapshotDir').orNull
     def tagScope = providers.gradleProperty('f08TagScope').orNull
@@ -99,8 +104,8 @@ loom.runs.named('gameTest') {
     vmArg "-Dkc.fabricGameTestDiscovery=${gameTestDiscovery.get().asFile}"
     def recipeSnapshot = providers.gradleProperty('recipeSnapshotFile').orNull
     if (recipeSnapshot != null) {
-        if (!canonicalGameTests) throw new GradleException('recipeSnapshotFile requires -PcanonicalGameTests=true')
-        vmArg "-Dkc.recipeSnapshotFile=${file(recipeSnapshot).absolutePath}"
+        def snapshotProperty = canonicalGameTests ? 'kc.recipeSnapshotFile' : 'kc.fabricRecipeSnapshotFile'
+        vmArg "-D${snapshotProperty}=${file(recipeSnapshot).absolutePath}"
     }
 }
 tasks.named('runGameTest') {
@@ -165,6 +170,14 @@ def projectRecipes = tasks.register('projectRecipes', Exec) {
             '--out', recipeProjection.get().asFile
 }
 sourceSets.main.java.srcDir(projectRecipes.map { recipeProjection.get().dir('java') })
+
+def compressorRecipes = layout.buildDirectory.dir('generated/f11-compressor-recipes')
+def projectCompressorRecipes = tasks.register('projectCompressorRecipes', Exec) {
+    outputs.dir compressorRecipes
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_compressor_recipes.py', '--out', compressorRecipes.get().asFile
+}
+sourceSets.main.resources.srcDir(projectCompressorRecipes.map { compressorRecipes.get().dir('resources') })
 
 def recipeConditionProjection = layout.buildDirectory.dir('generated/k10-recipe-conditions')
 def projectRecipeConditions = tasks.register('projectRecipeConditions', Exec) {

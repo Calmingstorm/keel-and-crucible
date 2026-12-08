@@ -21,8 +21,20 @@ GENERATED = 'src/generated/resources/'
 FAMILIES = ('ElementMaterials', 'FirstDegreeMaterials', 'OrganicChemistryMaterials',
             'UnknownCompositionMaterials', 'SecondDegreeMaterials', 'HigherDegreeMaterials', 'GCYMMaterials')
 DUST_PREFIXES = {'small_dust', 'tiny_dust', 'dust'}
-PREFIXES = DUST_PREFIXES | {'ingot', 'block'}
+PREFIXES = DUST_PREFIXES | {'ingot', 'raw', 'block'}
 SOLID_PROPERTIES = {'dust', 'ingot'}
+LEAD_BODY = '''
+                .ingot(1)
+                .liquid(new FluidBuilder().temperature(600))
+                .ore()
+                .color(0x7e6f82).secondaryColor(0x290633)
+                .appendFlags(EXT2_METAL, MORTAR_GRINDABLE, GENERATE_ROTOR, GENERATE_SPRING, GENERATE_SPRING_SMALL,
+                        GENERATE_FINE_WIRE)
+                .element(GTElements.Pb)
+                .oreByproducts(Silver, Sulfur)
+                .cableProperties(V[ULV], 2, 2)
+                .fluidPipeProperties(1200, 32, true)
+                .hazard(HazardProperty.HazardTrigger.INHALATION, GTMedicalConditions.WEAK_POISON)'''
 PHASES = {'fluid': 'liquid', 'liquid': 'liquid', 'gas': 'gas', 'plasma': 'plasma'}
 SUPPORTED_FLAG_PROPERTIES = {'DUST', 'FLUID', 'INGOT'}
 METAL_FLAGS = {'STD_METAL', 'EXT_METAL', 'EXT2_METAL'}
@@ -172,6 +184,17 @@ def select_materials(family_sources, flag_names, icon_names, element_names):
         raise Reject('Duplicate native material declaration')
     admitted, excluded = {}, {}
     for family, field, name, body in all_decls:
+        if family == 'ElementMaterials' and name == 'lead':
+            if field != 'Lead' or body != LEAD_BODY:
+                raise Reject('Native lead cooking declaration changed')
+            # The raw item and cooking eligibility are separate from the unavailable ore-block,
+            # hazard, cable and pipe properties. Keep the supported primary liquid and colors.
+            body = ('.ingot(1).liquid(new FluidBuilder().temperature(600))'
+                    '.color(0x7e6f82).secondaryColor(0x290633).element(GTElements.Pb)')
+            spec = material_spec(body, flag_names, icon_names, element_names)
+            spec['properties'].add('raw')
+            admitted[field] = (name, body + '.rawOre()', spec)
+            continue
         try:
             if field == 'Concrete':
                 raise Unsupported('ordered storage replacements require unbound GT concrete blocks')
@@ -443,6 +466,7 @@ public final class GTTagPrefixes {
     private GTTagPrefixes() {}
     public static final long M = ''' + amount[1] + '''L;
     private static final Predicate<Material> hasDustProperty = material -> material.getDustProperty() != null;
+    private static final Predicate<Material> hasOreProperty = Material::hasRawOreProperty;
     private static final Predicate<Material> hasIngotProperty = Material::hasIngotProperty;
 
 ''' + '\n\n'.join(prefix_declarations) + '''
