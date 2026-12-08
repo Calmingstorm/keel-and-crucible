@@ -90,7 +90,9 @@ def derive(repo):
 
     # Until the rest of GTBlocks/Machines/material generators land, preserve the
     # native order and requiredness of the admitted members, not absent holders.
-    admitted = {f'gtceu:{path}' for path in paths} | {'#gtceu:mineable/pickaxe_or_wrench'}
+    admitted = {f'gtceu:{path}' for path in paths} | {
+        '#gtceu:mineable/pickaxe_or_wrench', 'gtceu:lv_1a_energy_converter',
+    }
     for name in TAG_PATHS:
         tag = json.loads(native(GENERATED + name))
         if set(tag) != {'values'} or not all(isinstance(v, str) for v in tag['values']):
