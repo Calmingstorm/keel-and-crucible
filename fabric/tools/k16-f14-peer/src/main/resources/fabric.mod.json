@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "kc_k16_f14_peer",
+  "version": "1.0.0",
+  "name": "K16 F14 packaged network fixture",
+  "environment": "client",
+  "entrypoints": {"client": ["kc.f14.Peer"]},
+  "mixins": ["k16-f14-peer.mixins.json"],
+  "depends": {"minecraft": "1.21.1", "fabricloader": ">=0.16.14", "fabric-api": "*", "gtceu": "*"}
+}
