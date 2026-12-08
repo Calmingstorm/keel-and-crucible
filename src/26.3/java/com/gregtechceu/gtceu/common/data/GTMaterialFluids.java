@@ -2,8 +2,10 @@ package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
+import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.GTFluid;
 import com.gregtechceu.gtceu.api.fluids.GTFluidType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -16,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -30,7 +33,7 @@ import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
 public final class GTMaterialFluids {
 
-    private static final Identifier GAS_TEXTURE = GTCEu.id("block/material_sets/dull/gas");
+    private static final TagKey<Fluid> LIQUIDS = TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath("c", "liquid"));
 
     private GTMaterialFluids() {}
 
@@ -45,6 +48,9 @@ public final class GTMaterialFluids {
 
     public static void generateMaterialFluids() {
         REGISTRATE.addRawLang("gtceu.fluid.gas_generic", "%s Gas");
+        REGISTRATE.addRawLang("gtceu.fluid.gas_vapor", "%s Vapor");
+        REGISTRATE.addRawLang("gtceu.fluid.generic", "%s");
+        REGISTRATE.addRawLang("gtceu.fluid.liquid_generic", "Liquid %s");
         REGISTRATE.addRawLang("item.gtceu.bucket", "%s Bucket");
         for (Material material : GTRegistries.MATERIALS) {
             FluidProperty property = material.getProperty(PropertyKey.FLUID);
@@ -52,33 +58,55 @@ public final class GTMaterialFluids {
             if (!GTCEu.MOD_ID.equals(material.getModid())) {
                 throw new IllegalStateException("26.3 has no addon fluid registration for " + material.getResourceLocation());
             }
-            registerGas(material, property);
+            registerFluid(material, property);
         }
     }
 
-    private static void registerGas(Material material, FluidProperty property) {
+    private static void registerFluid(Material material, FluidProperty property) {
         String name = material.getName();
+        var settings = property.settings();
+        var key = property.getPrimaryKey();
+        boolean gas = settings.state() == FluidState.GAS;
+        boolean dust = material.hasProperty(PropertyKey.DUST);
+        int temperature = settings.temperature() > 0 ? settings.temperature() : !gas && dust ? 1200 : 293;
+        int viscosity = gas ? 200 : material.hasFlag(MaterialFlags.STICKY) ? 2000 : 1000;
+        int light = material.hasFlag(MaterialFlags.PHOSPHORESCENT) ? 15 : !gas && dust ? 10 : 0;
+        int tint = !settings.colorEnabled() ? 0xFFFFFFFF : settings.color() == 0xFFFFFFFF ?
+                0xFF000000 | material.getMaterialRGB() : settings.color();
+        String translation = settings.translation();
+        if (translation == null) {
+            translation = gas ? (dust ? "gtceu.fluid.gas_vapor" : material.isElement() ? "gtceu.fluid.gas_generic" :
+                    "gtceu.fluid.generic") : dust ? "gtceu.fluid.liquid_generic" : "gtceu.fluid.generic";
+        }
+        String template = translation;
+        // These are the only phase sprites in the pinned icon sets; other sets inherit dull.
+        String icon = !gas && material.getMaterialIconSet().getName().equals("fluid") ? "fluid" : "dull";
+        Identifier texture = GTCEu.id(settings.customStill() ? "block/fluids/fluid." + name :
+                "block/material_sets/" + icon + "/" + (gas ? "gas" : "liquid"));
         ResourceKey<Fluid> sourceKey = ResourceKey.create(Registries.FLUID, material.getResourceLocation());
         TagKey<Fluid> commonTag = TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath("c", name));
-        var builder = REGISTRATE.fluid(name, GAS_TEXTURE, GAS_TEXTURE,
-                properties -> new GTFluidType(properties, material), GTFluid.Flowing::new)
-                .model(() -> () -> MaterialFluidModels.gas(material.getMaterialRGB()))
-                .source(GTFluid.Source::new)
-                .properties(properties -> properties.temperature(293).density(-100).viscosity(200).lightLevel(0)
+        var builder = REGISTRATE.fluid(name, texture, texture,
+                properties -> new GTFluidType(properties, material, template), p -> new GTFluid.Flowing(p, key))
+                .model(() -> () -> MaterialFluidModels.create(texture, tint))
+                .source(p -> new GTFluid.Source(p, key))
+                .properties(properties -> properties.temperature(temperature).density(gas ? -100 : 1000)
+                        .viscosity(viscosity).lightLevel(light)
                         .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
                         .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
                         .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH))
+                // The pinned GTFluid overrides the builder's calculated rate for both states.
                 .fluidProperties(properties -> properties.tickRate(5).explosionResistance(10))
                 .noBlock()
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 // Main's material tag loader contributes the storage source, not its flowing sibling.
                 .setData(ProviderType.FLUID_TAGS, (context, provider) -> {
                     provider.tag(commonTag).add(sourceKey);
-                    provider.tag(Tags.Fluids.GASEOUS).add(sourceKey);
+                    provider.tag(gas ? Tags.Fluids.GASEOUS : LIQUIDS).add(sourceKey);
                 });
         builder.bucket(GTBucketItem::new)
+                .properties(properties -> properties.craftRemainder(Items.BUCKET).stacksTo(1))
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
-                .model(() -> (context, provider) -> provider.bucketItem(context, true, false))
+                .model(() -> (context, provider) -> provider.bucketItem(context, gas, false))
                 .register();
         property.bindSource(builder.register()::getSource);
     }
