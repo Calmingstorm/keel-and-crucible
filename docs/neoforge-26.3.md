@@ -11,11 +11,11 @@ uses the real `gtceu` identity, and unported content is not registered.
   `src/main/java` tree or, for entries prefixed with `26.3:`, the replacement
   `src/26.3/java` tree. A Java path can be selected from only one root, so a
   same-name 26.3 port leaves the original source intact and uncompiled.
-  Start with the lowest-dependency vertical slice:
-  loader setup, the `gtceu` identifier helper, one original named Minecraft
-  mixin accessor, and the original ItemCollector access transformer. Each
-  was chosen because it has a 26.3 target and can be tested without importing
-  the unported gameplay graph. There is no stub for `CommonProxy`.
+  GTCEu owns the loader entry point, and the 26.3 CommonProxy starts only the
+  active integration slices. GTRegistration uses the native GT element and
+  icon-set declarations and their real holders. The order hook places only
+  these registered GT keys ahead of the untouched 26.3 order. No material
+  types, stack components or GT creative tabs are implied by this bootstrap.
 - Only `src/26.3/resources` and the original icon are packaged as runtime
   resources. The former configs, enum extensions, generated data, Parchment,
   injected interfaces, refmap assumptions, optional integrations, and
@@ -46,7 +46,9 @@ the run. The GameTest process uses a disposable world and does not open a
 network listener. The default selection is `kc263test:bootstrap`; pass
 `-PgameTestId=kc263test:<id>` for a different registered test. Verification
 rejects missing, stale, extra and nonpassing cases rather than trusting
-Gradle's exit status alone. CI runs on the internal `server-2` runner only
+Gradle's exit status alone. The bootstrap test also checks the order of the
+actual loader events, native element/icon-set holder binding, and a same-path
+element owned by the separate `kc263test` mod. CI runs on the internal `server-2` runner only
 for pull requests from this repository.
 
 For a cold production-JAR smoke on Linux, install the pinned official

@@ -1,5 +1,14 @@
 # Exact paths relative to src/main/java, or src/26.3/java with a 26.3: prefix.
 # Add a class only with its dependencies and tests.
+26.3:com/gregtechceu/gtceu/GTCEu.java
+26.3:com/gregtechceu/gtceu/common/CommonProxy.java
+26.3:com/gregtechceu/gtceu/api/registry/GTRegistries.java
+26.3:com/gregtechceu/gtceu/api/registry/registrate/GTRegistrate.java
+26.3:com/gregtechceu/gtceu/api/data/chemical/material/info/MaterialIconSet.java
+26.3:com/gregtechceu/gtceu/core/mixins/neoforge/GameDataMixin.java
+com/gregtechceu/gtceu/api/data/chemical/Element.java
+com/gregtechceu/gtceu/common/data/GTElements.java
+com/gregtechceu/gtceu/common/registry/GTRegistration.java
 com/gregtechceu/gtceu/core/mixins/BlockStateAccessor.java
 com/gregtechceu/gtceu/core/mixins/ReloadableRecipeRegistryMixin.java
 com/gregtechceu/gtceu/port/NeoForgePort.java

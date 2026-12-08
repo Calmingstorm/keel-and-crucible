@@ -53,6 +53,8 @@ def at = file('src/26.3/resources/META-INF/accesstransformer.cfg')
 dependencies {
     implementation project(':registrate-26.3')
     jarJar project(':registrate-26.3')
+    compileOnly 'org.projectlombok:lombok:1.18.44'
+    annotationProcessor 'org.projectlombok:lombok:1.18.44'
     gameTestImplementation project(':registrate-26.3')
     gameTestImplementation sourceSets.main.output
 }
