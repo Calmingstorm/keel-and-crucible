@@ -64,6 +64,21 @@ EXPECTED = {
     'worldgenregistrationgametest.nativerawoilworldgendata',
     'tankboilerprojectiongametest.boilerrelativefireboxlayer',
     'tankboilerprojectiongametest.tankwindowandlongamounts',
+    'transferlookupsgametest.sidedadjacencyandreplacement',
+    'transferlookupsgametest.entityanditemlookup',
+    'transferlookupsgametest.chunklookuprefresh',
+    'itemstoragegametest.sidedpolicies',
+    'itemstoragegametest.transactionnotifications',
+    'itemstoragegametest.containerremainder',
+    'specialfluidtankgametests.lockedvariantandnotifications',
+    'specialfluidtankgametests.reservoirtransactionandrefill',
+    'specialfluidtankgametests.unsupportedleafrejected',
+    'transfergametests.nestedcrossstoragerollback',
+    'transfergametests.finalcommitandremainders',
+    'transfergametests.partialcapacitybothdirections',
+    'transfergametests.aliasescomponentsandviews',
+    'transfergametests.boundsandcapabilitypolicy',
+    'transfergametests.adjacenttraitbridge',
 }
 
 

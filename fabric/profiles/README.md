@@ -32,6 +32,27 @@ parts of slices before updating hashes. Updating only Fabric code does not
 require repinning. The allowlist covers this slice, not the whole native project,
 and the Java checks complement rather than replace compilation and runtime tests.
 
+## F09 fluid transactions
+
+`fluid-storage.json` is a separate six-file profile pinned to the native F02
+snapshot. `gradle/fluid-storage.gradle` adds only its `java/` directory to the
+Fabric main source set; it does not change the baseline or compile `fixtureJava/`.
+The same projector enforces pin, HEAD, index and worktree agreement, plus exact
+source hashes, checked F02 anchors and an import allowlist. The output ledger
+hashes the anchor module as well as the common projector and profile.
+
+```sh
+python3 fabric/tools/project.py --profile fabric/profiles/fluid-storage.json \
+    --out fabric/build/projection-fluid-storage --check
+python3 -m unittest discover -s fabric/tools -p test_project_fluid_storage.py
+```
+
+The projection retains native tank routing, IO contracts and listener dispatch,
+but not the machine binding, recipe accounting or save/sync annotations. Both
+projections use the `IO` enum from `f08-recipes.json`. Concrete providers in this
+task are GameTest fixtures; production bindings land with their machines. The F04
+`fluid.json` below is a different profile for replaying recipe-input grouping.
+
 ## Retained F04 replays
 
 F04 tested five cherry-picks from GTCEu `1.21` at
