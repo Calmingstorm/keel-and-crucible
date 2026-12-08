@@ -156,14 +156,16 @@ def verify(path, peers):
         require(not list(registrate_classes(main)), "Registrate classes are flattened into the parent")
         require("com/gregtechceu/gtceu/port/registrate/RubberWood.class" in names, "missing K&C registration slice")
         nested = document(main, META)["jars"]
-        require(len(nested) == 1, "expected exactly one Jar-in-Jar dependency")
-        dependency = nested[0]
-        require(dependency["identifier"] == {"group": GROUP, "artifact": ARTIFACT}, "wrong nested library coordinate")
+        matches = [dep for dep in nested if dep["identifier"] == {"group": GROUP, "artifact": ARTIFACT}]
+        require(len(matches) == 1, "expected exactly one nested Registrate coordinate")
+        dependency = matches[0]
         require(dependency["version"]["artifactVersion"] == VERSION, "wrong nested Registrate artifact version")
         require(dependency["isObfuscated"] is False, "nested library must use the readable 26.3 namespace")
         embedded = dependency["path"]
-        require(embedded == f"META-INF/jarjar/{GROUP}.{ARTIFACT}-{VERSION}.jar" and {n for n in names if n.endswith(".jar")} == {embedded},
-                "unexpected nested JAR path or an undeclared nested dependency")
+        paths = [dep["path"] for dep in nested]
+        require(embedded == f"META-INF/jarjar/{GROUP}.{ARTIFACT}-{VERSION}.jar"
+                and len(set(paths)) == len(paths) and {n for n in names if n.endswith(".jar")} == set(paths),
+                "unexpected nested JAR path or undeclared nested dependency")
         binary = main.read(embedded)
         with zipfile.ZipFile(io.BytesIO(binary)) as library:
             lib_names = entries(library, embedded)

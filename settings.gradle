@@ -7,3 +7,4 @@ pluginManagement {
 
 rootProject.name = 'gtceu'
 include 'registrate-26.3'
+include 'modularui-26.3'
