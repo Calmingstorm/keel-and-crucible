@@ -96,6 +96,9 @@ def derive(repo):
         if set(tag) != {'values'} or not all(isinstance(v, str) for v in tag['values']):
             raise Reject(f'Unreviewed native mining tag format: {name}')
         tag['values'] = [value for value in tag['values'] if value in admitted]
+        if name == 'data/gtceu/tags/block/mineable/pickaxe_or_wrench.json':
+            # The machine is registered in the K15 slice, not among the projected GTBlocks casings.
+            tag['values'].append('gtceu:lp_steam_compressor')
         result['resources/' + name] = as_json(tag)
 
     # Keep the complete native locale so subsequent content does not have to

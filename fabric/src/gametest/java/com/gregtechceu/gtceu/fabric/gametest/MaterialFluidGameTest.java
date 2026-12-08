@@ -97,9 +97,10 @@ public final class MaterialFluidGameTest implements FabricGameTest {
         var creosote = GTMaterials.Creosote.get().getFluid();
         var worldBlocks = List.of(creosote, GTMaterials.Oil.get().getFluid(), GTMaterials.HeavyOil.get().getFluid(),
                 GTMaterials.RawOil.get().getFluid(), GTMaterials.LightOil.get().getFluid(), GTMaterials.NaturalGas.get().getFluid());
-        helper.assertTrue(sources.size() == 73 && sources.getFirst() == GTMaterials.WoodGas.get().getFluid()
+        helper.assertTrue(sources.size() == 74 && sources.getFirst() == GTMaterials.Steam.get().getFluid()
+                && sources.get(1) == GTMaterials.WoodGas.get().getFluid()
                 && sources.getLast() == GTMaterials.CoalTar.get().getFluid()
-                && sources.stream().filter(f -> f.getPhase() == Phase.GAS).count() == 23
+                && sources.stream().filter(f -> f.getPhase() == Phase.GAS).count() == 24
                 && sources.stream().filter(f -> f.hasBlock()).toList().equals(worldBlocks), "Unexpected catalog boundary or forms");
         for (var source : sources) {
             var material = source.getMaterial();

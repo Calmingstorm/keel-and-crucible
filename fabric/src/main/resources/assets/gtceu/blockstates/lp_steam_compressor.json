@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,active=false": { "model": "gtceu:block/machine/lp_steam_compressor" },
+    "facing=east,active=false": { "model": "gtceu:block/machine/lp_steam_compressor", "y": 90 },
+    "facing=south,active=false": { "model": "gtceu:block/machine/lp_steam_compressor", "y": 180 },
+    "facing=west,active=false": { "model": "gtceu:block/machine/lp_steam_compressor", "y": 270 },
+    "facing=north,active=true": { "model": "gtceu:block/machine/lp_steam_compressor_active" },
+    "facing=east,active=true": { "model": "gtceu:block/machine/lp_steam_compressor_active", "y": 90 },
+    "facing=south,active=true": { "model": "gtceu:block/machine/lp_steam_compressor_active", "y": 180 },
+    "facing=west,active=true": { "model": "gtceu:block/machine/lp_steam_compressor_active", "y": 270 }
+  }
+}
