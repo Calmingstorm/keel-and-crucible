@@ -142,7 +142,7 @@ public final class Scene implements ModInitializer {
         private volatile BlockRenderSnapshot snapshot = BlockRenderSnapshot.EMPTY;
 
         SnapshotEntity(BlockPos pos, BlockState state) { super(ENTITY, pos, state); }
-        @Override public BlockRenderSnapshot renderSnapshot() { return snapshot; }
+        BlockRenderSnapshot renderSnapshot() { return snapshot; }
         // Fabric mixes a concrete compatibility method into BlockEntity; it wins over the interface default.
         @Override public BlockRenderSnapshot getRenderData() { return renderSnapshot(); }
         String mode() { return mode; }
