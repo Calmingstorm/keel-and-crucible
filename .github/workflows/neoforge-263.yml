@@ -28,8 +28,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: true
-      - name: Build and verify the selected bootstrap GameTest
-        run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyGameTests
+      - name: Build, verify the Registrate archive, and reproduce datagen
+        run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyRegistrateArtifact verifyRegistrateDatagen
+      - name: Verify the explicitly selected bootstrap and Registrate GameTests
+        run: |
+          for id in bootstrap registrate; do
+            ./gradlew --no-daemon --max-workers=4 verifyGameTests "-PgameTestId=kc263test:$id"
+            cp build/run/gameTest/gametest.xml "build/gametest-$id.xml"
+            cp build/run/gameTest/logs/latest.log "build/gametest-$id.log"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -37,5 +44,7 @@ jobs:
           path: |
             build/run/gameTest/gametest.xml
             build/run/gameTest/logs/latest.log
+            build/gametest-*.xml
+            build/gametest-*.log
           if-no-files-found: ignore
           retention-days: 7

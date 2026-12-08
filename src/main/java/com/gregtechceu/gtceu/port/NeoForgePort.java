@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.port;
 
+import com.gregtechceu.gtceu.port.registrate.RubberWood;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -15,6 +16,7 @@ public final class NeoForgePort {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public NeoForgePort(IEventBus modBus) {
+        RubberWood.register(modBus);
         modBus.addListener(NeoForgePort::setup);
     }
 
