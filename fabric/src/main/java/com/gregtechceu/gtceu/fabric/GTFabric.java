@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.fabric;
 
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.fabric.gameplay.FabricGameplayLifecycle;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
 import net.fabricmc.api.ModInitializer;
@@ -22,6 +23,7 @@ public final class GTFabric implements ModInitializer {
     public void onInitialize() {
         ConfigHolder.init();
         FabricRegistryBootstrap.initialize();
+        FabricGameplayLifecycle.initialize();
         LOGGER.info("Keel & Crucible Fabric common bootstrap ({}, {})",
                 GTBlockStateProperties.ACTIVE.getName(), GTBlockStateProperties.NATURAL.getName());
         initialized = true;
