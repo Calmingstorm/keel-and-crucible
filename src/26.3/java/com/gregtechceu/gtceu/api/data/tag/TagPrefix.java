@@ -42,6 +42,8 @@ public final class TagPrefix {
             "storage_blocks", "Block of %s", MATERIAL_UNIT * 9, "block", true,
             material -> material.hasProperty(PropertyKey.INGOT) || material.hasProperty(PropertyKey.GEM) ||
                     material.hasFlag(MaterialFlags.FORCE_GENERATE_BLOCK));
+    public static final RegistryEntry<TagPrefix, TagPrefix> rawOre = register("raw", "raw_%s",
+            "raw_materials", "Raw %s", -1, "raw_ore", false, material -> material.hasProperty(PropertyKey.ORE));
 
     private final Identifier id;
     private final String idPattern;

@@ -47,6 +47,11 @@ public class GTRegistrate extends AbstractRegistrate<GTRegistrate> {
         return create(modId, true);
     }
 
+    public static synchronized @Nullable GTRegistrate findBound(String modId) {
+        var registrate = INSTANCES.get(modId);
+        return registrate != null && registrate.getModEventBus() != null ? registrate : null;
+    }
+
     public static synchronized GTRegistrate create(String modId, boolean registerEvents) {
         var existing = INSTANCES.get(modId);
         if (existing != null) return existing;

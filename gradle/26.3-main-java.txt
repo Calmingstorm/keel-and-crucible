@@ -52,6 +52,7 @@
 26.3:com/gregtechceu/gtceu/api/fluids/FluidBuilder.java
 26.3:com/gregtechceu/gtceu/api/fluids/FluidState.java
 26.3:com/gregtechceu/gtceu/common/item/GTBucketItem.java
+26.3:com/gregtechceu/gtceu/data/recipe/generated/MaterialCookingRecipes.java
 26.3:com/gregtechceu/gtceu/common/data/materials/ElementMaterials.java
 26.3:com/gregtechceu/gtceu/common/data/materials/SimpleCompoundFluids.java
 26.3:com/gregtechceu/gtceu/api/data/chemical/material/registry/MaterialRegistry.java
@@ -64,6 +65,7 @@ com/gregtechceu/gtceu/api/data/chemical/material/properties/DustProperty.java
 com/gregtechceu/gtceu/api/data/chemical/material/properties/GemProperty.java
 com/gregtechceu/gtceu/api/data/chemical/material/properties/IMaterialProperty.java
 com/gregtechceu/gtceu/api/data/chemical/material/properties/IngotProperty.java
+com/gregtechceu/gtceu/api/data/chemical/material/properties/OreProperty.java
 com/gregtechceu/gtceu/api/data/chemical/material/properties/PolymerProperty.java
 com/gregtechceu/gtceu/api/data/chemical/material/properties/RotorProperty.java
 com/gregtechceu/gtceu/api/data/chemical/material/properties/WoodProperty.java
