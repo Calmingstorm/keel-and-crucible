@@ -171,6 +171,14 @@ def projectRecipes = tasks.register('projectRecipes', Exec) {
 }
 sourceSets.main.java.srcDir(projectRecipes.map { recipeProjection.get().dir('java') })
 
+def compressorRecipes = layout.buildDirectory.dir('generated/f11-compressor-recipes')
+def projectCompressorRecipes = tasks.register('projectCompressorRecipes', Exec) {
+    outputs.dir compressorRecipes
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_compressor_recipes.py', '--out', compressorRecipes.get().asFile
+}
+sourceSets.main.resources.srcDir(projectCompressorRecipes.map { compressorRecipes.get().dir('resources') })
+
 def recipeConditionProjection = layout.buildDirectory.dir('generated/k10-recipe-conditions')
 def projectRecipeConditions = tasks.register('projectRecipeConditions', Exec) {
     outputs.dir recipeConditionProjection

@@ -25,15 +25,20 @@ class MaterialProjectionTest(unittest.TestCase):
                 native['gtceu:' + name] = (field, name, body)
         materials, exclusions = self.ledger['materials'], self.ledger['excluded_materials']
         self.assertEqual(len(native), 657)
-        self.assertEqual(len(materials), 299)
+        self.assertEqual(len(materials), 302)
         self.assertEqual(materials, [key for key in native if key not in exclusions])
         self.assertEqual(set(native), set(materials) | exclusions.keys())
         for key in materials:
             field, name, body = native[key]
             with self.subTest(key=key):
-                self.assertIn(f' {field} = material("{name}", builder -> builder{body});', self.java)
+                if key == 'gtceu:lead':
+                    self.assertIn('.ore()', body)
+                    self.assertIn('builder.ingot(1).liquid(new FluidBuilder().temperature(600))'
+                                  '.color(0x7e6f82).secondaryColor(0x290633).element(GTElements.Pb).rawOre()', self.java)
+                else:
+                    self.assertIn(f' {field} = material("{name}", builder -> builder{body});', self.java)
         self.assertIn('.components(Hydrogen, 2, Oxygen, 1)', native['gtceu:steam'][2])
-        self.assertIn('unsupported .ore(', exclusions['gtceu:lead']['reason'])
+        self.assertEqual(self.ledger['material_properties']['gtceu:lead'], ['dust', 'fluid', 'ingot', 'raw'])
         self.assertIn('unsupported .hazard(', exclusions['gtceu:arsenic']['reason'])
         self.assertIn('milk fluid binding unavailable', exclusions['gtceu:milk']['reason'])
         self.assertEqual(self.ledger['material_properties']['gtceu:actinium'], ['empty'])
@@ -41,11 +46,11 @@ class MaterialProjectionTest(unittest.TestCase):
 
     def test_projection_has_closed_assets_and_order(self):
         ledger = self.ledger
-        self.assertEqual(ledger['prefixes'], ['gtceu:ingot', 'gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust', 'gtceu:block'])
-        self.assertEqual(len(set(ledger['items'])), 213)
-        self.assertEqual(len(set(ledger['member_tags'])), 215)
-        self.assertEqual(ledger['items'][:2], ['gtceu:antimony_ingot', 'gtceu:bismuth_ingot'])
-        self.assertNotIn('gtceu:lead_ingot', ledger['items'])
+        self.assertEqual(ledger['prefixes'], ['gtceu:raw', 'gtceu:ingot', 'gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust', 'gtceu:block'])
+        self.assertEqual(len(set(ledger['items'])), 225)
+        self.assertEqual(len(set(ledger['member_tags'])), 227)
+        self.assertEqual(ledger['items'][:3], ['gtceu:raw_lead', 'gtceu:antimony_ingot', 'gtceu:bismuth_ingot'])
+        self.assertIn('gtceu:lead_ingot', ledger['items'])
         masks = json.loads(self.result['resources/data/gtceu/tags/gtceu/tag_prefix/skin_contact_trigger.json'])
         self.assertEqual(set(masks['values']), {'gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust'})
         for item in ledger['items']:
@@ -76,7 +81,7 @@ class MaterialProjectionTest(unittest.TestCase):
     def test_native_fluid_declarations_and_assets(self):
         ledger = self.ledger
         specs = ledger['fluid_specs']
-        self.assertEqual(len(specs), 201)
+        self.assertEqual(len(specs), 203)
         self.assertEqual(len({spec['id'] for spec in specs}), len(specs))
         for name in ('oxygen', 'helium'):
             rows = [spec for spec in specs if spec['material'] == 'gtceu:' + name]
@@ -89,8 +94,8 @@ class MaterialProjectionTest(unittest.TestCase):
         self.assertEqual([spec['id'] for spec in specs if spec['block']],
                          ['gtceu:' + name for name in ('creosote', 'oil', 'heavy_oil', 'raw_oil', 'light_oil', 'natural_gas')])
         self.assertEqual({phase: sum(s['phase'] == phase for s in specs) for phase in ('gas', 'liquid', 'plasma')},
-                         {'gas': 52, 'liquid': 145, 'plasma': 4})
-        self.assertEqual(len(ledger['fluid_materials']), 197)
+                         {'gas': 52, 'liquid': 147, 'plasma': 4})
+        self.assertEqual(len(ledger['fluid_materials']), 199)
         self.assertEqual({spec['material'] for spec in specs + ledger['fluid_aliases']}, set(ledger['fluid_materials']))
         self.assertEqual([spec['id'] for spec in ledger['fluid_aliases']], ['minecraft:water', 'minecraft:lava'])
         assets = 'resources/assets/gtceu/'
