@@ -1,3 +1,5 @@
 accessWidener v2 named
 # Narrow translation of the 1.21.1 root AT entry used by DummyCraftingInput.
 accessible method net/minecraft/world/item/crafting/CraftingInput <init> (IILjava/util/List;)V
+# Preserve the native programmed circuit's model predicate on Fabric.
+accessible method net/minecraft/client/renderer/item/ItemProperties register (Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/client/renderer/item/ClampedItemPropertyFunction;)V

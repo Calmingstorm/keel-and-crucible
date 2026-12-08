@@ -365,11 +365,20 @@ def mixins(jar, files, mod):
 
 
 def access_widener(jar, namespace):
-    owner = "net/minecraft/class_9694" if namespace == "intermediary" else "net/minecraft/world/item/crafting/CraftingInput"
+    if namespace == "intermediary":
+        crafting = "net/minecraft/class_9694"
+        item_properties = ["net/minecraft/class_5272", "method_27879",
+                           "(Lnet/minecraft/class_1792;Lnet/minecraft/class_2960;Lnet/minecraft/class_6395;)V"]
+    else:
+        crafting = "net/minecraft/world/item/crafting/CraftingInput"
+        item_properties = ["net/minecraft/client/renderer/item/ItemProperties", "register",
+                           "(Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/ResourceLocation;"
+                           "Lnet/minecraft/client/renderer/item/ClampedItemPropertyFunction;)V"]
     lines = [line.partition("#")[0].split() for line in jar.read(WIDENER).decode("utf-8").splitlines()]
     require([line for line in lines if line] == [["accessWidener", "v2", namespace],
-            ["accessible", "method", owner, "<init>", "(IILjava/util/List;)V"]],
-            f"{WIDENER}: expected only the {namespace} CraftingInput constructor widening")
+            ["accessible", "method", crafting, "<init>", "(IILjava/util/List;)V"],
+            ["accessible", "method", *item_properties]],
+            f"{WIDENER}: expected only the {namespace} CraftingInput constructor and ItemProperties registration")
 
 
 def hook_annotation(cls, expected):
