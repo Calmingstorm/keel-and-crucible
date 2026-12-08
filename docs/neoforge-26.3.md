@@ -114,6 +114,37 @@ tags, and positive and negative form eligibility. The artifact verifier checks
 packaged translations, item definitions, textures and tags; the separate
 client/server datagen gate checks that the generated resources reproduce.
 
+## N10b: native Neon gas forms
+
+The second tranche adds exactly one complete elemental declaration, Neon
+(`.gas().color(0xFAB4B4).element(GTElements.Ne)`), from the same pinned main
+blob. The previous 56 declarations are unchanged. The `fluid` material
+property binds the primary `gtceu:gas` storage phase to the actual NeoForge
+source. Registrate supplies `gtceu:neon`, `gtceu:flowing_neon`, their shared
+`gtceu:neon` fluid type, and `gtceu:neon_bucket`. The native default gas
+declaration has a bucket but no placeable fluid block. The bucket uses the
+original gas sprite and material tint through the 26.3 fluid model API.
+Both common fluid tags (`c:neon`, `c:gaseous`) get the source only, matching
+the pinned main material tag hook.
+
+| Live `gtceu` registry | First tranche | With Neon |
+| --- | ---: | ---: |
+| Blocks | 8 | 8 |
+| Items | 29 | 30 |
+| Fluids | 0 | 2 |
+| NeoForge fluid types | 0 | 1 |
+| Materials | 56 | 57 |
+| Data component types | 1 | 1 |
+| Creative tabs | 1 | 1 |
+
+`kc263test:material_forms` verifies registry identity, source and flowing
+states, gas properties, the linked bucket and its fluid capability, loaded
+tags, and absence of a fluid block. The catalog test still gates the exact elemental and solid
+item-form ID sets. K24 Fabric (`1fba01596`, fluid binding `ae4a1eacc`) is
+corroboration for phase, bucket and tag behavior, not a parity target. Other
+fluid phases and custom declarations, storage blocks, material recipes and
+additional creative tabs remain out of scope.
+
 ## N02: recipe loading
 
 `kc263test:recipe_reload` exercises the pre-freeze recipe registry and the

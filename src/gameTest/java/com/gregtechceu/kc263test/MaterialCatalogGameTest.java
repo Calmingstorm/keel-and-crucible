@@ -29,7 +29,7 @@ final class MaterialCatalogGameTest {
     private static final List<String> MATERIAL_IDS = Arrays.stream("""
             actinium astatine barium berkelium bohrium boron caesium calcium californium copernicium curium dubnium
             dysprosium einsteinium erbium fermium flerovium francium gadolinium germanium hafnium hassium holmium
-            iodine lawrencium livermorium mendelevium meitnerium moscovium neptunium nihonium nobelium oganesson
+            iodine lawrencium livermorium mendelevium meitnerium moscovium neon neptunium nihonium nobelium oganesson
             phosphorus polonium praseodymium promethium protactinium radium rhenium roentgenium rubidium rutherfordium
             scandium seaborgium selenium sodium strontium technetium tellurium tennessine terbium thallium thulium
             ytterbium zirconium
@@ -87,15 +87,17 @@ final class MaterialCatalogGameTest {
         var dustIds = dusts.stream().map(Dust::id).toList();
         for (String id : materialIds) {
             var material = materials.getValue(GTCEu.id(id));
+            boolean neon = id.equals("neon");
             test.assertTrue(material.getElement() != null && !material.hasProperty(PropertyKey.INGOT)
                     && !material.hasProperty(PropertyKey.GEM) && !material.hasFlag(MaterialFlags.FORCE_GENERATE_BLOCK),
                     "non-elemental row or invented storage block eligibility: " + id);
+            test.assertTrue(material.hasProperty(PropertyKey.FLUID) == neon, "unexpected fluid eligibility: " + id);
             if (!dustIds.contains(id)) {
-                test.assertTrue(material.hasProperty(PropertyKey.EMPTY) && !material.hasProperty(PropertyKey.DUST),
-                        "element-only declaration gained an item-producing property: " + id);
+                test.assertTrue(material.hasProperty(PropertyKey.EMPTY) == !neon && !material.hasProperty(PropertyKey.DUST),
+                        "wrong gas-only or element-only declaration: " + id);
                 for (var form : forms) {
                     test.assertTrue(!form.prefix.doGenerateItem(material) && GTMaterialItems.getItem(form.prefix, material) == null,
-                            "element-only declaration generated " + form.id + ": " + id);
+                            "non-dust declaration generated " + form.id + ": " + id);
                 }
             }
         }
