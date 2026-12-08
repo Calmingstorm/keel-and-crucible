@@ -1,0 +1,19 @@
+{
+  "type": "gtceu:electrolyzer",
+  "duration": 96,
+  "inputs": {
+    "gtceu:item": [
+      { "content": { "ingredient": "minecraft:bone_meal", "count": 3 } }
+    ]
+  },
+  "outputs": {
+    "gtceu:item": [
+      { "content": { "ingredient": "gtceu:calcium_dust", "count": 1 } }
+    ]
+  },
+  "tickInputs": {
+    "gtceu:eu": [
+      { "content": 26 }
+    ]
+  }
+}

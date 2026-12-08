@@ -1,14 +1,17 @@
 package com.gregtechceu.kc263test;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MachineRecipeStatus;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType.ItemFluidLimits;
+import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.block.ElectrolyzerBlock;
 import com.gregtechceu.gtceu.common.blockentity.ElectrolyzerBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.port.recipe.GTRecipeSnapshot;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,10 +19,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -76,6 +81,7 @@ public final class ElectrolyzerGameTest {
         var placed = level.getBlockEntity(pos);
         test.assertTrue(placed instanceof ElectrolyzerBlockEntity machine && machine.getDefinition() == definition
                 && machine.getType() == entityType, "Placing the block must create the real machine BE");
+        checkRecipe(test, (ElectrolyzerBlockEntity) placed);
         var saved = placed.saveWithFullMetadata(level.registryAccess());
         var restored = BlockEntity.loadStatic(pos, level.getBlockState(pos), saved, level.registryAccess());
         test.assertTrue(restored instanceof ElectrolyzerBlockEntity machine && machine.getDefinition() == definition
@@ -96,5 +102,35 @@ public final class ElectrolyzerGameTest {
                     "The machine must appear once in Machines, be searchable, and not appear in the Items tab");
         }
         test.succeed();
+    }
+
+    private static void checkRecipe(GameTestHelper test, ElectrolyzerBlockEntity machine) {
+        var server = test.getLevel().getServer();
+        var id = GTCEu.id("electrolyzer/bone_meal_electrolysis");
+        var key = ResourceKey.create(Registries.RECIPE, id);
+        var holder = server.getRecipeManager().byKey(key).orElseThrow();
+        var nativeEntry = server.reloadableRegistries().lookup().lookupOrThrow(Registries.RECIPE).getOrThrow(key);
+        var snapshot = GTRecipeSnapshot.current(server).orElseThrow();
+        var type = machine.getDefinition().recipeType();
+        var lookup = snapshot.lookup();
+        var matches = lookup.matchingItemInput(type, new ItemStack(Items.BONE_MEAL, 3));
+        test.assertTrue(matches.size() == 1 && matches.getFirst() == holder && snapshot.byId().get(id) == holder
+                && nativeEntry.value() == holder.value(), "Placed machine definition must resolve the native holder");
+        test.assertTrue(lookup.matchingItemInput(type, new ItemStack(Items.BONE_MEAL, 2)).isEmpty()
+                && lookup.matchingItemInput(type, new ItemStack(Items.BONE, 3)).isEmpty(),
+                "Candidate lookup must enforce sized bone meal input");
+
+        var recipe = matches.getFirst().value();
+        var calciumDust = BuiltInRegistries.ITEM.get(GTCEu.id("calcium_dust")).orElseThrow().value();
+        var items = ItemRecipeCapability.CAP;
+        var input = items.of(recipe.inputs.get(items).getFirst().content());
+        var output = items.of(recipe.outputs.get(items).getFirst().content());
+        test.assertTrue(recipe.getId().equals(id) && recipe.getType() == type
+                && recipe.recipeCategory.getRecipeType() == type && input.count() == 3
+                && recipe.outputs.size() == 1 && recipe.outputs.get(items).size() == 1
+                && output.count() == 1 && output.test(new ItemStack(calciumDust))
+                && recipe.duration == 96 && recipe.getInputEUt().equals(new EnergyStack(26))
+                && recipe.tickInputs.size() == 1 && recipe.tickOutputs.isEmpty() && recipe.conditions.isEmpty(),
+                "Electrolyzer recipe differs from the pinned native bone meal declaration");
     }
 }

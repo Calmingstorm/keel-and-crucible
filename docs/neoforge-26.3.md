@@ -76,7 +76,10 @@ original identities. Recipe status selects an overlay only. This slice
 does not tick recipes, expose tanks, or start the working sound.
 
 `verifyGameTests -PgameTestId=kc263test:electrolyzer` checks the live bindings,
-rotation and block entity reload, and exact creative membership and icon.
+rotation and block entity reload, exact creative membership and icon, and
+lookup of the native bone meal recipe through the placed machine's definition.
+The [N15 execution gate](neoforge-26.3-electrolyzer-execution.md) explains
+why the recipe is registered but the machine still cannot execute it.
 
 ## N10a: registry foundation slice
 
