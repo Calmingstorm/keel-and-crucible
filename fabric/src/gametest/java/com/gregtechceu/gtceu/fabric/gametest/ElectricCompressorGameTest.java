@@ -3,7 +3,12 @@ package com.gregtechceu.gtceu.fabric.gametest;
 import com.gregtechceu.gtceu.common.block.CompressorBlock;
 import com.gregtechceu.gtceu.common.blockentity.ElectricCompressorBlockEntity;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.fabric.energy.EnergyConverterBlock;
+import com.gregtechceu.gtceu.fabric.energy.EnergyConverterBlockEntity;
+import com.gregtechceu.gtceu.fabric.energy.FabricEnergyCompat;
 import com.gregtechceu.gtceu.fabric.energy.FabricEuStorage;
+import com.gregtechceu.gtceu.fabric.registry.FabricEnergyConverters;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
@@ -21,6 +26,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+
+import team.reborn.energy.api.EnergyStorage;
 
 public final class ElectricCompressorGameTest implements FabricGameTest {
 
@@ -161,6 +168,46 @@ public final class ElectricCompressorGameTest implements FabricGameTest {
             }
         }).thenWaitUntil(() -> test.assertValueEqual(machine.entity().getProgress(), 1, "starts after output clears"))
                 .thenExecute(() -> machine.expectStock(0, 63, 30)).thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 45)
+    public void explicitConverterPowersRealCompressor(GameTestHelper test) {
+        var machine = new Machine(test);
+        var level = test.getLevel();
+        var from = machine.pos.relative(REAR);
+        level.setBlockAndUpdate(from, FabricEnergyConverters.BLOCK.get().defaultBlockState()
+                .setValue(EnergyConverterBlock.FACING, FRONT).setValue(EnergyConverterBlock.FE_TO_EU, true));
+        var converter = (EnergyConverterBlockEntity) level.getBlockEntity(from);
+        test.assertTrue(converter != null, "real F10 LV converter");
+        var settings = ConfigHolder.INSTANCE.compat.energy;
+        boolean original = settings.enableFEConverters;
+        try {
+            settings.enableFEConverters = true;
+            for (var side : Direction.values()) {
+                test.assertTrue(EnergyStorage.SIDED.find(level, machine.pos, side) == null, "no direct FE port on " + side);
+            }
+            test.assertTrue(EnergyStorage.SIDED.find(level, machine.pos, null) == null, "no direct unsided FE port");
+            var fe = EnergyStorage.SIDED.find(level, from, REAR);
+            test.assertTrue(fe != null, "converter accepts FE on its rear");
+            long packetFe = 32L * FabricEnergyCompat.ratio(true);
+            try (var tx = Transaction.openOuter()) {
+                test.assertValueEqual(fe.insert(packetFe, tx), packetFe, "one LV packet worth of FE");
+                tx.commit();
+            }
+            settings.enableFEConverters = false;
+            converter.serverTick();
+            test.assertValueEqual(converter.storedEu(), 32L, "disabled converter retains its buffer");
+            machine.expectStock(0, 0, 0);
+            settings.enableFEConverters = true;
+            converter.serverTick();
+            test.assertValueEqual(converter.storedEu(), 0L, "enabled converter paid a full packet");
+            machine.expectStock(0, 0, 32);
+        } finally {
+            settings.enableFEConverters = original;
+        }
+        machine.feed(4);
+        test.startSequence().thenWaitUntil(() -> test.assertValueEqual(machine.entity().getProgress(), 16, "16 paid ticks"))
+                .thenExecute(() -> machine.expectStock(0, 0, 0)).thenSucceed();
     }
 
     private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath("gtceu", path); }

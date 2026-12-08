@@ -21,6 +21,7 @@ EXPECTED = {
     'electriccompressorgametest.sandstonesidedandexactenergy',
     'electriccompressorgametest.starvationandinflightpersistence',
     'electriccompressorgametest.fulloutputdoesnotconsumeinputsoreu',
+    'electriccompressorgametest.explicitconverterpowersrealcompressor',
     'energyboundarygametest.switchedoffconvertermovesnoenergy',
     'energyboundarygametest.fesourcecannotpowerlvwithoutconverter',
     'energyboundarygametest.gtpoweronlyfeedsadjacentfesinkwithnativebridge',

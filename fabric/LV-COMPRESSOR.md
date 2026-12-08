@@ -29,5 +29,8 @@ battery/circuit slots, configurable item output and auto-output are not in this
 slice. No live client rendering verification is claimed.
 
 Run `verifyGameTests` from `fabric/` under `/tmp/kc-jvm.lock2` with Java 21.
+The integration test feeds a real F10 converter with Team Reborn Energy,
+validates its setting-gated EU transfer into the real LV compressor, and
+checks that the compressor itself is not an FE connection.
 The [snapshot runbook](tools/registry-snapshot-evidence.md) describes the scoped
 LV verifier and the broad progress comparison.
