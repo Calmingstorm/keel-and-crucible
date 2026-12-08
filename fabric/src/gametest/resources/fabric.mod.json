@@ -22,6 +22,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.EnergyRoutingGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.BootstrapGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.BlockDropGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.F15CompressorMenuGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.F15MenuGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.CasingRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.ConfigurationGameTest",

@@ -9,6 +9,7 @@ EXPECTED = {
     'blockdropgametest.canceledanddropdisabledbreaksdonotrelocate',
     'blockdropgametest.partialandfullinventorykeepworldremainder',
     'blockdropgametest.productionlootrelocatesonlyonbreak',
+    'f15compressormenugametest.realcompressoropens',
     'f15menugametest.filteredclicksandquickmove',
     'f15menugametest.multiblockrequiresformationandlivehost',
     'f15menugametest.staleroutesaftercloseandreconnect',

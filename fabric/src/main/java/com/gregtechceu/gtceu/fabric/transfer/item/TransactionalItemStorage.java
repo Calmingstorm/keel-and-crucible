@@ -155,6 +155,11 @@ public final class TransactionalItemStorage implements SlottedStorage<ItemVarian
         return slots.get(slot).state.stack.copy();
     }
 
+    /** Configured slot limit before applying a particular item's stack limit. */
+    public int getSlotLimit(int slot) {
+        return slots.get(slot).limit;
+    }
+
     /**
      * Trusted replacement for machine internals, not an automation operation. Like the canonical setter, this
      * bypasses filters and limits, for example to restore or normalize a slot with legacy contents.

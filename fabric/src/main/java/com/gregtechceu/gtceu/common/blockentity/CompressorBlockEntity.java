@@ -66,6 +66,14 @@ public abstract class CompressorBlockEntity extends BlockEntity {
 
     public final MachineDefinition definition() { return ((CompressorBlock) getBlockState().getBlock()).definition(); }
 
+    protected final TransactionalItemStorage inputInventory() { return inputs; }
+
+    protected final TransactionalItemStorage outputInventory() { return outputs; }
+
+    protected final double progressFraction() {
+        return job == null ? 0.0 : (double) progress / job.duration();
+    }
+
     public List<ItemStack> heldItems() { return List.of(inputs.getStackInSlot(0), outputs.getStackInSlot(0)); }
 
     protected abstract boolean hasPower(int amount);
