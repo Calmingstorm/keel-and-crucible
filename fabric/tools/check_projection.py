@@ -19,6 +19,21 @@ JAVA = 'src/main/java/com/gregtechceu/gtceu/'
 BLOCK = JAVA + 'api/block/property/GTBlockStateProperties.java'
 CONFIG = JAVA + 'config/ConfigHolder.java'
 BLOOM = JAVA + 'client/bloom/BloomType.java'
+REGISTRY_RUNTIME = {JAVA + path for path in (
+    'api/data/chemical/Element.java',
+    'api/data/chemical/material/info/MaterialIconSet.java',
+    'common/data/GTElements.java',
+    'common/data/GTParticleTypes.java',
+    'common/data/GTValueProviderTypes.java',
+    'common/data/loot/GTLootConditions.java',
+    'common/item/armor/GTArmorMaterials.java',
+    'common/loot/condition/GTConfigValueCondition.java',
+    'common/particle/HazardParticleOptions.java',
+    'common/valueprovider/AddedFloat.java',
+    'common/valueprovider/CastedFloat.java',
+    'common/valueprovider/FlooredInt.java',
+    'common/valueprovider/MultipliedFloat.java',
+)}
 TANK = JAVA + 'api/transfer/fluid/CustomFluidTank.java'
 FLUID = JAVA + 'api/capability/recipe/FluidRecipeCapability.java'
 LATHE = JAVA + 'common/machine/trait/LatheRecipeLogic.java'
@@ -133,7 +148,7 @@ def rule_controls(repo, pin, entries):
     rejects(LATHE, blob(repo, pin, LATHE).decode() + '\n', 'UNREVIEWED_OUTSIDE_SLICE')
     rejects(LOCALE, '{"numeric": 17}', 'RESOURCE_SHAPE')
     rejects(LOCALE, '{"duplicate": "a", "duplicate": "b"}', 'DUPLICATE_JSON_KEY')
-    for path in (CONFIG, BLOOM):
+    for path in (CONFIG, BLOOM, *sorted(REGISTRY_RUNTIME)):
         rejects(path, blob(repo, pin, path).decode() + '\n', 'TOUCHED_PINNED_SOURCE')
     print('F04 rule controls: loader, missing and ambiguous anchors, overrides, omissions and JSON', flush=True)
 
@@ -149,9 +164,10 @@ def baseline_checks(tmp):
     baseline = snapshot(a)
     require(baseline == snapshot(b), 'different output across checkout paths, hash seeds and time zones')
     require({p for p in baseline if not p.startswith('fixtureJava/')}
-            == {*(entries[p]['output'] for p in (BLOCK, LOCALE, CONFIG, BLOOM)), 'ledger.json'},
+            == {*(entries[p]['output'] for p in {BLOCK, LOCALE, CONFIG, BLOOM} | REGISTRY_RUNTIME), 'ledger.json'},
             'runtime projection escaped reviewed scope')
-    require(len(entries) == 14 and len(baseline) == 10, 'reviewed input or output inventory changed')
+    require(len(entries) == 14 + len(REGISTRY_RUNTIME) and len(baseline) == 10 + len(REGISTRY_RUNTIME),
+            'reviewed input or output inventory changed')
     audit(REPO, BASE, a)
     print('deterministic output across two checkouts, hash seeds and time zones', flush=True)
 

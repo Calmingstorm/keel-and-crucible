@@ -1,0 +1,4 @@
+registry	tag
+minecraft:block	gtceu:cleanroom_floors
+minecraft:entity_type	c:iron_golems
+minecraft:entity_type	c:spiders

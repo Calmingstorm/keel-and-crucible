@@ -11,7 +11,9 @@ EXPECTED = {
     'bootstrapgametest.widenedcraftinginput',
     'configurationgametest.configurationdefaultsandreload',
     'registrationgametest.keyedvanillaentries',
+    'registrationgametest.productionholdersandfactories',
     'registrationgametest.rejectsinvalidplan',
+    'scopedtaggametest.optionalabsenttags',
 }
 
 

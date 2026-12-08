@@ -74,6 +74,15 @@ loom.runs.named('gameTest') {
     vmArg '-Dmixin.debug.countInjections=true'
     vmArg "-Dfabric-api.gametest.report-file=${gameTestReport.get().asFile}"
     vmArg "-Dkc.f06.configTestRunDir=${file('build/run/gameTest').absolutePath}"
+    // Opt in only for a dedicated evidence run; ordinary GameTests never reload resources.
+    def snapshotDir = providers.gradleProperty('f08SnapshotDir').orNull
+    def tagScope = providers.gradleProperty('f08TagScope').orNull
+    def entryScope = providers.gradleProperty('f08EntryScope').orNull
+    if (snapshotDir != null) {
+        vmArg "-Dkc.f08.snapshotDir=${file(snapshotDir).absolutePath}"
+        vmArg "-Dkc.f08.tagScope=${file(tagScope ?: 'tools/f08-tag-scope.tsv').absolutePath}"
+        vmArg "-Dkc.f08.entryScope=${file(entryScope ?: 'tools/f08-vanilla-registries.tsv').absolutePath}"
+    }
 }
 tasks.named('runGameTest') {
     dependsOn verifyConfiguration
@@ -90,6 +99,16 @@ def projectSource = tasks.register('projectSource', Exec) {
 }
 sourceSets.main.java.srcDir(projectSource.map { projection.get().dir('java') })
 sourceSets.main.resources.srcDir(projectSource.map { projection.get().dir('resources') })
+
+def projectedTags = layout.buildDirectory.dir('generated/f08-tags')
+def projectTags = tasks.register('projectTags', Exec) {
+    outputs.dir projectedTags
+    outputs.upToDateWhen { false } // Recheck native resource inventory and the guarded input bytes.
+    doFirst { delete projectedTags.get().asFile }
+    commandLine 'python3', 'tools/project_tags.py', 'project', '--repo', '..', '--profile', 'tools/f08-tags.json',
+            '--registries', 'tools/f08-vanilla-registries.tsv', '--out', projectedTags.get().asFile
+}
+sourceSets.main.resources.srcDir(projectTags.map { projectedTags.get() })
 
 tasks.named('processResources') {
     inputs.property 'version', project.version

@@ -1,0 +1,89 @@
+package com.gregtechceu.gtceu.fabric.registry;
+
+import com.gregtechceu.gtceu.api.data.chemical.Element;
+import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
+import com.gregtechceu.gtceu.common.data.GTElements;
+import com.gregtechceu.gtceu.common.data.GTParticleTypes;
+import com.gregtechceu.gtceu.common.data.GTValueProviderTypes;
+import com.gregtechceu.gtceu.common.data.loot.GTLootConditions;
+import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
+import com.gregtechceu.gtceu.fabric.GTFabric;
+
+import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
+import net.fabricmc.fabric.api.event.registry.RegistryAttribute;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+
+import org.jetbrains.annotations.Nullable;
+
+/** Owns the registration lifecycle for the projected production slice. Called before registry freeze. */
+public final class FabricRegistryBootstrap {
+
+    public static final ResourceKey<Registry<Element>> ELEMENT = key("element");
+    public static final ResourceKey<Registry<MaterialIconSet>> MATERIAL_ICON_SET = key("material_icon_set");
+
+    // Create the real registries in native relative order. Unported registries must not exist as empty stand-ins.
+    public static final Registry<Element> ELEMENTS = synced(ELEMENT);
+    public static final Registry<MaterialIconSet> MATERIAL_ICON_SETS = synced(MATERIAL_ICON_SET);
+    public static final FabricRegistrations REGISTRATIONS = new FabricRegistrations(GTFabric.MOD_ID);
+
+    private FabricRegistryBootstrap() {}
+
+    public static void initialize() {
+        // Force declaration before sealing. Later content must declare in dependency order here.
+        GTElements.init();
+        MaterialIconSet.init();
+        GTArmorMaterials.init();
+        GTParticleTypes.init();
+        GTValueProviderTypes.init();
+        GTLootConditions.init();
+        REGISTRATIONS.registerAll();
+    }
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(GTFabric.MOD_ID, path);
+    }
+
+    private static <T> ResourceKey<Registry<T>> key(String path) {
+        return ResourceKey.createRegistryKey(id(path));
+    }
+
+    private static <T> Registry<T> synced(ResourceKey<Registry<T>> key) {
+        return FabricRegistryBuilder.createSimple(key).attribute(RegistryAttribute.SYNCED).buildAndRegister();
+    }
+
+    public static FabricRegistrations.Entry<Element, Element> element(String name, long protons, long neutrons,
+                                                                      double halfLifeSeconds, @Nullable String decayTo,
+                                                                      String displayName, String symbol, boolean isotope) {
+        // Native GTRegistrate takes a display name but stores the registry path in Element.name().
+        return REGISTRATIONS.defer(ELEMENTS, name,
+                () -> new Element(protons, neutrons, halfLifeSeconds, decayTo, name, symbol, isotope));
+    }
+
+    public static FabricRegistrations.Entry<Element, Element> element(String name, long protons, long neutrons,
+                                                                      double halfLifeSeconds, String displayName,
+                                                                      String symbol, boolean isotope) {
+        return element(name, protons, neutrons, halfLifeSeconds, null, displayName, symbol, isotope);
+    }
+
+    public static FabricRegistrations.Entry<Element, Element> element(String name, long protons, long neutrons,
+                                                                      String displayName, String symbol, boolean isotope) {
+        return element(name, protons, neutrons, -1, null, displayName, symbol, isotope);
+    }
+
+    public static FabricRegistrations.Entry<Element, Element> element(String name, long protons, long neutrons,
+                                                                      String displayName, String symbol) {
+        return element(name, protons, neutrons, -1, null, displayName, symbol, false);
+    }
+
+    public static FabricRegistrations.Entry<MaterialIconSet, MaterialIconSet> materialIconSet(String name) {
+        return REGISTRATIONS.defer(MATERIAL_ICON_SETS, name, () -> new MaterialIconSet(id(name)));
+    }
+
+    public static FabricRegistrations.Entry<MaterialIconSet, MaterialIconSet> materialIconSet(String name,
+            @Nullable FabricRegistrations.Entry<MaterialIconSet, MaterialIconSet> parent) {
+        return REGISTRATIONS.defer(MATERIAL_ICON_SETS, name,
+                () -> new MaterialIconSet(id(name), parent == null ? null : parent.holder(), parent == null));
+    }
+}

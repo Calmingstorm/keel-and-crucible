@@ -1,0 +1,5 @@
+registry	id
+minecraft:block	minecraft:stone
+minecraft:entity_type	minecraft:cave_spider
+minecraft:entity_type	minecraft:iron_golem
+minecraft:entity_type	minecraft:spider

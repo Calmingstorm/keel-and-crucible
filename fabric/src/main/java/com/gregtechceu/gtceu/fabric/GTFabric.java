@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.fabric;
 
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
 import net.fabricmc.api.ModInitializer;
 
@@ -20,7 +21,7 @@ public final class GTFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         ConfigHolder.init();
-        // F08 owns the ordered registries. Exercise a real projected common class now.
+        FabricRegistryBootstrap.initialize();
         LOGGER.info("Keel & Crucible Fabric common bootstrap ({}, {})",
                 GTBlockStateProperties.ACTIVE.getName(), GTBlockStateProperties.NATURAL.getName());
         initialized = true;
