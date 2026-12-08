@@ -78,7 +78,7 @@
       ],
       "output": "java/com/gregtechceu/gtceu/common/data/GTRecipeSerializers.java",
       "owned": "owned/recipes/GTRecipeSerializers.java",
-      "owned_sha256": "1eb8906ee1ad7a82124b0b91117b7aa7b277c5a2a3cb098d9a6b82a27e8b21f4",
+      "owned_sha256": "621ad6d9f44647a6d22b69dfd2041525273391e941e13d72693e7c555a783039",
       "scope": "Bound shaped crafting serializer slice in native relative order",
       "source_sha256": "152f25c4276fa4cf8bd2f5ce987bfd7b39b4026913c5e8b7ceed75569d39a241"
     },
@@ -162,6 +162,95 @@
       "owned_sha256": "04c3ff01737fc4036524eb4dfc90437b2c0d8aa149528d4720bd66d0406f3048",
       "scope": "Shaped crafting serialization and transfer of the first indexed GT electric donor",
       "source_sha256": "1d282d45ae2db715a61969268494fbe9fd8786ac055775be2f38fce6a694bc57"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/chance/logic/ChanceLogic.java": {
+      "kind": "java",
+      "loader_imports": ["net.neoforged.neoforge.registries.DeferredHolder"],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/chance/logic/ChanceLogic.java",
+      "source_sha256": "a3ebe73c83650da8ffac7a0ccc87f0873ce80dc864781bd609244334a915a85c",
+      "rules": [
+        {"id": "recipes.chance-adapt-imports", "match": "import com.gregtechceu.gtceu.api.GTValues; import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability; import com.gregtechceu.gtceu.api.recipe.content.Content; import com.gregtechceu.gtceu.api.recipe.content.ContentModifier; import com.gregtechceu.gtceu.api.registry.GTRegistries; import com.gregtechceu.gtceu.common.registry.GTRegistration; import net.minecraft.network.chat.Component; import net.neoforged.neoforge.registries.DeferredHolder;", "replace": "import com.gregtechceu.gtceu.api.recipe.content.Content;\nimport com.gregtechceu.gtceu.api.recipe.content.ContentModifier;\nimport com.gregtechceu.gtceu.api.recipe.content.RecipeContentType;\nimport com.gregtechceu.gtceu.fabric.registry.FabricRecipeRegistries;\nimport com.gregtechceu.gtceu.fabric.registry.FabricRegistrations;\n\nimport net.minecraft.network.chat.Component;\nimport net.minecraft.util.RandomSource;"},
+        {"id": "recipes.chance-thread-safe-rng", "match": "public abstract class ChanceLogic {", "replace": "public abstract class ChanceLogic {\n\n    private static final RandomSource RNG = RandomSource.createThreadSafe();"},
+        {"id": "recipes.chance-random-cache", "match": "GTValues.RNG.nextInt", "replace": "RNG.nextInt"},
+        {"id": "recipes.chance-holder", "match": "DeferredHolder<ChanceLogic, ChanceLogic>", "replace": "FabricRegistrations.Entry<ChanceLogic, ChanceLogic>", "count": 6},
+        {"id": "recipes.chance-use-payload", "match": "RecipeCapability<?> cap", "replace": "RecipeContentType<?> type", "count": 7},
+        {"id": "recipes.chance-scale-payload", "match": "entry.copyChanced(cap,", "replace": "entry.copyChanced(type,", "count": 2},
+        {"id": "recipes.chance-forward-payload", "match": "return roll(cap,", "replace": "return roll(type,"},
+        {"id": "recipes.chance-register", "match": "return GTRegistration.REGISTRATE.simple(name, GTRegistries.Keys.CHANCE_LOGIC, () -> logic);", "replace": "return FabricRecipeRegistries.deferChanceLogic(name, logic);"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/content/Content.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/content/Content.java",
+      "source_sha256": "fa258b8403ef828059db341d5cb25b4d38cb37fe6ed87669ac2e23744b0a6e73",
+      "rules": [
+        {"id": "recipes.content-runtime-imports", "match": "import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability; import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic; import com.gregtechceu.gtceu.utils.FormattingUtil; import net.minecraft.ChatFormatting; import net.minecraft.network.chat.Component; import net.minecraft.util.ExtraCodecs; import brachy.modularui.screen.RichTooltip;", "replace": "import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;\n\nimport net.minecraft.util.ExtraCodecs;"},
+        {"id": "recipes.content-use-payload", "match": "RecipeCapability", "replace": "RecipeContentType", "count": 5},
+        {"id": "recipes.content-ingredient-codec", "match": "return capability.serializer.codec();", "replace": "return capability.ingredientCodec();"},
+        {"id": "recipes.defer-recipe-tooltips", "match": "public static void addChanceTooltips(RichTooltip tooltip, Content content, ChanceLogic logic) { if (content.chance() < ChanceLogic.getMaxChancedValue()) { if (content.chance() == 0) { tooltip.addLine(Component.translatable(\"gtceu.gui.content.chance_nc\")); } else { float baseChanceFloat = 100f * content.chance() / content.maxChance(); if (logic != ChanceLogic.NONE.value() && logic != ChanceLogic.OR.value()) { tooltip.addLine(Component.translatable(\"gtceu.gui.content.chance_no_boost_logic\", FormattingUtil.formatNumber2Places(baseChanceFloat), logic.getTranslation()) .withStyle(ChatFormatting.YELLOW)); } else { tooltip.addLine(FormattingUtil.formatPercentage2Places(\"gtceu.gui.content.chance_no_boost\", baseChanceFloat)); } } } }", "replace": ""}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/content/ContentModifier.java": {
+      "kind": "java", "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/content/ContentModifier.java",
+      "source_sha256": "1d1dbb83a7a79dff6c71068176fd60948b2daef2a566370ca5c10434c6553f11",
+      "rules": [
+        {"id": "recipes.modifier-import", "match": "import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;", "replace": ""},
+        {"id": "recipes.modifier-use-payload", "match": "RecipeCapability", "replace": "RecipeContentType", "count": 3}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/content/IContentSerializer.java": {
+      "kind": "java", "loader_imports": [], "rules": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/content/IContentSerializer.java",
+      "source_sha256": "1fa689ade30ccf900b4babae626ff935cf3d4b17bd48d65947c285d2f118b363"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/content/SerializerIngredient.java": {
+      "kind": "java",
+      "loader_imports": ["net.neoforged.neoforge.common.crafting.SizedIngredient"],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/content/SerializerIngredient.java",
+      "source_sha256": "a4d03641437fd6137ef19204948c2cf07cf7bf4e557b6b407b285a64c554b020",
+      "rules": [
+        {"id": "recipes.sized-fabric-import", "match": "import net.minecraft.network.RegistryFriendlyByteBuf;", "replace": "import com.gregtechceu.gtceu.api.recipe.ingredient.SizedItemIngredient;\n\nimport net.minecraft.network.RegistryFriendlyByteBuf;"},
+        {"id": "recipes.sized-remove-neoforge-import", "match": "import net.neoforged.neoforge.common.crafting.SizedIngredient;", "replace": ""},
+        {"id": "recipes.sized-items", "match": "SizedIngredient", "replace": "SizedItemIngredient", "count": 17}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/content/SerializerEnergyStack.java": {
+      "kind": "java", "loader_imports": [], "rules": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/content/SerializerEnergyStack.java",
+      "source_sha256": "6ff6774bf2729eecf406a219f6df0bbabc28a08f47668b7365c4172a185fc33f"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/ingredient/EnergyStack.java": {
+      "kind": "java", "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/ingredient/EnergyStack.java",
+      "source_sha256": "d0cc5ca8098a9246d6841686792ec1b136a92759ef10d1d3a09946a113bc262a",
+      "rules": [
+        {"id": "recipes.energy-remove-codec-util-import", "match": "import com.gregtechceu.gtceu.utils.codec.GTCodecUtils;", "replace": ""},
+        {"id": "recipes.energy-remove-lombok-import", "match": "import lombok.With;", "replace": ""},
+        {"id": "recipes.energy-remove-lombok-annotations", "match": "@With", "replace": "", "count": 2},
+        {"id": "recipes.energy-range-codecs", "match": "private static final Codec<EnergyStack> FULL_CODEC", "replace": "private static final Codec<Long> NON_NEGATIVE_LONG = longAtLeast(0);\n    private static final Codec<Long> POSITIVE_LONG = longAtLeast(1);\n\n    private static Codec<Long> longAtLeast(long min) {\n        return Codec.LONG.validate(value -> value >= min ? DataResult.success(value)\n                : DataResult.error(() -> \"Expected a long >= \" + min + \", got \" + value));\n    }\n\n    private static final Codec<EnergyStack> FULL_CODEC"},
+        {"id": "recipes.energy-range-codec-reference", "match": "GTCodecUtils .", "replace": "", "count": 4},
+        {"id": "recipes.energy-unbox-codec-reference", "match": "GTCodecUtils :: unboxEither", "replace": "either -> either.map(value -> value, value -> value)", "count": 2},
+        {"id": "recipes.energy-withers", "match": "public long getTotalEU() { return voltage * amperage; }", "replace": "public EnergyStack withVoltage(long voltage) {\n        return this.voltage == voltage ? this : new EnergyStack(voltage, amperage);\n    }\n\n    public EnergyStack withAmperage(long amperage) {\n        return this.amperage == amperage ? this : new EnergyStack(voltage, amperage);\n    }\n\n    public long getTotalEU() {\n        return voltage * amperage;\n    }"},
+        {"id": "recipes.energy-directed-withers", "match": "public static WithIO fromVoltage(long voltage) { return fromVA(voltage, 1); }", "replace": "public static WithIO fromVoltage(long voltage) {\n            return fromVA(voltage, 1);\n        }\n\n        public WithIO withStack(EnergyStack stack) {\n            return this.stack == stack ? this : new WithIO(stack, io);\n        }\n\n        public WithIO withIo(IO io) {\n            return this.io == io ? this : new WithIO(stack, io);\n        }"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/capability/recipe/IO.java": {
+      "kind": "java", "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/capability/recipe/IO.java",
+      "source_sha256": "5a2abe16aeb3755fcbff160a123713a4aa8b1f6107758171b2b314d9cc08d46d",
+      "rules": [
+        {"id": "recipes.io-fabric-id", "match": "import com.gregtechceu.gtceu.GTCEu;", "replace": "import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;"},
+        {"id": "recipes.io-no-lombok", "match": "import lombok.Getter;", "replace": ""},
+        {"id": "recipes.io-explicit-getter", "match": "@Getter public final UITexture uiTexture;", "replace": "public final UITexture uiTexture;\n\n    public UITexture getUiTexture() {\n        return uiTexture;\n    }"},
+        {"id": "recipes.io-icon-id", "match": "GTCEu.id(", "replace": "FabricRegistryBootstrap.id("}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/valueprovider/ModifiedIntProvider.java": {
+      "kind": "java", "loader_imports": [], "rules": [],
+      "output": "java/com/gregtechceu/gtceu/common/valueprovider/ModifiedIntProvider.java",
+      "source_sha256": "f295e7e77de4198a2a182b6ab282be32753e9af454f92247a5ac22af154cb5d4"
     }
   },
   "native_commit": "d57b438ce119d802f69c3af4895a7d3d0fb80885"

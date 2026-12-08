@@ -1,6 +1,7 @@
 // Fabric registration of the supported native serializers. LGPL-3.0; see LICENSE.
 package com.gregtechceu.gtceu.common.data;
 
+import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.ShapedEnergyTransferRecipe;
 import com.gregtechceu.gtceu.api.recipe.ShapedFluidContainerRecipe;
 import com.gregtechceu.gtceu.api.recipe.StrictShapedRecipe;
@@ -24,5 +25,7 @@ public final class GTRecipeSerializers {
 
     private GTRecipeSerializers() {}
 
-    public static void init() {}
+    public static void init() {
+        ChanceLogic.init();
+    }
 }
