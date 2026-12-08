@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Verify the N09 packaged boundary; registry identity and placement are separate runtime gates."""
+
+import argparse
+from collections import Counter
+import hashlib
+import io
+import json
+from pathlib import Path
+import struct
+import tomllib
+import zipfile
+
+
+GROUP = "com.keel.crucible"
+ARTIFACT = "registrate-26.3"
+VERSION = "26.3.0-kc-n09.1"
+PACKAGE = "com/tterrag/registrate/"
+META = "META-INF/jarjar/metadata.json"
+LICENSE_HASH = "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+
+
+def require(predicate, message):
+    if not predicate:
+        raise ValueError(message)
+
+
+def document(jar, name):
+    return json.loads(jar.read(name))
+
+
+def entries(jar, label):
+    names = Counter(jar.namelist())
+    require(all(count == 1 for count in names.values()), f"duplicate ZIP entries in {label}")
+    return set(names)
+
+
+def registrate_classes(jar):
+    for name in jar.namelist():
+        logical_name = name.split("/", 3)[-1] if name.startswith("META-INF/versions/") else name
+        if logical_name.startswith(PACKAGE) and logical_name.endswith(".class"):
+            yield name
+
+
+def check_peer(jar, label):
+    require(not list(registrate_classes(jar)), f"another Registrate provider in {label}")
+    for name in jar.namelist():
+        if name.endswith(".jar"):
+            with zipfile.ZipFile(io.BytesIO(jar.read(name))) as nested:
+                check_peer(nested, f"{label}!/{name}")
+
+
+def check_assets(jar):
+    root = "assets/gtceu"
+    for item_id, model_id in {"rubber_sign": "item/rubber_sign", "rubber_planks": "block/rubber_planks"}.items():
+        definition = document(jar, f"{root}/items/{item_id}.json")
+        require(definition.get("model") == {"type": "minecraft:model", "model": f"gtceu:{model_id}"},
+                f"{item_id} item definition does not resolve to its own model")
+        model = document(jar, f"{root}/models/{model_id}.json")
+        texture_slot, texture_id = ("layer0", "item/rubber_sign") if item_id == "rubber_sign" else ("all", "block/rubber_planks")
+        require(model["textures"][texture_slot] == f"gtceu:{texture_id}", f"wrong {item_id} texture reference")
+        require(jar.read(f"{root}/textures/{texture_id}.png").startswith(b"\x89PNG\r\n\x1a\n"), f"bad {texture_id} texture")
+    sign_texture = jar.read(f"{root}/textures/block/rubber_sign.png")
+    require(sign_texture.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack(">II", sign_texture[16:24]) == (32, 32),
+            "rubber sign block texture must use the 26.3 32x32 layout")
+
+    expected_blockstates = {
+        "rubber_sign": {f"rotation={n}" for n in range(16)},
+        "rubber_wall_sign": {f"facing={way}" for way in ("north", "east", "south", "west")},
+        "rubber_planks": {""},
+    }
+    # In the 26.3 default layouts both signs break into the standing sign item.
+    for block_id, expected_variants in expected_blockstates.items():
+        variants = document(jar, f"{root}/blockstates/{block_id}.json")["variants"]
+        require(set(variants) == expected_variants, f"wrong {block_id} variant coverage")
+        for state, value in variants.items():
+            model = (f"rubber_sign_rot_{int(state.split('=')[1]) % 4}" if block_id == "rubber_sign" else block_id)
+            require(value["model"] == f"gtceu:block/{model}", f"wrong model for {block_id} {state}")
+            data = document(jar, f"{root}/models/block/{model}.json")
+            if block_id != "rubber_planks":
+                parent = f"template_sign_rot_{int(state.split('=')[1]) % 4}" if block_id == "rubber_sign" else "template_wall_sign"
+                require(data["parent"] == f"minecraft:block/{parent}"
+                        and data["textures"] == {"all": "gtceu:block/rubber_sign", "particle": "gtceu:block/rubber_planks"},
+                        f"wrong baked sign model {model}")
+        loot = document(jar, f"data/gtceu/loot_table/blocks/{block_id}.json")
+        drops = {entry.get("name") for pool in loot["pools"] for entry in pool["entries"] if entry.get("type") == "minecraft:item"}
+        expected_drop = "rubber_sign" if block_id == "rubber_wall_sign" else block_id
+        require(drops == {f"gtceu:{expected_drop}"}, f"wrong loot for {block_id}")
+
+    for tag, expected in {
+        "block/planks": {"gtceu:rubber_planks"},
+        "block/standing_signs": {"gtceu:rubber_sign"},
+        "block/wall_signs": {"gtceu:rubber_wall_sign"},
+        "block/mineable/axe": {"gtceu:rubber_planks", "gtceu:rubber_sign", "gtceu:rubber_wall_sign"},
+        "item/planks": {"gtceu:rubber_planks"},
+        "item/signs": {"gtceu:rubber_sign"},
+    }.items():
+        values = document(jar, f"data/minecraft/tags/{tag}.json")["values"]
+        require(len(values) == len(expected) and set(values) == expected, f"wrong tag content: {tag}")
+    lang = document(jar, f"{root}/lang/en_us.json")
+    require(lang.get("block.gtceu.rubber_sign") == "Rubber Sign"
+            and lang.get("block.gtceu.rubber_planks") == "Rubber Planks"
+            and lang.get("block.gtceu.rubber_wall_sign") == "Rubber Wall Sign", "missing generated translations")
+
+
+def verify(path, peers):
+    with zipfile.ZipFile(path) as main:
+        names = entries(main, path)
+        mods = tomllib.loads(main.read("META-INF/neoforge.mods.toml").decode())["mods"]
+        require([mod["modId"] for mod in mods] == ["gtceu"], "incorrect main mod ID")
+        require(not any(name.startswith(("com/gregtechceu/kc263test/", "data/kc263test/")) for name in names),
+                "GameTest mod content leaked into production")
+        require(not list(registrate_classes(main)), "Registrate classes are flattened into the parent")
+        require("com/gregtechceu/gtceu/port/registrate/RubberWood.class" in names, "missing K&C registration slice")
+        nested = document(main, META)["jars"]
+        require(len(nested) == 1, "expected exactly one Jar-in-Jar dependency")
+        dependency = nested[0]
+        require(dependency["identifier"] == {"group": GROUP, "artifact": ARTIFACT}, "wrong nested library coordinate")
+        require(dependency["version"]["artifactVersion"] == VERSION, "wrong nested Registrate artifact version")
+        require(dependency["isObfuscated"] is False, "nested library must use the readable 26.3 namespace")
+        embedded = dependency["path"]
+        require(embedded == f"META-INF/jarjar/{GROUP}.{ARTIFACT}-{VERSION}.jar" and {n for n in names if n.endswith(".jar")} == {embedded},
+                "unexpected nested JAR path or an undeclared nested dependency")
+        binary = main.read(embedded)
+        with zipfile.ZipFile(io.BytesIO(binary)) as library:
+            lib_names = entries(library, embedded)
+            manifest = library.read("META-INF/MANIFEST.MF").decode().splitlines()
+            for attribute in ("FMLModType: GAMELIBRARY", "Automatic-Module-Name: com.tterrag.registrate", f"Implementation-Version: {VERSION}"):
+                require(attribute in manifest, f"nested JAR missing {attribute}")
+            require("META-INF/neoforge.mods.toml" not in lib_names, "nested library must not be a second NeoForge mod")
+            require(not any(name.endswith(".jar") for name in lib_names), "unexpected transitive nested files")
+            require({f"{PACKAGE}{name}.class" for name in ("Registrate", "AbstractRegistrate", "builders/BlockEntityBuilder", "builders/ItemBuilder")} <= lib_names,
+                    "missing expected real Registrate core classes")
+            classes = set(registrate_classes(library))
+            require({name for name in lib_names if name.endswith(".class")} == classes, "non-Registrate classes in nested JAR")
+            for name in classes:
+                require(library.read(name)[:8] == b"\xca\xfe\xba\xbe\x00\x00\x00\x45", f"{name} is not a Java 25 class")
+            require(hashlib.sha256(library.read("LICENSE")).hexdigest() == LICENSE_HASH and "SOURCE-NOTICE.md" in lib_names,
+                    "missing original MPL-2.0 or source notice")
+        check_assets(main)
+    for peer in peers:
+        with zipfile.ZipFile(peer) as jar:
+            check_peer(jar, str(peer))
+    print(f"N09 packaged assets, IDs (runtime checks separate), one Registrate GAMELIBRARY, and class boundaries verified: {path}")
+    print(f"Nested SHA-256: {hashlib.sha256(binary).hexdigest()}; peer JARs checked: {len(peers)}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("artifact", type=Path)
+    parser.add_argument("--peer", type=Path, action="append", default=[], help="reject a Registrate provider in this other installed JAR or its nested JARs")
+    args = parser.parse_args()
+    try:
+        verify(args.artifact, args.peer)
+    except (KeyError, OSError, ValueError, zipfile.BadZipFile) as error:
+        parser.exit(1, f"N09 artifact contract failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

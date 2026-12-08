@@ -20,6 +20,7 @@ public final class PortGameTests {
     public static final String MOD_ID = "kc263test";
 
     public PortGameTests(IEventBus bus) {
+        RegistrateGameTests.register(bus);
         bus.addListener(PortGameTests::register);
     }
 

@@ -25,7 +25,7 @@ activeJava.each {
 sourceSets {
     main {
         java.setIncludes(activeJava)
-        resources.setSrcDirs(['src/26.3/resources'])
+        resources.setSrcDirs(['src/26.3/resources', 'src/26.3/generated'])
     }
     gameTest
     // The original src/test is the 1.21.1 suite; see docs/neoforge-26.3.md.
@@ -40,9 +40,14 @@ if (!(selectedTest ==~ /kc263test:[a-z0-9_\/.-]+/)) {
     throw new GradleException('gameTestId must select exactly one kc263test resource ID')
 }
 def gameTestDir = layout.buildDirectory.dir('run/gameTest')
+def clientDataOutput = layout.buildDirectory.dir('n09-datagen/client')
+def serverDataOutput = layout.buildDirectory.dir('n09-datagen/server')
 def at = file('src/26.3/resources/META-INF/accesstransformer.cfg')
 
 dependencies {
+    implementation project(':registrate-26.3')
+    jarJar project(':registrate-26.3')
+    gameTestImplementation project(':registrate-26.3')
     gameTestImplementation sourceSets.main.output
 }
 
@@ -56,6 +61,20 @@ neoForge {
         kc263test { sourceSet sourceSets.gameTest }
     }
     runs {
+        clientData {
+            type = 'clientData'
+            loadedMods = [mods.gtceu]
+            gameDirectory = layout.buildDirectory.dir('run/clientData')
+            programArguments.addAll '--mod', 'gtceu', '--client', '--flat', '--uncached', '--output', clientDataOutput.get().asFile.absolutePath
+            jvmArguments.add '-Xmx1536m'
+        }
+        serverData {
+            type = 'serverData'
+            loadedMods = [mods.gtceu]
+            gameDirectory = layout.buildDirectory.dir('run/serverData')
+            programArguments.addAll '--mod', 'gtceu', '--server', '--flat', '--uncached', '--output', serverDataOutput.get().asFile.absolutePath
+            jvmArguments.add '-Xmx1536m'
+        }
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gameTest
@@ -74,6 +93,9 @@ tasks.named('processResources') {
     inputs.properties(values)
     filesMatching('META-INF/neoforge.mods.toml') { expand(values) }
     from('src/main/resources/icon.png')
+    from('src/main/resources') {
+        include 'assets/gtceu/textures/block/rubber_planks.png', 'assets/gtceu/textures/item/rubber_sign.png'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
@@ -92,4 +114,21 @@ tasks.register('verifyGameTests', Exec) {
     dependsOn tasks.named('runGameTestServer')
     commandLine 'python3', 'tools/verify-263-gametest.py',
             gameTestDir.get().file('gametest.xml').asFile, selectedTest
+}
+
+tasks.register('verifyRegistrateArtifact', Exec) {
+    def artifact = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    dependsOn tasks.named('jar')
+    inputs.files(artifact, 'tools/verify-263-registrate.py')
+    commandLine 'python3', 'tools/verify-263-registrate.py', artifact.get().asFile
+}
+
+['runClientData': clientDataOutput, 'runServerData': serverDataOutput].each { taskName, output ->
+    tasks.named(taskName) { doFirst { project.delete(output.get().asFile) } }
+}
+
+tasks.register('verifyRegistrateDatagen', Exec) {
+    dependsOn tasks.named('runClientData'), tasks.named('runServerData')
+    commandLine 'python3', 'tools/verify-263-registrate-datagen.py',
+            'src/26.3/generated', clientDataOutput.get().asFile, serverDataOutput.get().asFile
 }
