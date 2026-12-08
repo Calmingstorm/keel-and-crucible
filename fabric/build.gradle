@@ -115,7 +115,8 @@ def projectTags = tasks.register('projectTags', Exec) {
     outputs.upToDateWhen { false } // Recheck native resource inventory and the guarded input bytes.
     doFirst { delete projectedTags.get().asFile }
     commandLine 'python3', 'tools/project_tags.py', 'project', '--repo', '..', '--profile', 'tools/f08-tags.json',
-            '--registries', 'tools/f08-vanilla-registries.tsv', '--out', projectedTags.get().asFile
+            '--registries', 'tools/f08-vanilla-registries.tsv', '--tag-index', 'tools/f08-external-tags.tsv',
+            '--out', projectedTags.get().asFile
 }
 sourceSets.main.resources.srcDir(projectTags.map { projectedTags.get() })
 

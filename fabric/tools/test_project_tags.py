@@ -40,16 +40,17 @@ class TagProjectionTest(unittest.TestCase):
         }), encoding="utf-8")
 
     def test_project_pinned_repo_and_scope(self):
-        report = project(REPO, TOOLS / "f08-tags.json", TOOLS / "f08-vanilla-registries.tsv", self.out)
-        self.assertEqual((3, 195), (report["included"], report["deferred"]))
+        report = project(REPO, TOOLS / "f08-tags.json", TOOLS / "f08-vanilla-registries.tsv", self.out,
+                         TOOLS / "f08-external-tags.tsv")
+        self.assertEqual((4, 194), (report["included"], report["deferred"]))
         selected = {(f["registry"], f["tag"]) for f in report["files"] if f["action"] == "include"}
         self.assertEqual(read_index(TOOLS / "f08-tag-scope.tsv", "tag"), selected)
         emitted = sorted(p for p in self.out.rglob("*") if p.is_file())
-        self.assertEqual(3, len(emitted))
+        self.assertEqual(4, len(emitted))
         for f in emitted:
             self.assertEqual((REPO / "src/generated/resources" / f.relative_to(self.out)).read_bytes(), f.read_bytes())
         charcoal = next(f for f in report["files"] if f["tag"] == "gtceu:charcoal_pile_igniter_walls")
-        self.assertTrue(charcoal["reason"].startswith("NeoForge remove"))
+        self.assertEqual("include", charcoal["action"])
 
     def test_replace_order_and_optional_entries_preserved_byte_for_byte(self):
         sample, source = self.source("keep", '''{
@@ -105,13 +106,27 @@ class TagProjectionTest(unittest.TestCase):
             project(self.repo, self.profile, self.index, self.out)
 
     def test_unsupported_loader_extensions_fail_if_selected(self):
-        for field, value in (("remove", ["stone"]), ("neoforge:conditions", []), ("fabric:load_conditions", [])):
+        for field, value in (("neoforge:conditions", []), ("fabric:load_conditions", [])):
             with self.subTest(field=field):
                 keep, _ = self.source("keep", json.dumps({field: value, "values": ["stone"]}))
                 self.source("unselected", '{"values":[]}')
                 self.policy(keep)
                 with self.assertRaisesRegex(ProjectionError, f"unsupported tag fields .*{field}"):
                     project(self.repo, self.profile, self.index, self.out)
+
+    def test_removals_are_preserved_but_do_not_require_witnesses(self):
+        keep, source = self.source("keep", '{"values":["stone"],"remove":["absent:x",{"id":"#absent:y"}]}')
+        self.source("unselected", '{"values":[]}')
+        self.policy(keep)
+        project(self.repo, self.profile, self.index, self.out)
+        self.assertEqual(source.read_bytes(), (self.out / keep).read_bytes())
+
+    def test_malformed_removal_fails_projection(self):
+        keep, _ = self.source("keep", '{"values":["stone"],"remove":"stone"}')
+        self.source("unselected", '{"values":[]}')
+        self.policy(keep)
+        with self.assertRaisesRegex(ProjectionError, "remove must be a list"):
+            project(self.repo, self.profile, self.index, self.out)
 
     def test_native_edits_additions_and_deletions_all_fail_until_reviewed(self):
         keep, source = self.source("keep", '{"values":["stone"]}')

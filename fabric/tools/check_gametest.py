@@ -15,6 +15,8 @@ EXPECTED = {
     'registrationgametest.productionholdersandfactories',
     'registrationgametest.rejectsinvalidplan',
     'scopedtaggametest.optionalabsenttags',
+    'tagremovalgametest.orderedpackremovals',
+    'tagremovalgametest.projectedcharcoalwalls',
 }
 
 

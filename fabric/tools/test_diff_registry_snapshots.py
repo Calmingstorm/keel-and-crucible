@@ -98,13 +98,13 @@ class RegistryDiffTest(unittest.TestCase):
             del snapshots['reload']['registries']['gtceu:element']
         self.assertTrue(any('missing or empty gtceu:element' in finding for finding in verify(fabric, native)))
 
-    def test_scoped_bound_holder_file_requires_all_four_witnesses(self):
+    def test_scoped_bound_holder_file_requires_all_five_witnesses(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'cold-bound-entries.tsv'
             path.write_text('registry\tid\n' + '\n'.join(sorted(BOUND_VANILLA)), encoding='utf-8')
             self.assertEqual(verify_bound_entries(path), [])
             path.write_text('registry\tid\n', encoding='utf-8')
-            self.assertEqual(len(verify_bound_entries(path)), 4)
+            self.assertEqual(len(verify_bound_entries(path)), 5)
 
     def test_parser_rejects_duplicate_object_keys_and_bool_raw_id(self):
         with tempfile.TemporaryDirectory() as temp:

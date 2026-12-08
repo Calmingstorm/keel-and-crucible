@@ -18,12 +18,13 @@ STATIC_ARMOR = {'gtceu:' + name for name in (
 # These use the unported material registration pipeline, not GTArmorMaterials.
 DEFERRED_ARMOR = {'gtceu:titanium', 'gtceu:bronze', 'gtceu:steel'}
 TAGS = {
+    ('minecraft:block', 'gtceu:charcoal_pile_igniter_walls'): None,  # Require presence, then compare live ordered members.
     ('minecraft:block', 'gtceu:cleanroom_floors'): None,  # validate_run checks exact per-phase members.
     ('minecraft:entity_type', 'c:iron_golems'): ['minecraft:iron_golem'],
     ('minecraft:entity_type', 'c:spiders'): ['minecraft:spider', 'minecraft:cave_spider'],
 }
 BOUND_VANILLA = {
-    'minecraft:block\tminecraft:stone', 'minecraft:entity_type\tminecraft:cave_spider',
+    'minecraft:block\tminecraft:dirt_path', 'minecraft:block\tminecraft:stone', 'minecraft:entity_type\tminecraft:cave_spider',
     'minecraft:entity_type\tminecraft:iron_golem', 'minecraft:entity_type\tminecraft:spider',
 }
 
@@ -52,11 +53,14 @@ def verify(fabric, native):
                 findings.append(f'{snapshot["loader"]}/{phase}: unexpected armor keys: '
                                 f'missing={sorted(expected_armor - armor_ids)}, extra={sorted(armor_ids - expected_armor)}')
             for (registry, tag), expected in TAGS.items():
-                if expected is not None and tag_members(snapshot, registry, tag) != expected:
+                actual = tag_members(snapshot, registry, tag)
+                if actual is None:
+                    findings.append(f'{snapshot["loader"]}/{phase}: missing {registry}/{tag}')
+                elif expected is not None and actual != expected:
                     findings.append(f'{snapshot["loader"]}/{phase}: {registry}/{tag} does not match {expected}')
 
         # Compare every observed entry in the seven registries, not their intersection.
-        # Compare only three named tags (not the other tags or entries in their registries).
+        # Compare only the scoped named tags, not other tags or entries in their registries.
         scope = []
         for snap in (left, right):
             scope.append({
@@ -93,7 +97,7 @@ def main():
         parser.exit(2, f'Invalid scoped evidence: {exc}\n')
     if findings:
         parser.exit(1, 'F08 scoped parity failed:\n' + '\n'.join(findings) + '\n')
-    print('F08 scoped parity: six complete registries, seven static armor entries, three tags, '
+    print('F08 scoped parity: six complete registries, seven static armor entries, four tags, '
           'and Fabric bound-holder witnesses across all three phases')
     print('Deferred native-only armor keys (still discrepancies in the broad diff): ' + ', '.join(sorted(DEFERRED_ARMOR)))
     return 0

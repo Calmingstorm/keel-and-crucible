@@ -176,11 +176,19 @@ def tag_entries(tag):
     data = read_json(tag.raw, tag.source)
     if type(data) is not dict or type(data.get("values")) is not list:
         raise ProjectionError(f"{tag.source}: missing values list")
-    if unsupported := sorted(data.keys() - {"values", "replace"}):
+    if unsupported := sorted(data.keys() - {"values", "replace", "remove"}):
         raise ProjectionError(f"{tag.source}: unsupported tag fields {unsupported}; preserve or explicitly defer")
     if type(data.get("replace", False)) is not bool:
         raise ProjectionError(f"{tag.source}: replace must be boolean")
-    for entry in data["values"]:
+    for field in ("values", "remove"):
+        entries = data.get(field, [])
+        if type(entries) is not list:
+            raise ProjectionError(f"{tag.source}: {field} must be a list")
+        yield from field_entries(tag, entries, removal=field == "remove")
+
+
+def field_entries(tag, entries, *, removal):
+    for entry in entries:
         required = True
         if type(entry) is dict:
             if entry.keys() - {"id", "required"} or type(entry.get("required", True)) is not bool:
@@ -191,7 +199,8 @@ def tag_entries(tag):
             raise ProjectionError(f"{tag.source}: malformed tag entry: {entry!r}")
         nested = entry.startswith("#")
         try:
-            yield nested, resource_id(entry[1:] if nested else entry, unqualified=True), required
+            # The loader always treats removals as optional lookups.
+            yield nested, resource_id(entry[1:] if nested else entry, unqualified=True), required and not removal
         except ProjectionError as error:
             raise ProjectionError(f"{tag.source}: {error}") from error
 

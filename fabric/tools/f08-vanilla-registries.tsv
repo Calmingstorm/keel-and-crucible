@@ -1,4 +1,5 @@
 registry	id
+minecraft:block	minecraft:dirt_path
 minecraft:block	minecraft:stone
 minecraft:entity_type	minecraft:cave_spider
 minecraft:entity_type	minecraft:iron_golem

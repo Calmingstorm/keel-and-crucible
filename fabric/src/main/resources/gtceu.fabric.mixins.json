@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.gregtechceu.gtceu.fabric.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["ReloadableServerResourcesMixin"],
+  "mixins": ["ReloadableServerResourcesMixin", "TagEntryMixin", "TagLoaderMixin"],
   "injectors": { "defaultRequire": 1 }
 }
