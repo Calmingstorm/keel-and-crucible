@@ -30,9 +30,9 @@ jobs:
           cache-read-only: true
       - name: Build, verify the Registrate archive, and reproduce datagen
         run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyRegistrateArtifact verifyRegistrateDatagen
-      - name: Verify the explicitly selected bootstrap and Registrate GameTests
+      - name: Verify the explicitly selected 26.3 GameTests
         run: |
-          for id in bootstrap registrate; do
+          for id in bootstrap registrate persistence; do
             ./gradlew --no-daemon --max-workers=4 verifyGameTests "-PgameTestId=kc263test:$id"
             cp build/run/gameTest/gametest.xml "build/gametest-$id.xml"
             cp build/run/gameTest/logs/latest.log "build/gametest-$id.log"

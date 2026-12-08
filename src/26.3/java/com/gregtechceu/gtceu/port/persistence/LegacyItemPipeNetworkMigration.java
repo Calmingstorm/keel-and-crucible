@@ -110,7 +110,7 @@ public final class LegacyItemPipeNetworkMigration {
             return Result.IMPORTED;
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Rejected K&C item pipe network migration from {} to {}: {}",
-                    legacyFile, targetFile, e.getMessage());
+                    legacyFile, targetFile, e.toString());
             return Result.REJECTED;
         }
     }
@@ -121,7 +121,7 @@ public final class LegacyItemPipeNetworkMigration {
             return Result.TARGET_PRESENT;
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Rejected existing K&C item pipe network target {}; left it and the legacy file untouched: {}",
-                    targetFile, e.getMessage());
+                    targetFile, e.toString());
             return Result.REJECTED;
         }
     }
