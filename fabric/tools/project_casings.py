@@ -97,8 +97,10 @@ def derive(repo):
             raise Reject(f'Unreviewed native mining tag format: {name}')
         tag['values'] = [value for value in tag['values'] if value in admitted]
         if name == 'data/gtceu/tags/block/mineable/pickaxe_or_wrench.json':
-            # Native adds these machine memberships dynamically, after the casing declarations.
-            tag['values'].extend(('gtceu:lp_steam_compressor', 'gtceu:lv_1a_energy_converter'))
+            # Native MixinHelpers appends registered machines dynamically. Keep their native
+            # relative order here; c:mineable/wrench already includes this tag.
+            tag['values'].extend(('gtceu:lp_steam_compressor', 'gtceu:lv_compressor',
+                                  'gtceu:lv_1a_energy_converter'))
         result['resources/' + name] = as_json(tag)
 
     # Keep the complete native locale so subsequent content does not have to

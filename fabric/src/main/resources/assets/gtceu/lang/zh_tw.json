@@ -1,4 +1,6 @@
 {
   "block.gtceu.lp_steam_compressor": "低壓蒸汽壓縮機",
-  "gtceu.machine.lp_steam_compressor.tooltip": "§7壓縮物品"
+  "gtceu.machine.lp_steam_compressor.tooltip": "§7壓縮物品",
+  "block.gtceu.lv_compressor": "基礎壓縮機§r",
+  "gtceu.machine.lv_compressor.tooltip": "§7全自動壓縮機 C77"
 }
