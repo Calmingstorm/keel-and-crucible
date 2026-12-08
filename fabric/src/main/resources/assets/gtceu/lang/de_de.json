@@ -1,4 +1,6 @@
 {
   "block.gtceu.lp_steam_compressor": "Niedrigdruck-Dampfkompressor",
-  "gtceu.machine.lp_steam_compressor.tooltip": "§7Dinge komprimieren"
+  "gtceu.machine.lp_steam_compressor.tooltip": "§7Dinge komprimieren",
+  "block.gtceu.lv_compressor": "Einfacher Kompressor",
+  "gtceu.machine.lv_compressor.tooltip": "§7Compress-O-Matic C77"
 }

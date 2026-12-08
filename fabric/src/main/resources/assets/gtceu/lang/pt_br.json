@@ -1,4 +1,6 @@
 {
   "block.gtceu.lp_steam_compressor": "Compressor a Vapor de Baixa Pressão",
-  "gtceu.machine.lp_steam_compressor.tooltip": "§7Comprimindo Itens"
+  "gtceu.machine.lp_steam_compressor.tooltip": "§7Comprimindo Itens",
+  "block.gtceu.lv_compressor": "Compressor Básico §r",
+  "gtceu.machine.lv_compressor.tooltip": "§7Compress-O-Matic C77"
 }

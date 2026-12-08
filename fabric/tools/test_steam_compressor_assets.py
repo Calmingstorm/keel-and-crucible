@@ -81,6 +81,7 @@ class SteamCompressorAssetsTest(unittest.TestCase):
                 native = read_json(root, path)
                 # The casing/base projections already ship complete en_us/zh_cn files.
                 if locale not in ('en_us', 'zh_cn'):
-                    self.assertEqual(read_json(FABRIC, path), {key: native[key] for key in KEYS})
+                    projected = read_json(FABRIC, path)
+                    self.assertEqual({key: projected[key] for key in KEYS}, {key: native[key] for key in KEYS})
                 else:
                     self.assertTrue(all(native.get(key) for key in KEYS))

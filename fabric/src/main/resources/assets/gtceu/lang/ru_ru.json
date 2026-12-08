@@ -1,4 +1,6 @@
 {
   "block.gtceu.lp_steam_compressor": "Паровой компрессор",
-  "gtceu.machine.lp_steam_compressor.tooltip": "§7Сжимает предметы"
+  "gtceu.machine.lp_steam_compressor.tooltip": "§7Сжимает предметы",
+  "block.gtceu.lv_compressor": "Обычный компрессор §r",
+  "gtceu.machine.lv_compressor.tooltip": "§7Сжиматрон С77"
 }
