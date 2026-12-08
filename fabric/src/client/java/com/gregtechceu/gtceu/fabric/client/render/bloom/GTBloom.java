@@ -21,7 +21,6 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -41,6 +40,7 @@ public final class GTBloom {
     private static Mode attempted;
     private static int width, height;
     private static BooleanSupplier shaderPack;
+    private static boolean maskReady;
 
     private GTBloom() {}
 
@@ -55,7 +55,13 @@ public final class GTBloom {
         CoreShaderRegistrationCallback.EVENT.register(context -> context.register(
                 ResourceLocation.fromNamespaceAndPath("gtceu", "rendertype_bloom"), DefaultVertexFormat.BLOCK,
                 loaded -> { shader = loaded; reset(); }));
-        WorldRenderEvents.LAST.register(GTBloom::render);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> {
+            renderMask(context);
+            if (context.advancedTranslucency()) composite(context);
+        });
+        WorldRenderEvents.LAST.register(context -> {
+            if (!context.advancedTranslucency()) composite(context);
+        });
     }
 
     /** Render-thread entry point for client config integration. The primary fullbright pass is not changed. */
@@ -104,7 +110,8 @@ public final class GTBloom {
         return true;
     }
 
-    private static void render(WorldRenderContext context) {
+    private static void renderMask(WorldRenderContext context) {
+        maskReady = false;
         if (mode == Mode.DISABLED || shader == null || shaderPack.getAsBoolean()) return;
         var client = Minecraft.getInstance();
         var target = client.getMainRenderTarget();
@@ -123,38 +130,38 @@ public final class GTBloom {
             try {
                 mask.setClearColor(0, 0, 0, 0);
                 mask.clear(Minecraft.ON_OSX);
+                // Vanilla targets share a depth format. With ModularUI, the projection
+                // also gives every depth-enabled target the same packed format.
+                mask.copyDepthFrom(target);
                 mask.bindWrite(true);
-                // MainTarget and TextureTarget may allocate different sized depth formats.
-                // Borrow scene depth read-only rather than issuing an illegal depth blit.
-                attachDepth(target.getDepthTextureId());
                 RenderSystem.enableDepthTest();
                 RenderSystem.depthFunc(GL11.GL_LEQUAL);
                 RenderSystem.depthMask(false);
+                // Match faces already in the opaque depth buffer despite the different
+                // submission path and the framebuffer's depth precision.
+                RenderSystem.polygonOffset(-1.0f, -4.0f);
+                RenderSystem.enablePolygonOffset();
                 RenderSystem.enableCull();
                 RenderSystem.disableBlend();
                 RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
                 context.lightmapTextureManager().turnOnLightLayer();
                 RenderSystem.setShader(() -> shader);
-                // WorldRenderEvents.LAST occurs after the Fabulous transparency combine. Both modes
-                // use the same completed world color/depth, before hand and HUD rendering.
+                // The Fabulous combine overwrites main depth. Record the occluded mask while
+                // world depth is intact, and composite it only after that vanilla combine.
+                var modelView = RenderSystem.getModelViewStack();
+                modelView.pushMatrix().set(context.positionMatrix());
+                RenderSystem.applyModelViewMatrix();
                 try {
                     BufferUploader.drawWithShader(buffer[0].buildOrThrow());
                 } finally {
-                    attachDepth(mask.getDepthTextureId());
+                    modelView.popMatrix();
+                    RenderSystem.applyModelViewMatrix();
+                    RenderSystem.disablePolygonOffset();
+                    RenderSystem.polygonOffset(0, 0);
                     RenderSystem.depthMask(true);
                 }
-
-                chain.setUniform("DepthNear", 0.05f);
-                chain.setUniform("DepthFar", context.gameRenderer().getDepthFar());
-                chain.process(context.tickCounter().getGameTimeDeltaPartialTick(false));
-                target.bindWrite(true);
-                RenderSystem.enableBlend();
-                RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
-                        GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO,
-                        GlStateManager.DestFactor.ONE);
-                mask.blitToScreen(target.width, target.height, false);
+                maskReady = true;
             } finally {
-                mask.unbindRead();
                 target.bindWrite(true);
                 RenderSystem.setShaderTexture(0, oldAtlas);
                 RenderSystem.setShaderTexture(2, oldLightmap);
@@ -169,9 +176,35 @@ public final class GTBloom {
         }
     }
 
-    private static void attachDepth(int texture) {
-        GlStateManager._glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT,
-                GL11.GL_TEXTURE_2D, texture, 0);
+    private static void composite(WorldRenderContext context) {
+        if (!maskReady || chain == null) return;
+        maskReady = false;
+        var mask = chain.getTempTarget("final");
+        var target = main;
+        try {
+            // Vanilla does not leave the same cull/depth state after the two world paths.
+            // Post-chain quads are screen-space and must not depend on either state.
+            RenderSystem.disableCull();
+            RenderSystem.disableDepthTest();
+            chain.setUniform("DepthNear", 0.05f);
+            chain.setUniform("DepthFar", context.gameRenderer().getDepthFar());
+            chain.process(context.tickCounter().getGameTimeDeltaPartialTick(false));
+            target.bindWrite(true);
+            RenderSystem.enableBlend();
+            RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA,
+                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO,
+                    GlStateManager.DestFactor.ONE);
+            mask.blitToScreen(target.width, target.height, false);
+        } finally {
+            mask.unbindRead();
+            target.bindWrite(true);
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthFunc(GL11.GL_LEQUAL);
+            RenderSystem.depthMask(true);
+            RenderSystem.enableCull();
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+        }
     }
 
     private static BooleanSupplier shaderPackCheck() {

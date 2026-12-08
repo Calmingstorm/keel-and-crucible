@@ -284,10 +284,11 @@ public abstract class MouseInputMixin {
 
 def stencil(p):
     # The main framebuffer has separate startup/fallback and resize allocation paths. Both
-    # require packed depth and stencil. Secondary targets keep vanilla formats.
+    # require packed depth and stencil. Fabulous blits main depth into secondary
+    # depth targets, so those attachments must use the same format on this client.
     for target, allocate, attach, predicate in (
         ('MainTarget', 'allocateDepthAttachment', 'createFrameBuffer', 'true'),
-        ('RenderTarget', 'createBuffers', 'createBuffers', '(Object) this instanceof MainTarget'),
+        ('RenderTarget', 'createBuffers', 'createBuffers', 'true'),
     ):
         ordinal = '' if target == 'MainTarget' else ', ordinal = 0'
         p.write('core/mixins/client/' + target + 'StencilMixin', f'''package brachy.modularui.core.mixins.client;

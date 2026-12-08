@@ -15,8 +15,12 @@ and its assets are not included in the shipped K&C artifact.
   and aliases only their program JSON references; 1.21.1 vanilla cannot address a
   namespaced `EffectInstance`. Source quads come from the block's FRAPI emission,
   including connected-texture replacements and inherited face metadata. The mask
-  respects opaque depth and is composited after the world and Fabulous combine,
-  before the hand and HUD. This deliberately is not NeoForge's chunk-layer hack.
+  samples opaque depth before the Fabulous combine overwrites it. Fabulous
+  needs the bloom chain before its combine; the regular path composites at
+  the end of the world stage. Both run before the hand and HUD. The ModularUI
+  projection gives all depth-enabled targets the same packed format, so the
+  vanilla Fabulous depth copies work while retaining GUI stencil support.
+  This deliberately is not NeoForge's chunk-layer hack.
 - The base draw stays fullbright and observes the authored blend mode even when
   bloom is disabled. Explicit sprite `bloom` overrides the default for emissive
   quads. `-Dgtceu.fabric.bloom=disabled|unreal|unity` selects the initial mode;

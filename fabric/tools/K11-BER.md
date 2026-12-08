@@ -57,7 +57,7 @@ witness receipt on the client; do not treat those lines as proof of drawn pixels
 | Bronze Boiler parts | `boiler idle`, `working` | `24.5 100.2 -5.4 0 3` |
 | Monitor content | `monitor idle`, `working` | `27.5 100 -5.5 0 1` |
 | Fusion ring | `fusion idle`, `working` | `35.5 105 -7.5 0 24` |
-| Fluid area | `area idle`, `working` | `50.5 102 -5 0 27` |
+| Fluid area | `area idle`, `working` | `50.5 102 -4.5 0 27` |
 
 For reload checks, capture before changing the variant, repeat after the relevant packet and
 resource reload, then compare after restoration at the same camera. The chest rotation is

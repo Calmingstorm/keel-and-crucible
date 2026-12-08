@@ -52,7 +52,7 @@ def ber(run):
         ('boiler', '24.5 100.2 -5.4 0 3', (('idle', 'boiler-idle'), ('working', 'boiler-working'))),
         ('monitor', '27.5 100 -5.5 0 1', (('idle', 'monitor-idle'), ('working', 'monitor-working'))),
         ('fusion', '35.5 105 -7.5 0 24', (('idle', 'fusion-idle'), ('working', 'fusion-working'))),
-        ('area', '50.5 102 -5 0 27', (('idle', 'area-idle'), ('working', 'area-working'))),
+        ('area', '50.5 102 -4.5 0 27', (('idle', 'area-idle'), ('working', 'area-working'))),
     ):
         for mode, name in modes:
             run.cmd(f'k11ber {subject} {mode}')
