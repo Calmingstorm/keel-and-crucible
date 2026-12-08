@@ -33,7 +33,14 @@ BASE = {
     API: '45eaea339da225d036151f1781566fd57359679f565e4677e040e448617db86d',
     BRIDGE: 'fd31f2ea956ce11c3a44b6bda4c13001799ab1f4b6d83cb33d63ac42c3011cdd',
 }
-STAGED = ('f07-production.jar', 'f07-companion.jar')
+STAGED = {
+    'f07-production.jar': 'gtceu',
+    'f07-companion.jar': 'kc_f07_test',
+    'f07-configuration.jar': 'configuration',
+    'f07-modularui.jar': 'modularui',
+}
+CONFIG_SHA256 = json.loads((Path(__file__).resolve().parents[1] / 'dependency-pins.json').read_text())[
+    'configuration-modrinth']['sha256']
 MANIFEST = '.f07-stage.json'
 PACKS = ['vanilla', 'fabric', f'file/{PACK}']
 
@@ -198,15 +205,19 @@ def verify_mods(require_staged):
     present = {p.name for p in mods.iterdir()}
     if not require_staged and present == BASE.keys():
         return
-    need(present == BASE.keys() | set(STAGED) | {MANIFEST},
-         'Expected only Fabric API, YAMC and the two staged F07 JARs; missing or stale files in mods/')
+    need(present == BASE.keys() | STAGED.keys() | {MANIFEST},
+         'Expected only Fabric API, YAMC and the four staged F07 JARs; missing or stale files in mods/')
     private(mods / MANIFEST)
     manifest = json.loads((mods / MANIFEST).read_text())
-    need(manifest.keys() == BASE.keys() | set(STAGED), 'Unexpected staged hash manifest')
+    need(manifest.keys() == BASE.keys() | STAGED.keys(), 'Unexpected staged hash manifest')
     for name, row in manifest.items():
         path = mods / name
         private(path)
         need(digest(path) == row['sha256'], f'Staged SHA-256 mismatch: {name}')
+        if name in STAGED:
+            need(row['mod_id'] == STAGED[name], f'Staged mod ID mismatch: {name}')
+        if name == 'f07-configuration.jar':
+            need(row['sha256'] == CONFIG_SHA256, 'Staged Configuration did not match the F06 install pin')
 
 
 def verify(mode):
@@ -231,12 +242,12 @@ def stage(paths):
     private(GAME / '.f07.lock')
     with (GAME / '.f07.lock').open('r+') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        verify('verify-prepared')
+        # Permit a clean restage after a previous packet used a different manifest schema.
+        verify_base(GAME)
         mods = GAME / 'mods'
         with tempfile.TemporaryDirectory(prefix='.stage-', dir=ROOT) as tmp:
             new = Path(tmp) / 'new'
             old = Path(tmp) / 'old'
-            ids = set()
             manifest = {name: {'sha256': sha} for name, sha in BASE.items()}
             for name in BASE:
                 source_copy(mods / name, new / name)
@@ -249,13 +260,11 @@ def stage(paths):
                     need(jar.testzip() is None, f'Corrupt JAR: {path.name}')
                     info = json.loads(jar.read('fabric.mod.json'))
                 modid = info['id']
-                need(re.fullmatch('[a-z][a-z0-9_-]{1,63}', modid) and modid not in ids
-                     and modid not in {'fabric-api', 'fabricloader', 'minecraft', 'yamcmcp'}
-                     and not modid.startswith(('kc-f03', 'kc_f03'))
-                     and (modid == 'gtceu') == (name == STAGED[0]),
-                     f'Unexpected Fabric mod id for {name}: {modid}')
-                ids.add(modid)
-                manifest[name] = {'sha256': digest(target), 'source': path.name, 'mod_id': modid}
+                need(modid == STAGED[name], f'Unexpected Fabric mod id for {name}: {modid}')
+                sha = digest(target)
+                if name == 'f07-configuration.jar':
+                    need(sha == CONFIG_SHA256, 'Configuration did not match the F06 install pin')
+                manifest[name] = {'sha256': sha, 'source': path.name, 'mod_id': modid}
             (new / MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
             mods.rename(old)
             try:
@@ -274,15 +283,17 @@ def main():
     commands = p.add_subparsers(dest='command', required=True)
     for name in ('provision', 'verify-prepared', 'verify'):
         commands.add_parser(name)
-    jars = commands.add_parser('stage', help='install exactly two approved F07 input JARs and record their hashes')
+    jars = commands.add_parser('stage', help='install approved F07 input JARs and record their hashes')
     jars.add_argument('production', type=Path)
     jars.add_argument('companion', type=Path)
+    jars.add_argument('configuration', type=Path)
+    jars.add_argument('modularui', type=Path)
     args = p.parse_args()
     try:
         if args.command == 'provision':
             provision()
         elif args.command == 'stage':
-            stage((args.production, args.companion))
+            stage((args.production, args.companion, args.configuration, args.modularui))
         else:
             verify(args.command)
             print(f'{GAME}: {args.command} passed')

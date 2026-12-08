@@ -11,7 +11,9 @@ scratch=/home/odin/projects/kc-f07-client
 ./f07_client_prep.py provision # first run only; use verify-prepared for an existing scratch client
 bash ./f07_client_build.sh /absolute/path/to/remapped-f07.jar build-run1
 w="$scratch/build-run1"
-./f07_client_prep.py stage "$w/f07-production.jar" "$w/companion/build/libs/kc-f07-client-companion-0.1.0.jar"
+./f07_client_prep.py stage "$w/f07-production.jar" "$w/companion/build/libs/kc-f07-client-companion-0.1.0.jar" \
+    /absolute/path/to/official-modrinth-configuration-3.1.1.jar \
+    ../modularui/build/libs/modularui-fabric-1.21.1-3.3.1-kc.1.jar
 ./f07_client_launch.sh --check
 ./f07_client_launch.sh
 ```
