@@ -1,18 +1,29 @@
 package com.gregtechceu.gtceu.fabric.gametest;
 
 import com.gregtechceu.gtceu.common.data.worldgen.GTFeatures;
+import com.gregtechceu.gtceu.common.data.worldgen.GTPlacementModifiers;
 import com.gregtechceu.gtceu.common.worldgen.feature.configurations.FluidSproutConfiguration;
 import com.gregtechceu.gtceu.common.worldgen.feature.configurations.StoneBlobConfiguration;
+import com.gregtechceu.gtceu.common.worldgen.modifier.RubberTreeChancePlacement;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementContext;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.material.Fluids;
+
+import java.util.Optional;
 
 public final class WorldgenRegistrationGameTest implements FabricGameTest {
 
@@ -43,6 +54,50 @@ public final class WorldgenRegistrationGameTest implements FabricGameTest {
         helper.assertTrue(sprout.feature() == fluid.get() && sprout.config() instanceof FluidSproutConfiguration conf
                 && conf.fluid() == Fluids.WATER && conf.surfaceOffset().getMaxValue() == 2,
                 "Fluid sprout did not use the native feature and configuration");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void boundPlacementDispatch(GameTestHelper helper) {
+        var biomeType = GTPlacementModifiers.BIOME_DEPENDENT;
+        var rubberType = GTPlacementModifiers.RUBBER_TREE_CHANCE;
+        var registry = BuiltInRegistries.PLACEMENT_MODIFIER_TYPE;
+        helper.assertTrue(biomeType.holder() == registry.getHolderOrThrow(biomeType.key())
+                        && rubberType.holder() == registry.getHolderOrThrow(rubberType.key())
+                        && registry.getId(biomeType.get()) < registry.getId(rubberType.get()),
+                "Native placement IDs lack bound registry holders or changed relative order");
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        var liveBiome = level.getBiome(pos).unwrapKey().orElseThrow().location();
+        var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        var modifier = PlacementModifier.CODEC.parse(ops, JsonParser.parseString("""
+                {"type":"gtceu:biome_dependent","modifiers":[[
+                    {"biomes":"%s","added_weight":0},
+                    {"biomes":"%s","added_weight":1}]]}
+                """.formatted(liveBiome, liveBiome))).getOrThrow();
+        var rubber = PlacementModifier.CODEC.parse(ops,
+                JsonParser.parseString("{\"type\":\"gtceu:rubber_tree_chance\"}")).getOrThrow();
+        helper.assertTrue(modifier.type() == biomeType.get() && rubber.type() == rubberType.get()
+                && rubber == RubberTreeChancePlacement.INSTANCE, "Placement codec used the wrong native type");
+
+        var context = new PlacementContext(level, level.getChunkSource().getGenerator(), Optional.empty());
+        var settings = ConfigHolder.INSTANCE.worldgen;
+        var original = settings.rubberTreeSpawnChance;
+        try {
+            settings.rubberTreeSpawnChance = 0;
+            helper.assertTrue(rubber.getPositions(context, RandomSource.create(3), pos).count() == 0,
+                    "No rubber trees should spawn at probability zero");
+            settings.rubberTreeSpawnChance = 1;
+            helper.assertTrue(rubber.getPositions(context, RandomSource.create(3), pos).toList().equals(java.util.List.of(pos)),
+                    "A guaranteed placement should preserve its position");
+        } finally {
+            settings.rubberTreeSpawnChance = original;
+        }
+        var chance = (com.gregtechceu.gtceu.common.worldgen.modifier.BiomeDependentPlacement) modifier;
+        var sample = chance.modifiers.getFirst();
+        helper.assertTrue(sample.biomes.size() == 1 && sample.biomes.contains(level.getBiome(pos))
+                        && sample.applyAsInt(level.getBiome(pos)) == 1,
+                "Composite biome weights did not preserve live union and summed weights");
         helper.succeed();
     }
 }

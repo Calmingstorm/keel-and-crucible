@@ -37,6 +37,7 @@ EXPECTED = {
     'tagremovalgametest.orderedpackremovals',
     'tagremovalgametest.projectedcharcoalwalls',
     'worldgenregistrationgametest.boundfeaturedispatch',
+    'worldgenregistrationgametest.boundplacementdispatch',
 }
 
 

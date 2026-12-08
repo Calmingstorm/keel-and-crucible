@@ -2,6 +2,42 @@
   "baseline": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
   "native_commit": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
   "entries": {
+    "src/main/java/com/gregtechceu/gtceu/api/data/worldgen/BiomeWeightModifier.java": {
+      "kind": "java", "loader_imports": ["net.neoforged.neoforge.registries.holdersets.OrHolderSet"],
+      "source_sha256": "643d80b3c47199ae9df057549b479bf3fa968b0a6afa80a074c2be3bf7f45f86",
+      "output": "java/com/gregtechceu/gtceu/api/data/worldgen/BiomeWeightModifier.java",
+      "rules": [
+        {"id": "f08.biome.union-import", "match": "import net.neoforged.neoforge.registries.holdersets.OrHolderSet;", "replace": "import com.gregtechceu.gtceu.fabric.registry.UnionHolderSet;"},
+        {"id": "f08.biome.union", "match": "new OrHolderSet<>", "replace": "new UnionHolderSet<>"},
+        {"id": "f08.biome.remove-lombok", "match": "import lombok.Getter;", "replace": ""},
+        {"id": "f08.biome.expand-getter", "match": "@Getter private final List<BiomeWeightModifier> originalModifiers;", "replace": "private final List<BiomeWeightModifier> originalModifiers;\n\n        public List<BiomeWeightModifier> getOriginalModifiers() { return originalModifiers; }"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/worldgen/modifier/BiomeDependentPlacement.java": {
+      "kind": "java", "loader_imports": [], "rules": [],
+      "source_sha256": "9647c000963c73e7bef6c35a57e7498ad5708b54b88e87672b8d6465b853e5a1",
+      "output": "java/com/gregtechceu/gtceu/common/worldgen/modifier/BiomeDependentPlacement.java"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/worldgen/modifier/RubberTreeChancePlacement.java": {
+      "kind": "java", "loader_imports": [], "rules": [],
+      "source_sha256": "49cd21613484f855f79b578813608e5884f1fd4a87b3c55f925138c32dd45459",
+      "output": "java/com/gregtechceu/gtceu/common/worldgen/modifier/RubberTreeChancePlacement.java"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/worldgen/GTPlacementModifiers.java": {
+      "kind": "java",
+      "loader_imports": ["net.neoforged.bus.api.IEventBus", "net.neoforged.neoforge.registries.DeferredHolder", "net.neoforged.neoforge.registries.DeferredRegister"],
+      "source_sha256": "9fa3a5f466d91eb3ed9747354479e8ed0be8a8f8453b1e4c275bc16a15aac01f",
+      "output": "java/com/gregtechceu/gtceu/common/data/worldgen/GTPlacementModifiers.java",
+      "rules": [
+        {"id": "f08.placement.facade", "match": "import com.gregtechceu.gtceu.GTCEu;", "replace": "import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations;\nimport com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;"},
+        {"id": "f08.placement.registry", "match": "import net.minecraft.core.registries.Registries;", "replace": "import net.minecraft.core.registries.BuiltInRegistries;"},
+        {"id": "f08.placement.remove-loader-imports", "match": "import net.neoforged.bus.api.IEventBus; import net.neoforged.neoforge.registries.DeferredHolder; import net.neoforged.neoforge.registries.DeferredRegister;", "replace": ""},
+        {"id": "f08.placement.remove-deferred-registry", "match": "public static final DeferredRegister<PlacementModifierType<?>> PLACEMENT_MODIFIERS = DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, GTCEu.MOD_ID);", "replace": ""},
+        {"id": "f08.placement.init", "match": "public static void init(IEventBus modBus) { PLACEMENT_MODIFIERS.register(modBus); }", "replace": "public static void init() {}"},
+        {"id": "f08.placement.entry", "match": "DeferredHolder<", "count": 2, "replace": "FabricRegistrations.Entry<"},
+        {"id": "f08.placement.registration", "match": "PLACEMENT_MODIFIERS.register(", "count": 2, "replace": "FabricRegistryBootstrap.REGISTRATIONS.defer(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, "}
+      ]
+    },
     "src/main/java/com/gregtechceu/gtceu/common/worldgen/feature/StoneBlobFeature.java": {
       "kind": "java", "loader_imports": [], "rules": [],
       "source_sha256": "d496a7b0951b3f658e0aa1e508f3db918b9d10b4a02617dcb431d1476d424b5c",

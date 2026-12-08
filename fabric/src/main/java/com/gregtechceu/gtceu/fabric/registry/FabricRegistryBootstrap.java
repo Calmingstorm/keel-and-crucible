@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.common.data.GTValueProviderTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.loot.GTLootConditions;
 import com.gregtechceu.gtceu.common.data.worldgen.GTFeatures;
+import com.gregtechceu.gtceu.common.data.worldgen.GTPlacementModifiers;
 import com.gregtechceu.gtceu.common.fluid.potion.PotionFluid;
 import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
 import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
@@ -63,6 +64,7 @@ public final class FabricRegistryBootstrap {
         GTDataComponents.init();
         GTLootConditions.init();
         GTFeatures.init();
+        GTPlacementModifiers.init();
         GTIngredientTypes.init();
         GTRecipeSerializers.init();
         REGISTRATIONS.registerAll();
