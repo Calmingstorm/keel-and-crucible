@@ -30,9 +30,14 @@ jobs:
           cache-read-only: true
       - name: Build, verify the Registrate archive, and reproduce datagen
         run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyRegistrateArtifact verifyRegistrateDatagen
+      - name: Verify the LV furnace model input contract
+        run: |
+          ./gradlew --no-daemon --max-workers=4 verifyGameTests -PgameTestId=kc263test:machine_model
+          cp build/run/gameTest/gametest.xml build/gametest-machine_model.xml
+          cp build/run/gameTest/logs/latest.log build/gametest-machine_model.log
       - name: Verify the explicitly selected 26.3 GameTests
         run: |
-          for id in bootstrap registrate recipe_reload persistence; do
+          for id in bootstrap registrate recipe_reload persistence transactions; do
             ./gradlew --no-daemon --max-workers=4 verifyGameTests "-PgameTestId=kc263test:$id"
             cp build/run/gameTest/gametest.xml "build/gametest-$id.xml"
             cp build/run/gameTest/logs/latest.log "build/gametest-$id.log"

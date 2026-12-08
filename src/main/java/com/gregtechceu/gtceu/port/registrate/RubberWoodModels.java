@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.port.registrate;
 
 import com.gregtechceu.gtceu.port.assemblyline.AssemblyLineRegistration;
 import com.gregtechceu.gtceu.port.persistence.ItemPipeRegistration;
+import com.gregtechceu.gtceu.port.transfer.TransferTankBlock;
 import com.tterrag.registrate.Registrate;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.builders.BlockBuilder;
@@ -50,5 +51,10 @@ final class RubberWoodModels {
             generator.familyWithExistingFullBlock(base).generateFor(family);
         });
         item.model(() -> NonNullBiConsumer.noop()); // the family generator emits this definition
+    }
+
+    static void configureTransferTank(Registrate registrate) {
+        registrate.addDataGenerator(ProviderType.BLOCKSTATE,
+                generator -> generator.createNonTemplateModelBlock(TransferTankBlock.BLOCK.get()));
     }
 }
