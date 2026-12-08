@@ -38,8 +38,11 @@ public final class PortGameTests {
         addon.registerEventListeners(bus);
         addon.element("sodium", 11, 12, "Addon Sodium", "Na", true);
         MaterialFoundationGameTest.register(bus, addon);
+        FurnaceRecipeGameTests.register(bus, addon);
+        RecyclingRecipeGameTest.register(bus);
         MaterialCatalogGameTest.register(bus);
         MaterialFormsGameTest.register(bus);
+        MaterialStorageGameTest.register(bus);
         RegistrateGameTests.register(bus);
         RecipeCodecGameTests.register(bus);
         RecipeReloadGameTests.register(bus);

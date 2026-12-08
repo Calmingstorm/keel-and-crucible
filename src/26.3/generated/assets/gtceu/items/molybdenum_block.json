@@ -1,0 +1,31 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "gtceu:block/material_sets/shiny/block",
+        "tints": [
+          {
+            "type": "gtceu:material_tint",
+            "layer": 0
+          }
+        ]
+      },
+      {
+        "type": "minecraft:model",
+        "model": "gtceu:block/material_sets/shiny/block_secondary",
+        "tints": [
+          {
+            "type": "gtceu:material_tint",
+            "layer": 0
+          },
+          {
+            "type": "gtceu:material_tint",
+            "layer": 1
+          }
+        ]
+      }
+    ]
+  }
+}

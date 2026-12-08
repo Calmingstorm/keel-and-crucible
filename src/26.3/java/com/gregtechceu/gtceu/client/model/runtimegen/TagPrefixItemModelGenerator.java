@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.client.model.runtimegen;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.mojang.serialization.MapCodec;
 import com.tterrag.registrate.providers.generators.RegistrateItemModelGenerator;
@@ -40,7 +41,11 @@ public final class TagPrefixItemModelGenerator {
 
         @Override
         public int calculate(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner) {
-            return stack.getItem() instanceof TagPrefixItem item ? item.material.getLayerARGB(layer) : -1;
+            return switch (stack.getItem()) {
+                case TagPrefixItem item -> item.material.getLayerARGB(layer);
+                case MaterialBlockItem item -> item.material.getLayerARGB(layer);
+                default -> -1;
+            };
         }
 
         @Override

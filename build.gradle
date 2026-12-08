@@ -109,6 +109,8 @@ neoForge {
             jvmArguments.add '-Xmx1536m'
             systemProperty 'mixin.debug.verify', 'true'
             systemProperty 'mixin.debug.strict.unique', 'true'
+            def snapshotDir = providers.gradleProperty('recipeSnapshotDir').orNull
+            if (snapshotDir != null) systemProperty 'gtceu.recipeSnapshotDir', snapshotDir
         }
     }
 }

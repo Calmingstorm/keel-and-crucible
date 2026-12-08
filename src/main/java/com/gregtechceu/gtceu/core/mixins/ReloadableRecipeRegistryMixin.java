@@ -25,6 +25,14 @@ abstract class ReloadableRecipeRegistryMixin {
             ResourceManager manager, List<HolderLookup.RegistryLookup<?>> context,
             List<RegistryDataLoader.RegistryData<?>> registries, Executor executor, List<Registry.PendingTags<?>> tags,
             Operation<CompletableFuture<RegistryAccess.Frozen>> load) {
-        return load.call(GTRecipePack.layer(manager, context), context, registries, executor, tags);
+        ResourceManager layered;
+        try {
+            layered = GTRecipePack.layer(manager, context, tags);
+        } catch (RuntimeException failure) {
+            // Join the native failure path so the attempted pack manager is closed. A synchronous
+            // exception here would escape before Minecraft installs its reload cleanup handler.
+            return CompletableFuture.failedFuture(failure);
+        }
+        return load.call(layered, context, registries, executor, tags);
     }
 }

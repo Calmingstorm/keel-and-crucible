@@ -177,12 +177,13 @@ generate their original three dust sizes. No ingot or storage-block
 declaration is added by this batch.
 
 The [manifest](neoforge-26.3-fluid-batch.json) records all 380 fluid-bearing
-declarations scanned, the 132 admitted chains with their pinned fingerprints,
-and 248 excluded rows with reasons. Exclusions include incomplete solid
-forms and component dependencies, fluid blocks and attributes, hazards,
+declarations scanned. The fluid batch admitted 132 chains; the subsequent
+[native storage slice](neoforge-26.3-storage.md) adds Bismuth and the
+[N14 integration](neoforge-26.3-recycling.md) includes Molybdenum, bringing the
+manifest to 134 pinned chains and 246 excluded rows with reasons. Exclusions
+include incomplete solid forms and component dependencies, fluid blocks and attributes, hazards,
 vanilla aliases (Water, Lava and Milk), and multi-phase or plasma materials.
-Bismuth and its storage block belong to the separate storage branch. Recipe
-consumers and extra creative tabs remain outside this tranche.
+Recipe consumers and extra creative tabs remain outside this tranche.
 
 | Live `gtceu` registry | With Neon | With fluid batch |
 | --- | ---: | ---: |
@@ -207,6 +208,12 @@ datagen gate checks byte-for-byte reproduction of generated JSON.
 their registered serializers and recipe payloads. See [the N11 codec notes](neoforge-26.3-recipe-codecs.md)
 for the exact datapack rows, transport boundaries, and test scope.
 
+## N12: runtime recipe generation
+
+The [N12 runtime pack](neoforge-26.3-recipe-runtime.md) builds the N11 machine
+recipes and the admitted material dust assembly recipes before registry freeze.
+It extends the N02 priority and committed snapshot boundaries below.
+
 ## N02: recipe loading
 
 `kc263test:recipe_reload` exercises the pre-freeze recipe registry and the
@@ -229,9 +236,8 @@ and includes vanilla recipes, so the two full dumps are not interchangeable.
 The in-memory index is replaced as a whole from the installed server manager,
 not from discovered JSON files. No files are written by default.
 
-This is one generated shaped recipe and one default GT removal. It does not
-port GT machine serializers, addons, derived or proxy recipes, recipe viewer
-sync, or caches for unported machine consumers.
+N02 initially proved one generated shaped recipe and one default GT removal.
+The snapshot is not a machine lookup or recipe viewer sync interface.
 
 ## N03: LV electric furnace models
 
