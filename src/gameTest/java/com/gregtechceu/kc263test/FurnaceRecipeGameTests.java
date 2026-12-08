@@ -2,10 +2,13 @@ package com.gregtechceu.kc263test;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
+import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,6 +57,10 @@ final class FurnaceRecipeGameTests {
         var material = GTRegistries.MATERIALS.getValue(GTCEu.id(MATERIAL));
         var raw = form(TagPrefix.rawOre.value(), material);
         var ingot = form(TagPrefix.ingot.value(), material);
+        helper.assertTrue(itemId(raw).equals("gtceu:raw_molybdenum")
+                && itemId(ingot).equals("gtceu:molybdenum_ingot")
+                && material.getPropertyOrThrow(PropertyKey.ORE).getOreByProduct(0) == material,
+                "the canonical forms or the original ore byproduct edge were lost");
         var candidate = new ItemStack(Items.CLAY_BALL);
         var brick = new ItemStack(Items.BRICK);
         var rawTag = TagKey.create(Registries.ITEM, GTCEu.id("c:raw_materials/molybdenum"));
@@ -101,9 +108,10 @@ final class FurnaceRecipeGameTests {
                 .forEach(holder -> {
                     var recipe = (AbstractCookingRecipe) holder.value();
                     var encoded = encode(level, recipe);
-                    helper.assertTrue(!encoded.get("ingredient").toString().contains("#")
-                            && !encoded.get("ingredient").toString().contains("\"tag\""),
-                            "cooking recipe has a tag ingredient: " + holder.id().identifier());
+                    var ingredient = encoded.get("ingredient");
+                    helper.assertTrue(ingredient.isJsonPrimitive() && ingredient.getAsJsonPrimitive().isString()
+                            && !ingredient.getAsString().startsWith("#"),
+                            "cooking recipe must serialize one registered item: " + holder.id().identifier());
                     GTCEu.LOGGER.info("N14_COOKING {} {}", holder.id().identifier(), encoded);
                 });
         helper.succeed();
@@ -124,8 +132,8 @@ final class FurnaceRecipeGameTests {
                 && recipe.experience() == experience, "wrong result, duration or XP for " + id);
     }
 
-    private static com.google.gson.JsonObject encode(ServerLevel level, AbstractCookingRecipe recipe) {
-        var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+    private static JsonObject encode(ServerLevel level, AbstractCookingRecipe recipe) {
+        var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
         return Recipe.DIRECT_CODEC.encodeStart(ops, recipe).getOrThrow().getAsJsonObject();
     }
 
