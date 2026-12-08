@@ -9,12 +9,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.HashMap;
@@ -23,6 +30,24 @@ import java.util.Map;
 import java.util.Set;
 
 public final class BootstrapGameTest implements FabricGameTest {
+
+    private static final String RECIPE_LIFECYCLE_BATCH = "bootstrapRecipeLifecycle";
+    private static MinecraftServer serverWithLoadedRecipes;
+    private static boolean sawLoadedRecipesBeforeBatch;
+
+    static {
+        RecipeSnapshotLifecycle.register(server -> {
+            if (server instanceof GameTestServer && server.overworld() != null &&
+                    server.getRecipeManager().byKey(ResourceLocation.withDefaultNamespace("stick")).isPresent()) {
+                serverWithLoadedRecipes = server;
+            }
+        });
+    }
+
+    @BeforeBatch(batch = RECIPE_LIFECYCLE_BATCH)
+    public static void observeRecipeLifecycleBeforeBatch(ServerLevel level) {
+        sawLoadedRecipesBeforeBatch = serverWithLoadedRecipes == level.getServer();
+    }
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void commonInit(GameTestHelper helper) {
@@ -33,12 +58,29 @@ public final class BootstrapGameTest implements FabricGameTest {
                 "natural".equals(GTBlockStateProperties.NATURAL.getName()) &&
                 Set.copyOf(GTBlockStateProperties.VERTICAL_FACING.getPossibleValues())
                         .equals(Set.of(Direction.UP, Direction.DOWN)), "Projected block properties changed");
+        checkDetachedPlayer(helper);
         helper.succeed();
     }
 
-    @GameTest(template = EMPTY_STRUCTURE)
+    private static void checkDetachedPlayer(GameTestHelper helper) {
+        var player = GameTestPlayers.makeMockSurvivalServerPlayer(helper);
+        helper.assertTrue(player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && !player.isCreative(),
+                "The detached player must actually be in survival mode");
+        helper.assertTrue(helper.getLevel().getEntity(player.getUUID()) == null &&
+                helper.getLevel().getServer().getPlayerList().getPlayer(player.getUUID()) == null,
+                "The detached player must not join the world or the player list");
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20));
+        player.tick();
+        var effect = player.getEffect(MobEffects.MOVEMENT_SPEED);
+        helper.assertTrue(effect != null && effect.getDuration() == 19,
+                "The detached player must run vanilla effect ticking once per tick");
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = RECIPE_LIFECYCLE_BATCH)
     public void requiredResourceInjection(GameTestHelper helper) {
         helper.assertTrue(GTFabric.resourceLoads() > 0, "Required server resource hook did not execute");
+        helper.assertTrue(sawLoadedRecipesBeforeBatch,
+                "Recipe snapshot lifecycle did not observe a loaded GameTestServer before the batch");
         helper.succeed();
     }
 

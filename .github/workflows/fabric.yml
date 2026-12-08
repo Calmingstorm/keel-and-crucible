@@ -39,6 +39,8 @@ jobs:
           name: fabric-bootstrap-evidence
           path: |
             fabric/build/gametest.xml
+            fabric/build/gametest-discovered.tsv
+            fabric/build/gametest-projection/expected.tsv
             fabric/build/test-results/test/*.xml
             fabric/build/run/gameTest/logs/latest.log
             fabric/build/projection/ledger.json
