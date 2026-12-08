@@ -118,6 +118,25 @@ def projectRecipes = tasks.register('projectRecipes', Exec) {
 }
 sourceSets.main.java.srcDir(projectRecipes.map { recipeProjection.get().dir('java') })
 
+def projectedStaticJava = layout.buildDirectory.dir('f08-static-java')
+def projectStaticJava = tasks.register('projectStaticJava', Exec) {
+    outputs.dir projectedStaticJava
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/f08-static.json',
+            '--out', projectedStaticJava.get().asFile
+}
+def projectedStaticAssets = layout.buildDirectory.dir('f08-static-assets')
+def projectStaticAssets = tasks.register('projectStaticAssets', Exec) {
+    outputs.dir projectedStaticAssets
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_static_assets.py', '--out', projectedStaticAssets.get().asFile
+}
+sourceSets.main.java.srcDir(projectStaticJava.map { projectedStaticJava.get().dir('java') })
+sourceSets.main.java.srcDir('f08-static/src/main/java')
+sourceSets.main.resources.srcDir(projectStaticAssets.map { projectedStaticAssets.get().dir('resources') })
+sourceSets.client.java.srcDir('f08-static/src/client/java')
+sourceSets.gametest.java.srcDir('f08-static/src/gametest/java')
+
 def projectedTags = layout.buildDirectory.dir('generated/f08-tags')
 def projectTags = tasks.register('projectTags', Exec) {
     outputs.dir projectedTags

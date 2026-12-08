@@ -16,6 +16,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.RecipeRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.ScopedTagGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.StaticRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.TagRemovalGameTest"
     ]
   },

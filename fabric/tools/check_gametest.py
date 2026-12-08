@@ -18,6 +18,8 @@ EXPECTED = {
     'registrationgametest.productionholdersandfactories',
     'registrationgametest.rejectsinvalidplan',
     'scopedtaggametest.optionalabsenttags',
+    'staticregistrationgametest.productiondimensionmarkers',
+    'staticregistrationgametest.productionsounds',
     'tagremovalgametest.orderedpackremovals',
     'tagremovalgametest.projectedcharcoalwalls',
 }

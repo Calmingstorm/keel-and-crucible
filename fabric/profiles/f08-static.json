@@ -1,0 +1,85 @@
+{
+  "baseline": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
+  "native_commit": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
+  "entries": {
+    "src/main/java/com/gregtechceu/gtceu/api/data/DimensionMarker.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "source_sha256": "95810a2f04ef78444a8f684d3708d403121f8fc07b151287f6c547c634217a7f",
+      "output": "java/com/gregtechceu/gtceu/api/data/DimensionMarker.java",
+      "rules": [
+        {"id": "f08.dimensions.local-memoize", "match": "import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;\nimport com.gregtechceu.gtceu.utils.memoization.MemoizedSupplier;", "replace": "import com.google.common.base.Suppliers;"},
+        {"id": "f08.dimensions.drop-lombok", "match": "import lombok.Getter;\nimport lombok.Setter;", "replace": ""},
+        {"id": "f08.dimensions.tier-accessors", "match": "@Getter @Setter public int tier;", "replace": "public int tier;\n\n    public int getTier() { return tier; }\n\n    public void setTier(int tier) { this.tier = tier; }"},
+        {"id": "f08.dimensions.name-accessors", "match": "@Getter @Setter private @Nullable Component overrideName;", "replace": "private @Nullable Component overrideName;\n\n    public @Nullable Component getOverrideName() { return overrideName; }\n\n    public void setOverrideName(@Nullable Component overrideName) { this.overrideName = overrideName; }"},
+        {"id": "f08.dimensions.supplier", "match": "private MemoizedSupplier<ItemStack> iconSupplier;", "replace": "private Supplier<ItemStack> iconSupplier;"},
+        {"id": "f08.dimensions.guava-memoize", "match": "GTMemoizer.memoize", "count": 2, "replace": "Suppliers.memoize"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/sound/ConfiguredSoundEvent.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "source_sha256": "2759ef54bf719bf614b0de5e9b806df3ad9ee8c99f465eed5dcda0e3d7420f01",
+      "output": "java/com/gregtechceu/gtceu/api/sound/ConfiguredSoundEvent.java",
+      "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/sound/CustomSoundEntry.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "source_sha256": "24d3c48d1ff2f07a95a9ba97f7c84ff649811db30bceb4ee08e019f919d95d8b",
+      "output": "java/com/gregtechceu/gtceu/api/sound/CustomSoundEntry.java",
+      "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/sound/ExistingSoundEntry.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "source_sha256": "7462924d1a61f4778d55769666d2334274d2120b4bc9bafec60ddad411ab63d8",
+      "output": "java/com/gregtechceu/gtceu/api/sound/ExistingSoundEntry.java",
+      "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/sound/SoundEntry.java": {
+      "kind": "java",
+      "loader_imports": ["net.neoforged.api.distmarker.Dist", "net.neoforged.api.distmarker.OnlyIn"],
+      "source_sha256": "d7d70cc784b2e44b90e6d349d6dd22b5cf290094cbb6b538beb7dfab939aa82b",
+      "output": "java/com/gregtechceu/gtceu/api/sound/SoundEntry.java",
+      "rules": [
+        {"id": "f08.sound.mod-id", "match": "import com.gregtechceu.gtceu.GTCEu;", "replace": "import com.gregtechceu.gtceu.fabric.GTFabric;"},
+        {"id": "f08.sound.drop-client-imports", "match": "import net.minecraft.client.Minecraft;\nimport net.minecraft.core.BlockPos;", "replace": ""},
+        {"id": "f08.sound.drop-distmarker", "match": "import net.neoforged.api.distmarker.Dist;\nimport net.neoforged.api.distmarker.OnlyIn;", "replace": ""},
+        {"id": "f08.sound.drop-client-supplier", "match": "import java.util.function.BooleanSupplier;", "replace": ""},
+        {"id": "f08.sound.drop-lombok", "match": "import lombok.Getter;", "replace": ""},
+        {"id": "f08.sound.entry-accessors", "match": "@Getter protected ResourceLocation id; @Getter protected String subtitle;", "replace": "protected ResourceLocation id;\n    protected String subtitle;\n\n    public ResourceLocation getId() { return id; }\n\n    public String getSubtitle() { return subtitle; }"},
+        {"id": "f08.sound.subtitle-key", "match": "GTCEu.MOD_ID", "count": 2, "replace": "GTFabric.MOD_ID"},
+        {"id": "f08.sound.move-client-playback", "match": "@OnlyIn(Dist.CLIENT) public AutoReleasedSound playAutoReleasedSound(BooleanSupplier predicate, BlockPos pos, boolean loop, int delay, float volume, float pitch) { var sound = new AutoReleasedSound(this, predicate, pos, loop, delay, volume, pitch); Minecraft.getInstance().getSoundManager().play(sound); return sound; }", "replace": ""}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/sound/WrappedSoundEntry.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "source_sha256": "f88c8247f93b1688c52356b44611684c53b5e60cef3f02ffebca69a4e98baa6e",
+      "output": "java/com/gregtechceu/gtceu/api/sound/WrappedSoundEntry.java",
+      "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/GTSoundEntries.java": {
+      "kind": "java",
+      "loader_imports": ["net.neoforged.neoforge.registries.DeferredHolder"],
+      "source_sha256": "2defeb72e6b69ec63f26f558a89e00793ff46f3a98adde35ba8f838b0f9a0565",
+      "output": "java/com/gregtechceu/gtceu/common/data/GTSoundEntries.java",
+      "rules": [
+        {"id": "f08.sound.import-entry", "match": "import net.neoforged.neoforge.registries.DeferredHolder;", "replace": "import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations.Entry;"},
+        {"id": "f08.sound.import-builder", "match": "import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;", "replace": "import static com.gregtechceu.gtceu.fabric.registry.FabricSounds.sound;"},
+        {"id": "f08.sound.declaration-holders", "match": "DeferredHolder<SoundEntry, SoundEntry>", "count": 39, "replace": "Entry<SoundEntry, SoundEntry>"},
+        {"id": "f08.sound.declaration-builder", "match": "REGISTRATE.sound(", "count": 39, "replace": "sound("}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/GTDimensionMarkers.java": {
+      "kind": "override",
+      "id": "f08.dimensions.runtime-registration",
+      "loader_imports": ["net.neoforged.bus.api.IEventBus", "net.neoforged.neoforge.registries.DeferredRegister"],
+      "source_sha256": "eea7cff7a2b45d9d36ac8ebe0e820fb7a94f9eea3c137d5dfd2ea8bb7d903263",
+      "output": "java/com/gregtechceu/gtceu/common/data/GTDimensionMarkers.java",
+      "owned": "owned/f08/GTDimensionMarkers.java",
+      "owned_sha256": "5eff13ac642ca68e85ec8f4ac5561392684498c0114588f5abe7666871a550b2"
+    }
+  }
+}

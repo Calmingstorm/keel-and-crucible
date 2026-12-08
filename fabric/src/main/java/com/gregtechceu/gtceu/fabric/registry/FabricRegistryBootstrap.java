@@ -3,9 +3,11 @@ package com.gregtechceu.gtceu.fabric.registry;
 import com.gregtechceu.gtceu.api.data.chemical.Element;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.common.data.GTCasingBlocks;
+import com.gregtechceu.gtceu.common.data.GTDimensionMarkers;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTParticleTypes;
 import com.gregtechceu.gtceu.common.data.GTRecipeSerializers;
+import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.data.GTValueProviderTypes;
 import com.gregtechceu.gtceu.common.data.loot.GTLootConditions;
 import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
@@ -37,7 +39,9 @@ public final class FabricRegistryBootstrap {
         // Force declaration before sealing. Later content must declare in dependency order here.
         GTElements.init();
         MaterialIconSet.init();
+        GTSoundEntries.init();
         GTCasingBlocks.init();
+        GTDimensionMarkers.init();
         GTArmorMaterials.init();
         GTParticleTypes.init();
         GTValueProviderTypes.init();
@@ -45,6 +49,7 @@ public final class FabricRegistryBootstrap {
         GTIngredientTypes.init();
         GTRecipeSerializers.init();
         REGISTRATIONS.registerAll();
+        GTDimensionMarkers.registerVanillaMarkers();
     }
 
     public static ResourceLocation id(String path) {
