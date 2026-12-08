@@ -26,6 +26,9 @@ FIXTURES = {
 }
 DESCRIPTOR = "()Ljava/lang/Object;"
 SUB_CHAIN = ["Sub", "Base", "java/lang/Object"]
+# The production methods per class. javac compiles every fixture against Base.pos(); a test drops Base's entry to model
+# a production jar where only a subclass has the method under the name the call uses.
+DECLARED = {"Base": {("pos", DESCRIPTOR)}, "Other": set(), "Sub": set()}
 
 
 class ForwardingDefaultTest(unittest.TestCase):
@@ -46,8 +49,10 @@ class ForwardingDefaultTest(unittest.TestCase):
     def tearDownClass(cls):
         cls.directory.cleanup()
 
-    def accepts(self, interface, inherited_name="pos", chain=SUB_CHAIN):
-        return check_reobf.accepts_forwarding(self.classes[interface], "pos", DESCRIPTOR, inherited_name, chain)
+    def accepts(self, interface, inherited_name="pos", chain=SUB_CHAIN, declared=None):
+        declared = DECLARED if declared is None else declared
+        return check_reobf.accepts_forwarding(self.classes[interface], "pos", DESCRIPTOR, inherited_name, chain,
+                                              lambda cls, name, desc: (name, desc) in declared.get(cls, ()))
 
     def test_reads_the_cast_and_the_call(self):
         self.assertEqual(check_reobf.forwarding_target(self.classes["CastsToBase"], "pos", DESCRIPTOR),
@@ -61,6 +66,13 @@ class ForwardingDefaultTest(unittest.TestCase):
         # Other extends Base, so the call names an inherited method, but casting a Sub to Other throws.
         self.assertFalse(self.accepts("CastsToOther"))
         self.assertFalse(self.accepts("CastsToSub", chain=["Other", "Base", "java/lang/Object"]))
+
+    def test_rejects_a_call_that_does_not_resolve_from_its_class(self):
+        # The cast to Base is valid for Sub, but Base has no pos() in production and only Sub does: the JVM resolves
+        # Base.pos() from Base upward, so the call would throw NoSuchMethodError.
+        self.assertFalse(self.accepts("CastsToBase", declared={"Base": set(), "Sub": {("pos", DESCRIPTOR)}}))
+        # From Sub, the same production method resolves.
+        self.assertTrue(self.accepts("CastsToSub", declared={"Base": set(), "Sub": {("pos", DESCRIPTOR)}}))
 
     def test_rejects_another_method_name_or_a_renamed_target(self):
         self.assertFalse(self.accepts("CallsOtherMethod"))

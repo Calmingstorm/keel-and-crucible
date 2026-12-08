@@ -19,8 +19,8 @@ declares getBlockPos(). The renamer renames the inherited Minecraft method (m_58
 through the interface finds nothing: AbstractMethodError, and a server crash for long-distance pipeline endpoints. The
 same invariant holds for these, unless the interface's method is a default that forwards to the inherited method. The
 check reads that from its bytecode: the default must call the inherited method's production name with invokevirtual,
-and its cast (if any) and the call's class must each be the implementing class or one of its superclasses
-(tools/test-check-reobf.py).
+its cast (if any) and the call's class must each be the implementing class or one of its superclasses, and the method
+must resolve from that class upward in production names (tools/test-check-reobf.py).
 """
 
 import re
@@ -149,17 +149,20 @@ def forwarding_target(data, method_name, descriptor):
     return None
 
 
-def accepts_forwarding(data, method_name, descriptor, inherited_name, class_chain):
+def accepts_forwarding(data, method_name, descriptor, inherited_name, class_chain, declares):
     """Whether the default method `method_name` forwards on `this` to the method the implementing class inherits as
-    `inherited_name`: the call's name and descriptor match, and the cast and the method reference each name the
-    implementing class or one of its superclasses (`class_chain`), so the cast can't fail for this class and the call
-    reaches the inherited method."""
+    `inherited_name`. The call's name and descriptor must match. Its cast and the class its reference names must each
+    be the implementing class or one of its superclasses (`class_chain`, the class first), so the cast can't fail for
+    this class. The method must resolve the way the JVM resolves it: from the named class upward, never into a
+    subclass. `declares(class, name, descriptor)` says whether a class has that method in production names."""
     target = forwarding_target(data, method_name, descriptor)
     if target is None:
         return False
     name, desc, owner, cast = target
-    return (name, desc) == (inherited_name, descriptor) and owner in class_chain and (cast is None or
-                                                                                     cast in class_chain)
+    if (name, desc) != (inherited_name, descriptor) or owner not in class_chain or (cast is not None and
+                                                                                   cast not in class_chain):
+        return False
+    return any(declares(candidate, name, desc) for candidate in class_chain[class_chain.index(owner):])
 
 
 def load_classes(jar_path, into, origin):
@@ -287,6 +290,13 @@ def check(release_jar, dev_jar, console_log, tsrg):
             name = current[1] if current else None
         return chain
 
+    def declares_in_production(cls, method, descriptor):
+        if cls in dev:
+            return any((m, d) == (method, descriptor) and not a & ACC_STATIC for a, m, d in release[cls][3])
+        library = libraries_classes.get(cls)
+        return library is not None and any(
+            d == descriptor and not a & ACC_STATIC and production_name(cls, m, d) == method for a, m, d in library[3])
+
     inherited, forwarded = 0, 0
     release_bytes = zipfile.ZipFile(release_jar)
     for name in dev:
@@ -318,7 +328,8 @@ def check(release_jar, dev_jar, console_log, tsrg):
                 if interface in dev:
                     flags = next(f for f, m, d in release[interface][3] if (m, d) == (expected, descriptor))
                     if not flags & ACC_ABSTRACT and accepts_forwarding(
-                            release_bytes.read(interface + ".class"), expected, descriptor, theirs, class_chain(name)):
+                            release_bytes.read(interface + ".class"), expected, descriptor, theirs, class_chain(name),
+                            declares_in_production):
                         forwarded += 1
                         continue
                 problems.append(f"{name} implements {interface}#{method}{descriptor} with {implementer}'s "
