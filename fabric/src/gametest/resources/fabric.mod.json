@@ -23,6 +23,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.ConfigurationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.DamageTypeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.DataComponentGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.ElectricCompressorGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyBoundaryGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.FluidContainerRecipeGameTest",

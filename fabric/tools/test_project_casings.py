@@ -24,8 +24,9 @@ class CasingProjectionTest(unittest.TestCase):
 
         configurable = values('gtceu', 'pickaxe_or_wrench')
         self.assertEqual(configurable[:2], ['gtceu:wood_wall', 'gtceu:steam_machine_casing'])
-        self.assertEqual(len(configurable), 60)
-        self.assertEqual(configurable[-2:], ['gtceu:lp_steam_compressor', 'gtceu:lv_1a_energy_converter'])
+        self.assertEqual(len(configurable), 61)
+        self.assertEqual(configurable[-3:], ['gtceu:lp_steam_compressor', 'gtceu:lv_compressor',
+                                             'gtceu:lv_1a_energy_converter'])
         self.assertEqual(values('c', 'wrench'), ['gtceu:pump_deck', '#gtceu:mineable/pickaxe_or_wrench'])
         self.assertEqual(values('minecraft', 'pickaxe'), ['gtceu:coke_oven_bricks', 'gtceu:firebricks'])
         self.assertEqual(values('minecraft', 'axe'), ['gtceu:pump_deck'])

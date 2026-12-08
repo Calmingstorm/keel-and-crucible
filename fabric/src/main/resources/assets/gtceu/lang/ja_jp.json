@@ -1,4 +1,6 @@
 {
   "block.gtceu.lp_steam_compressor": "低圧蒸気式圧縮機",
-  "gtceu.machine.lp_steam_compressor.tooltip": "§7アイテムを圧縮"
+  "gtceu.machine.lp_steam_compressor.tooltip": "§7アイテムを圧縮",
+  "block.gtceu.lv_compressor": "基本型圧縮機 §r",
+  "gtceu.machine.lv_compressor.tooltip": "§7自動立方体分子構造凝縮機 C77"
 }

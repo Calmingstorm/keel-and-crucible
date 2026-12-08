@@ -1,4 +1,6 @@
 {
   "block.gtceu.lp_steam_compressor": "Паровий компресор під низьким тиском",
-  "gtceu.machine.lp_steam_compressor.tooltip": "§7Стискає предмети"
+  "gtceu.machine.lp_steam_compressor.tooltip": "§7Стискає предмети",
+  "block.gtceu.lv_compressor": "Базовий компресор§r ",
+  "gtceu.machine.lv_compressor.tooltip": "§7Компресорно-механічна система C77"
 }
