@@ -5,8 +5,9 @@ import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTElements;
 
-
+import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
+import static com.gregtechceu.gtceu.common.data.materials.FirstDegreeMaterials.STD_METAL;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
 /** Exact elemental declarations from main whose complete property/flag dependencies are active on 26.3. */
@@ -16,6 +17,7 @@ public final class ElementMaterials {
     public static MaterialRegistryEntry Astatine;
     public static MaterialRegistryEntry Barium;
     public static MaterialRegistryEntry Berkelium;
+    public static MaterialRegistryEntry Bismuth;
     public static MaterialRegistryEntry Bohrium;
     public static MaterialRegistryEntry Boron;
     public static MaterialRegistryEntry Caesium;
@@ -83,12 +85,25 @@ public final class ElementMaterials {
     public static MaterialRegistryEntry Potassium;
     public static MaterialRegistryEntry Xenon;
 
+    public static MaterialRegistryEntry Antimony;
+    public static MaterialRegistryEntry Gallium;
+    public static MaterialRegistryEntry Indium;
+    public static MaterialRegistryEntry Tantalum;
+    public static MaterialRegistryEntry Zinc;
+
     private ElementMaterials() {}
 
     public static void register() {
         Actinium = REGISTRATE.material("actinium", builder -> builder
                 .color(0xC3D1FF).secondaryColor(0x397090).iconSet(METALLIC)
                 .element(GTElements.Ac));
+
+        Antimony = REGISTRATE.material("antimony", builder -> builder
+                .ingot()
+                .liquid(new FluidBuilder().temperature(904))
+                .color(0xeaeaff).secondaryColor(0x8181bd).iconSet(SHINY)
+                .flags(MORTAR_GRINDABLE)
+                .element(GTElements.Sb));
 
         Astatine = REGISTRATE.material("astatine", builder -> builder
                 .color(0x65204f).secondaryColor(0x17212b)
@@ -102,6 +117,12 @@ public final class ElementMaterials {
         Berkelium = REGISTRATE.material("berkelium", builder -> builder
                 .color(0x645A88).iconSet(RADIOACTIVE)
                 .element(GTElements.Bk));
+
+        Bismuth = REGISTRATE.material("bismuth", builder -> builder
+                .ingot(1)
+                .liquid(new FluidBuilder().temperature(545))
+                .color(0x5fdddd).secondaryColor(0x517385).iconSet(METALLIC)
+                .element(GTElements.Bi));
 
         Bohrium = REGISTRATE.material("bohrium", builder -> builder
                 .color(0xde67ff).secondaryColor(0xDC57FF).iconSet(RADIOACTIVE)
@@ -175,6 +196,13 @@ public final class ElementMaterials {
                 .color(0x828a7a).secondaryColor(0x363420).iconSet(METALLIC)
                 .element(GTElements.Gd));
 
+        Gallium = REGISTRATE.material("gallium", builder -> builder
+                .ingot()
+                .liquid(new FluidBuilder().temperature(303))
+                .color(0x7a84ca).secondaryColor(0x13132e).iconSet(SHINY)
+                .appendFlags(STD_METAL, GENERATE_FOIL)
+                .element(GTElements.Ga));
+
         Germanium = REGISTRATE.material("germanium", builder -> builder
                 .color(0x4a4a4a).secondaryColor(0x2d2612).iconSet(SHINY)
                 .element(GTElements.Ge));
@@ -192,6 +220,12 @@ public final class ElementMaterials {
                 .color(0xf6fc9c).secondaryColor(0xa3a3a3)
                 .iconSet(METALLIC)
                 .element(GTElements.Ho));
+
+        Indium = REGISTRATE.material("indium", builder -> builder
+                .ingot()
+                .liquid(new FluidBuilder().temperature(430))
+                .color(0x5c3588).secondaryColor(0x2b0b4a).iconSet(SHINY)
+                .element(GTElements.In));
 
         Iodine = REGISTRATE.material("iodine", builder -> builder
                 .dust()
@@ -316,6 +350,13 @@ public final class ElementMaterials {
                 .color(0x7a7953).secondaryColor(0x4c0b06).iconSet(METALLIC)
                 .element(GTElements.Sr));
 
+        Tantalum = REGISTRATE.material("tantalum", builder -> builder
+                .ingot()
+                .liquid(new FluidBuilder().temperature(3290))
+                .color(0xa8a7c6).secondaryColor(0x1f2b20).iconSet(METALLIC)
+                .appendFlags(STD_METAL, GENERATE_FOIL, GENERATE_FINE_WIRE)
+                .element(GTElements.Ta));
+
         Technetium = REGISTRATE.material("technetium", builder -> builder
                 .color(0x7430e1).secondaryColor(0x7430e1).iconSet(RADIOACTIVE)
                 .element(GTElements.Tc)
@@ -350,6 +391,13 @@ public final class ElementMaterials {
         Ytterbium = REGISTRATE.material("ytterbium", builder -> builder
                 .color(0xA7A7A7).iconSet(METALLIC)
                 .element(GTElements.Yb));
+
+        Zinc = REGISTRATE.material("zinc", builder -> builder
+                .ingot(1)
+                .liquid(new FluidBuilder().temperature(693))
+                .color(0xEBEBFA).secondaryColor(0x232c30).iconSet(METALLIC)
+                .appendFlags(STD_METAL, MORTAR_GRINDABLE, GENERATE_FOIL, GENERATE_RING, GENERATE_FINE_WIRE)
+                .element(GTElements.Zn));
 
         Zirconium = REGISTRATE.material("zirconium", builder -> builder
                 .color(0xb99b7e).secondaryColor(0x271813).iconSet(METALLIC)

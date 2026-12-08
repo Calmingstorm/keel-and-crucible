@@ -1,17 +1,25 @@
 {
   "values": [
+    "gtceu:antimony_dust",
     "gtceu:barium_dust",
+    "gtceu:bismuth_dust",
     "gtceu:boron_dust",
     "gtceu:caesium_dust",
     "gtceu:calcium_dust",
+    "gtceu:gallium_dust",
+    "gtceu:indium_dust",
     "gtceu:iodine_dust",
     "gtceu:phosphorus_dust",
     "gtceu:sodium_dust",
+    "gtceu:tantalum_dust",
+    "gtceu:zinc_dust",
     "gtceu:carbon_dust",
     "gtceu:cerium_dust",
     "gtceu:lanthanum_dust",
     "gtceu:lutetium_dust",
     "gtceu:magnesium_dust",
-    "gtceu:potassium_dust"
+    "gtceu:potassium_dust",
+    "gtceu:coke_dust",
+    "gtceu:indium_gallium_phosphide_dust"
   ]
 }

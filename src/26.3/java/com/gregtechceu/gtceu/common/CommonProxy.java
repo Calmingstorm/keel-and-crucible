@@ -7,9 +7,12 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.common.block.ElectricFurnaceBlock;
 import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.common.data.GTMachines;
+import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTRecipeCapabilities;
@@ -17,11 +20,15 @@ import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.materials.ElementMaterials;
+import com.gregtechceu.gtceu.common.data.materials.FirstDegreeMaterials;
 import com.gregtechceu.gtceu.port.persistence.ItemPipeRegistration;
 import com.gregtechceu.gtceu.port.recipe.GTRecipeSnapshot;
 import com.gregtechceu.gtceu.port.registrate.RubberWood;
 import com.gregtechceu.gtceu.port.transfer.TransferTankBlock;
+import com.tterrag.registrate.providers.ProviderType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoader;
@@ -51,14 +58,19 @@ public final class CommonProxy {
         MaterialIconSet.init();
         TagPrefix.init();
         ElementMaterials.register();
+        FirstDegreeMaterials.register();
         GTDataComponents.init(modBus);
         GTCreativeModeTabs.init();
+        GTMachines.register(modBus);
         GTItems.init();
 
         // Keep the accepted slices active until their original owners migrate.
         RubberWood.register(modBus);
         ItemPipeRegistration.register(modBus);
         TransferTankBlock.register(modBus);
+        REGISTRATE.addDataGenerator(ProviderType.BLOCK_TAGS, provider -> provider.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(ResourceKey.create(Registries.BLOCK, ElectricFurnaceBlock.ID))
+                .add(ResourceKey.create(Registries.BLOCK, GTMachines.LV_ELECTROLYZER.id())));
         GTRecipeSnapshot.register(NeoForge.EVENT_BUS);
         modBus.addListener(CommonProxy::commonSetup);
     }
@@ -77,6 +89,9 @@ public final class CommonProxy {
     }
 
     private static void registerMaterialContent(RegisterEvent event) {
+        if (event.getRegistryKey() == Registries.BLOCK) {
+            GTMaterialBlocks.generateMaterialBlocks();
+        }
         if (event.getRegistryKey() == Registries.ITEM) {
             GTMaterialItems.generateMaterialItems();
         }

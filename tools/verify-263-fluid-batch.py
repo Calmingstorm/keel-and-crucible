@@ -45,8 +45,8 @@ def verify(jar, log):
     for phase, path in phase_paths.items():
         actual = tag(path)
         expected = {f"gtceu:{id}" for id, row in rows.items() if row["phase"] == phase}
-        batch_values = {v for v in actual if v.startswith("gtceu:") and v[6:].removeprefix("flowing_") in rows}
-        require(batch_values == expected, f"wrong admitted phase tag c:{path}")
+        gt_values = {v for v in actual if v.startswith("gtceu:")}
+        require(gt_values == expected, f"wrong GT contents for phase tag c:{path}")
     names = set(jar.namelist())
     langs = [json.loads(jar.read(f"assets/gtceu/lang/{locale}.json")) for locale in ("en_us", "en_ud")]
     for id, row in rows.items():
@@ -75,13 +75,11 @@ def verify(jar, log):
         marker = re.search(r"KC263_FLUID_BATCH_IDS sources=\[([^\]]*)\] gases=\[([^\]]*)\]", text)
         require(marker, "batch live-identity marker missing")
         live, gases = (set(group.split(", ")) for group in marker.groups())
-        require({f"gtceu:{id}" for id in rows} <= live, "admitted source missing at runtime")
-        require({id for id in live if id[6:] in rows} & gases ==
-                {f"gtceu:{id}" for id, row in rows.items() if row["phase"] == "GAS"}, "live phase mismatch")
-        # A coordinated storage branch may add its own Bismuth family, but excluded rows must not leak.
-        excluded = {f'gtceu:{row["id"]}' for row in manifest["rows"]
-                    if "excluded" in row and "storage_branch_owned" not in row["excluded"]}
-        require(not (live & excluded), f"excluded rows registered: {sorted(live & excluded)}")
+        expected = {f"gtceu:{id}" for id in rows}
+        require(live == expected,
+                f"live source mismatch: missing={sorted(expected - live)}, extra={sorted(live - expected)}")
+        require(gases == {f"gtceu:{id}" for id, row in rows.items() if row["phase"] == "GAS"},
+                "live phase mismatch")
     print(f"Verified {len(rows)} pinned declarations, their bucket models/tags and {len(manifest['texture_sha256'])} texture files")
 
 

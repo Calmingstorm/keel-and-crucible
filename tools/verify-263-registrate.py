@@ -108,13 +108,15 @@ def check_assets(jar):
             and lang.get("block.gtceu.rubber_planks") == "Rubber Planks"
             and lang.get("block.gtceu.rubber_wall_sign") == "Rubber Wall Sign", "missing generated translations")
     check_material_dust_assets(jar, root, lang)
+    check_material_storage_assets(jar, root, lang)
+    check_solid_catalog_assets(jar, root)
     check_neon_client(jar.read, set(jar.namelist()))
     check_neon_server(jar.read)
     check_neon_packaged_texture(jar.read)
 
 
 def check_material_dust_assets(jar, root, lang):
-    dusts = {"barium": "metallic", "boron": "dull", "caesium": "shiny", "calcium": "metallic",
+    dusts = {"barium": "metallic", "bismuth": "metallic", "boron": "dull", "caesium": "shiny", "calcium": "metallic",
              "iodine": "shiny", "phosphorus": "dull", "sodium": "metallic"}
     for prefix, pattern, tag, icon, name in (
         ("dust", "{}_dust", "dusts", "dust", "%s Dust"),
@@ -144,6 +146,150 @@ def check_material_dust_assets(jar, root, lang):
             for texture in layers:
                 require(jar.read(f"{root}/textures/{texture}.png").startswith(b"\x89PNG\r\n\x1a\n"),
                         f"bad texture {texture}")
+
+
+def check_material_storage_assets(jar, root, lang):
+    require(lang.get("tag_prefix.gtceu.ingot") == "%s Ingot"
+            and lang.get("tag_prefix.gtceu.block") == "Block of %s", "wrong storage or ingot translation")
+    tint = [{"type": "gtceu:material_tint", "layer": i} for i in range(2)]
+    ingot = "item/material_sets/metallic/ingot"
+    require(document(jar, f"{root}/items/bismuth_ingot.json")["model"] == {
+        "type": "minecraft:model", "model": f"gtceu:{ingot}", "tints": tint,
+    }, "wrong Bismuth ingot model or tints")
+    require(document(jar, f"{root}/models/{ingot}.json")["textures"] == {
+        f"layer{i}": f"gtceu:{ingot}{suffix}" for i, suffix in enumerate(("", "_secondary", "_overlay"))
+    }, "wrong Bismuth ingot textures")
+    models = ["block/material_sets/dull/block", "block/material_sets/dull/block_secondary"]
+    require(document(jar, f"{root}/blockstates/bismuth_block.json") == {
+        "multipart": [{"apply": {"model": f"gtceu:{model}"}} for model in models],
+    }, "wrong Bismuth blockstate layers")
+    require(document(jar, f"{root}/items/bismuth_block.json")["model"] == {
+        "type": "minecraft:composite", "models": [
+            {"type": "minecraft:model", "model": f"gtceu:{model}", "tints": tint[:i + 1]}
+            for i, model in enumerate(models)
+        ],
+    }, "wrong Bismuth block item layers or tints")
+    for model, parent in zip(models, ("all_0", "all")):
+        require(document(jar, f"{root}/models/{model}.json") == {
+            "parent": f"gtceu:block/cube/tinted/{parent}", "textures": {"all": f"gtceu:{model}"},
+        }, f"wrong storage model {model}")
+    for texture in (*models, ingot, f"{ingot}_secondary", f"{ingot}_overlay"):
+        require(jar.read(f"{root}/textures/{texture}.png").startswith(b"\x89PNG\r\n\x1a\n"),
+                f"bad storage or ingot texture {texture}")
+    block = "gtceu:bismuth_block"
+    loot = document(jar, "data/gtceu/loot_table/blocks/bismuth_block.json")
+    require(loot["type"] == "minecraft:block" and loot["pools"] == [{
+        "condition": {"type": "minecraft:survives_explosion"},
+        "entries": [{"type": "minecraft:item", "name": block}], "rolls": 1,
+    }], "wrong Bismuth self-drop loot")
+    for tag, expected in {
+        "c/tags/item/ingots/bismuth": {"gtceu:bismuth_ingot"},
+        "c/tags/block/storage_blocks/bismuth": {block},
+        "c/tags/item/storage_blocks/bismuth": {block},
+    }.items():
+        payload = document(jar, f"data/{tag}.json")
+        values = payload["values"]
+        require(not payload.get("replace", False) and len(values) == len(expected) and set(values) == expected,
+                f"wrong storage or ingot tag: {tag}")
+
+
+def check_solid_catalog_assets(jar, root):
+    def tags(kind, path, expected):
+        data = document(jar, f"data/c/tags/{kind}/{path}.json")
+        require(not data.get("replace", False) and len(data["values"]) == len(expected)
+                and all(value in data["values"] for value in expected), f"wrong {kind} tag c:{path}")
+
+    variant_models = {
+        "antimony": "shiny", "bismuth": "metallic", "gallium": "shiny", "indium": "shiny",
+        "indium_gallium_phosphide": "dull", "tantalum": "metallic", "zinc": "metallic", "coke": "lignite",
+    }
+    hashes = json.loads((Path(__file__).resolve().parents[1] / "docs/neoforge-26.3-solid-catalog-textures.json").read_text())
+    for path, digest in hashes.items():
+        require(hashlib.sha256(jar.read(path)).hexdigest() == digest, f"unpinned texture {path}")
+
+    def check_model_chain(path):
+        model = document(jar, f"{root}/models/{path}.json")
+        for texture in model["textures"].values():
+            if texture.startswith("gtceu:"):
+                require(f"{root}/textures/{texture[6:]}.png" in hashes, f"missing pinned layer {texture}")
+        if model["parent"].startswith("gtceu:item/"):
+            check_model_chain(model["parent"][6:])
+
+    metals = variant_models.keys() - {"coke"}
+    plates = {"gallium", "tantalum", "zinc", "indium_gallium_phosphide"}
+    tint = [{"type": "gtceu:material_tint", "layer": index} for index in range(2)]
+    for pattern, tag, icon, materials, optional in (
+        ("{}_ingot", "ingots", "ingot", metals, False),
+        ("{}_nugget", "nuggets", "nugget", metals, False),
+        ("{}_plate", "plates", "plate", plates, False),
+        ("double_{}_plate", "double_plates", "plate_double", plates, False),
+        ("{}_foil", "foils", "foil", {"gallium", "tantalum", "zinc"}, False),
+        ("fine_{}_wire", "fine_wires", "wire_fine", {"tantalum", "zinc"}, False),
+        ("{}_rod", "rods", "rod", {"zinc"}, False),
+        ("{}_ring", "rings", "ring", {"zinc"}, False),
+        ("{}_gem", "gems", "gem", {"coke"}, False),
+        ("chipped_{}_gem", "chipped_gems", "gem_chipped", {"coke"}, True),
+        ("flawed_{}_gem", "flawed_gems", "gem_flawed", {"coke"}, True),
+        ("flawless_{}_gem", "flawless_gems", "gem_flawless", {"coke"}, False),
+        ("exquisite_{}_gem", "exquisite_gems", "gem_exquisite", {"coke"}, False),
+        ("{}_dust", "dusts", "dust", variant_models, False),
+        ("small_{}_dust", "small_dusts", "dust_small", variant_models, False),
+        ("tiny_{}_dust", "tiny_dusts", "dust_tiny", variant_models, False),
+    ):
+        values = []
+        for material in materials:
+            name = pattern.format(material)
+            value = f"gtceu:{name}"
+            if optional:
+                value = {"id": value, "required": False}
+            tags("item", f"{tag}/{material}", [value])
+            values.append(value)
+            icon_set = variant_models[material]
+            if icon_set == "metallic" and icon in {"foil", "wire_fine"}:
+                icon_set = "dull"
+            if material == "coke" and icon != "gem":
+                icon_set = "rough" if icon.startswith("dust") else "dull"
+            model = f"item/material_sets/{icon_set}/{icon}"
+            require(document(jar, f"{root}/items/{name}.json")["model"] == {
+                "type": "minecraft:model", "model": f"gtceu:{model}", "tints": tint,
+            }, f"wrong model for {name}")
+            check_model_chain(model)
+        if not icon.startswith("dust"):
+            tags("item", tag, values)
+
+    blocks = [f"gtceu:{material}_block" for material in variant_models]
+    tags("item", "storage_blocks", blocks)
+    tags("block", "storage_blocks", blocks)
+    for material, icon_set in variant_models.items():
+        name = f"{material}_block"
+        value = f"gtceu:{name}"
+        tags("item", f"storage_blocks/{material}", [value])
+        tags("block", f"storage_blocks/{material}", [value])
+        if icon_set == "metallic":
+            icon_set = "dull"
+        models = [f"block/material_sets/{icon_set}/block{suffix}" for suffix in ("", "_secondary")]
+        for path in models:
+            check_model_chain(path)
+        require(document(jar, f"{root}/blockstates/{name}.json") == {
+            "multipart": [{"apply": {"model": f"gtceu:{path}"}} for path in models],
+        }, f"wrong storage layers for {name}")
+        require(document(jar, f"{root}/items/{name}.json")["model"] == {
+            "type": "minecraft:composite", "models": [
+                {"type": "minecraft:model", "model": f"gtceu:{path}", "tints": tint[:index + 1]}
+                for index, path in enumerate(models)],
+        }, f"wrong storage item layers for {name}")
+        require(document(jar, f"data/gtceu/loot_table/blocks/{name}.json")["pools"] == [{
+            "condition": {"type": "minecraft:survives_explosion"},
+            "entries": [{"type": "minecraft:item", "name": value}], "rolls": 1,
+        }], f"wrong storage loot for {name}")
+    mining = document(jar, "data/minecraft/tags/block/mineable/pickaxe.json")["values"]
+    require(set(mining) == set(blocks) | {"gtceu:lv_electric_furnace", "gtceu:lv_electrolyzer"}, "wrong pickaxe tag")
+    for namespace, tier, materials in (
+        ("neoforge", "wood", {"bismuth", "zinc", "indium_gallium_phosphide"}),
+        ("minecraft", "stone", {"antimony", "gallium", "indium", "tantalum", "coke"}),
+    ):
+        data = document(jar, f"data/{namespace}/tags/block/needs_{tier}_tool.json")
+        require(set(data["values"]) == {f"gtceu:{material}_block" for material in materials}, f"wrong {tier} tier tag")
 
 
 def verify(path, peers):

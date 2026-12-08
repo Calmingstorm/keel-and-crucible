@@ -1,0 +1,11 @@
+{
+  "parent": "gtceu:block/machine/template/horizontal_machine_overlays",
+  "textures": {
+    "front": "gtceu:block/machines/electrolyzer/overlay_front",
+    "back": "gtceu:block/machines/electrolyzer/overlay_back",
+    "side": "gtceu:block/machines/electrolyzer/overlay_side",
+    "front_emissive": "gtceu:block/machines/electrolyzer/overlay_front_emissive",
+    "back_emissive": "gtceu:block/machines/electrolyzer/overlay_back_emissive",
+    "side_emissive": "gtceu:block/machines/electrolyzer/overlay_side_emissive"
+  }
+}

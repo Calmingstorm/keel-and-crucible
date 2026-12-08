@@ -1,5 +1,11 @@
 {
   "values": [
+    "gtceu:antimony",
+    "gtceu:bismuth",
+    "gtceu:gallium",
+    "gtceu:indium",
+    "gtceu:tantalum",
+    "gtceu:zinc",
     "gtceu:carbon",
     "gtceu:cerium",
     "gtceu:lanthanum",
@@ -92,6 +98,7 @@
     "gtceu:bauxite_sludge",
     "gtceu:decalcified_bauxite_sludge",
     "gtceu:rare_earth_sludge_mixture",
-    "gtceu:dichloroethane"
+    "gtceu:dichloroethane",
+    "gtceu:indium_gallium_phosphide"
   ]
 }

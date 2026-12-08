@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.client.model.machine;
 
+import com.gregtechceu.gtceu.api.machine.MachineRecipeStatus;
 import com.gregtechceu.gtceu.common.block.ElectricFurnaceBlock;
 import com.mojang.serialization.MapCodec;
 
@@ -14,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.DynamicBlockStateModel;
 import net.neoforged.neoforge.client.model.block.CustomUnbakedBlockStateModel;
 
@@ -40,10 +42,12 @@ final class MachineBlockStateModel implements DynamicBlockStateModel {
     public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
                              List<BlockStateModelPart> output) {
         boolean isFurnace = state.getBlock() instanceof ElectricFurnaceBlock;
-        Direction front = isFurnace ? state.getValue(ElectricFurnaceBlock.FACING) : Direction.NORTH;
+        Direction front = state.getOptionalValue(BlockStateProperties.HORIZONTAL_FACING).orElse(Direction.NORTH);
         UnbakedMachineModel.Parts parts = byFacing.get(front);
+        boolean active = isFurnace ? ElectricFurnaceBlock.showsWorkingOverlay(level, pos, state) :
+                state.getOptionalValue(MachineRecipeStatus.PROPERTY).orElse(MachineRecipeStatus.IDLE).isActive();
         output.add(parts.casing());
-        output.add(isFurnace && ElectricFurnaceBlock.showsWorkingOverlay(level, pos, state) ? parts.working() : parts.idle());
+        output.add(active ? parts.working() : parts.idle());
     }
 
     // No geometry key: position-dependent output must be re-extracted on a section rebuild.

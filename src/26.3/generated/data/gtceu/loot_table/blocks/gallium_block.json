@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "gtceu:gallium_block"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "gtceu:blocks/gallium_block"
+}
