@@ -41,6 +41,7 @@ public final class PortGameTests {
         FurnaceRecipeGameTests.register(bus, addon);
         MaterialCatalogGameTest.register(bus);
         MaterialFormsGameTest.register(bus);
+        MaterialStorageGameTest.register(bus);
         RegistrateGameTests.register(bus);
         RecipeCodecGameTests.register(bus);
         RecipeReloadGameTests.register(bus);

@@ -19,6 +19,7 @@ public final class ElementMaterials {
     public static MaterialRegistryEntry Astatine;
     public static MaterialRegistryEntry Barium;
     public static MaterialRegistryEntry Berkelium;
+    public static MaterialRegistryEntry Bismuth;
     public static MaterialRegistryEntry Bohrium;
     public static MaterialRegistryEntry Boron;
     public static MaterialRegistryEntry Caesium;
@@ -115,6 +116,12 @@ public final class ElementMaterials {
         Berkelium = REGISTRATE.material("berkelium", builder -> builder
                 .color(0x645A88).iconSet(RADIOACTIVE)
                 .element(GTElements.Bk));
+
+        Bismuth = REGISTRATE.material("bismuth", builder -> builder
+                .ingot(1)
+                .liquid(new FluidBuilder().temperature(545))
+                .color(0x5fdddd).secondaryColor(0x517385).iconSet(METALLIC)
+                .element(GTElements.Bi));
 
         Bohrium = REGISTRATE.material("bohrium", builder -> builder
                 .color(0xde67ff).secondaryColor(0xDC57FF).iconSet(RADIOACTIVE)
