@@ -20,6 +20,8 @@
 26.3:com/gregtechceu/gtceu/common/data/GTRecipeConditions.java
 26.3:com/gregtechceu/gtceu/common/recipe/condition/RainingCondition.java
 26.3:com/gregtechceu/gtceu/GTCEu.java
+com/gregtechceu/gtceu/config/ConfigHolder.java
+com/gregtechceu/gtceu/client/bloom/BloomType.java
 26.3:com/gregtechceu/gtceu/common/CommonProxy.java
 26.3:com/gregtechceu/gtceu/api/registry/GTRegistries.java
 26.3:com/gregtechceu/gtceu/api/registry/registrate/GTRegistrate.java
@@ -81,6 +83,7 @@ com/gregtechceu/gtceu/core/mixins/MappedRegistryAccessor.java
 com/gregtechceu/gtceu/core/mixins/ReloadableRecipeRegistryMixin.java
 com/gregtechceu/gtceu/port/NeoForgePort.java
 com/gregtechceu/gtceu/port/recipe/GTRecipeGeneration.java
+com/gregtechceu/gtceu/port/recipe/GTRecipeLookup.java
 com/gregtechceu/gtceu/port/recipe/GTRecipePack.java
 com/gregtechceu/gtceu/port/recipe/GTRecipeSnapshot.java
 com/gregtechceu/gtceu/port/registrate/RubberWood.java

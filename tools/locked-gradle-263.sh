@@ -4,7 +4,7 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 export JAVA_HOME=${JAVA25_HOME:-/usr/lib/jvm/java-25-openjdk-amd64}
 export PATH="$JAVA_HOME/bin:$PATH"
-exec 9</tmp/kc-jvm.lock2
+exec 9<"${KC_JVM_LOCK:-/tmp/kc-jvm.lock2}"
 flock -w 14400 9
 free -g
 available_kib() { awk '$1 == "MemAvailable:" {print $2; exit}' /proc/meminfo; }
