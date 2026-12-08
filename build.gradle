@@ -8,7 +8,13 @@ version = "${mod_version}-port"
 base.archivesName = "keel-and-crucible-neoforge-${minecraft_version}"
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://repo.repsy.io/mvn/toma/public' } }
+        filter { includeModule 'dev.toma.configuration', 'configuration-neoforge' }
+    }
+}
 
 // The original tree is the migration inventory, not an implicit compiler input.
 def activeJava = providers.fileContents(layout.projectDirectory.file('gradle/26.3-main-java.txt')).asText.get()
@@ -49,13 +55,24 @@ def gameTestDir = layout.buildDirectory.dir('run/gameTest')
 def clientDataOutput = layout.buildDirectory.dir('n09-datagen/client')
 def serverDataOutput = layout.buildDirectory.dir('n09-datagen/server')
 def at = file('src/26.3/resources/META-INF/accesstransformer.cfg')
+def configurationMod = 'dev.toma.configuration:configuration-neoforge:4.1.5+26.3'
+def modularUI = project(':modularui-26.3')
+def standaloneConfig = configurations.detachedConfiguration(dependencies.create(configurationMod))
+standaloneConfig.transitive = false
 
 dependencies {
     implementation project(':registrate-26.3')
     jarJar project(':registrate-26.3')
+    // The published Configuration jar does not include its original MIT notice.
+    implementation configurationMod
+    implementation modularUI
+    jarJar(modularUI)
     compileOnly 'org.projectlombok:lombok:1.18.44'
     annotationProcessor 'org.projectlombok:lombok:1.18.44'
     gameTestImplementation project(':registrate-26.3')
+    gameTestImplementation configurationMod
+    gameTestImplementation modularUI
+    gameTestCompileOnly 'com.ezylang:EvalEx:3.6.0'
     gameTestImplementation sourceSets.main.output
 }
 
@@ -121,6 +138,15 @@ tasks.named('runGameTestServer') {
         dir.mkdirs()
         // Never let a previous invocation stand in for a completed test.
         project.delete(new File(dir, 'gametest.xml'), new File(dir, 'world'))
+        def configDir = new File(dir, 'config')
+        project.delete(new File(configDir, 'gtceu.yaml'), new File(configDir, 'gtceu.yml'))
+        if (selectedTest == 'kc263test:config_legacy') {
+            project.copy {
+                from 'src/gameTest/resources/fixtures/n23/legacy-gtceu.yaml'
+                into configDir
+                rename { 'gtceu.yaml' }
+            }
+        }
     }
 }
 
@@ -135,6 +161,19 @@ tasks.register('verifyRegistrateArtifact', Exec) {
     dependsOn tasks.named('jar')
     inputs.files(artifact, 'tools/verify-263-registrate.py', 'tools/neon_asset_contract.py')
     commandLine 'python3', 'tools/verify-263-registrate.py', artifact.get().asFile
+}
+
+tasks.register('verifyRuntimeLibraries', Exec) {
+    def artifact = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def library = modularUI.layout.buildDirectory.file('libs/modularui-26.3-3.3.1-kc-n23.1.jar')
+    def sources = modularUI.layout.buildDirectory.file('libs/modularui-26.3-3.3.1-kc-n23.1-sources.jar')
+    def configurationJar = providers.provider { standaloneConfig.singleFile }
+    dependsOn tasks.named('jar'), ':modularui-26.3:jar', ':modularui-26.3:sourcesJar'
+    inputs.files(artifact, library, sources, configurationJar, 'tools/verify-263-runtime-libraries.py')
+    doFirst {
+        commandLine 'python3', 'tools/verify-263-runtime-libraries.py', artifact.get().asFile,
+                library.get().asFile, configurationJar.get(), sources.get().asFile
+    }
 }
 
 ['runClientData': clientDataOutput, 'runServerData': serverDataOutput].each { taskName, output ->

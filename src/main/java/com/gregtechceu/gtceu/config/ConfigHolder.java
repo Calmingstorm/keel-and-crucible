@@ -1,10 +1,7 @@
 package com.gregtechceu.gtceu.config;
 
 import com.gregtechceu.gtceu.GTCEu;
-import com.gregtechceu.gtceu.api.GTCEuAPI;
 import com.gregtechceu.gtceu.client.bloom.BloomType;
-
-import net.minecraft.commands.Commands;
 
 import brachy.modularui.screen.RichTooltip;
 import dev.toma.configuration.Configuration;
@@ -26,6 +23,7 @@ public class ConfigHolder {
     public static void init() {
         synchronized (LOCK) {
             if (INSTANCE == null || INTERNAL_INSTANCE == null) {
+                // The 4.x YML shortcut would change the existing config/gtceu.yaml path.
                 INTERNAL_INSTANCE = Configuration.registerConfig(ConfigHolder.class, ConfigFormats.YAML);
                 INSTANCE = INTERNAL_INSTANCE.getConfigInstance();
             }
@@ -606,13 +604,14 @@ public class ConfigHolder {
         public boolean onlyOwnerBreak = false;
         @Configurable
         @Configurable.Comment({ "Minimum op level to bypass the ownership checks", "Default: 2" })
-        @Configurable.Range(min = Commands.LEVEL_ALL, max = Commands.LEVEL_OWNERS)
+        // Keep the on-disk integer. Modern Commands.LEVEL_* are permission checks, not level IDs.
+        @Configurable.Range(min = 0, max = 4)
         @Configurable.Synchronized
-        public int ownerOPBypass = Commands.LEVEL_GAMEMASTERS;
+        public int ownerOPBypass = 2;
 
         /**
          * <strong>Addons mods should not reference this config directly.</strong>
-         * Use {@link GTCEuAPI#isHighTier()} instead.
+         * Use {@code GTCEuAPI.isHighTier()} instead when that API is available.
          */
         @Configurable
         @Configurable.Comment({ "If High Tier (>UV-tier) GT content should be registered.",
@@ -902,7 +901,6 @@ public class ConfigHolder {
                     "UNREAL - Unreal-like Bloom (gaussian blur)",
                     "DISABLED - No bloom",
                     "Default: UNREAL" })
-            // @Configurable.Validator(BloomEventListeners.BloomTypeUpdateCallback.class) // for Configuration 4.x
             public BloomType type = BloomType.UNREAL;
 
             @Configurable
@@ -1012,7 +1010,7 @@ public class ConfigHolder {
             public int animationTime = 100;
             @Configurable
             @Configurable.Comment({ "Default tooltip position around the widget or its panel.",
-                    "Default: VERTICAL" })
+                    "Default: NEXT_TO_MOUSE" })
             public RichTooltip.Pos tooltipPos = RichTooltip.Pos.NEXT_TO_MOUSE;
 
             @Configurable

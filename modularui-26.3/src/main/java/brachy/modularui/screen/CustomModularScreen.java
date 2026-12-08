@@ -1,0 +1,32 @@
+package brachy.modularui.screen;
+
+import brachy.modularui.screen.viewport.ModularGuiContext;
+
+
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * A {@link ModularScreen} which creates its panel via an overridable function for convenience.
+ */
+public abstract class CustomModularScreen extends ModularScreen {
+
+    /**
+     * Creates a new screen with a given owner.
+     *
+     * @param owner owner of this screen (usually a mod id)
+     */
+    public CustomModularScreen(@NotNull String owner) {
+        super(owner);
+    }
+
+    /**
+     * Creates the main panel of this screen. It's called in the super constructor and must return a new panel instance.
+     *
+     * @param context context used to build the panel
+     * @return the created panel
+     */
+    @NotNull
+    @ApiStatus.OverrideOnly
+    public abstract ModularPanel<?> buildUI(ModularGuiContext context);
+}

@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[12,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "modularui"
+version = "${version}"
+displayName = "ModularUI Modern (K&C NeoForge 26.3)"
+authors = "brachy and ModularUI Modern contributors"
+description = "K&C's NeoForge 26.3 port of ModularUI Modern. Not a release."
+displayURL = "https://github.com/GregTechCEu/ModularUI-Modern"
+
+[[mixins]]
+config = "modularui.mixins.json"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.modularui]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.3.0.119,26.4)"
+side = "BOTH"
+
+[[dependencies.modularui]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.3,26.4)"
+side = "BOTH"

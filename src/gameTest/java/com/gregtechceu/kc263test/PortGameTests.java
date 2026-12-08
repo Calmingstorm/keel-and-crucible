@@ -44,8 +44,10 @@ public final class PortGameTests {
         RecipeCodecGameTests.register(bus);
         StrictCraftingGameTests.register(bus);
         RecipeReloadGameTests.register(bus);
+        RecipeLookupGameTests.register(bus);
         PersistenceGameTests.register(bus);
         TransferGameTests.register(bus);
+        ConfigurationGameTests.register(bus);
         bus.addListener(PortGameTests::register);
     }
 
