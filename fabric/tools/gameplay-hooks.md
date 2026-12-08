@@ -1,0 +1,13 @@
+# F12: Fabric gameplay hooks
+
+This slice ports hooks with a binding in the current Fabric build. It does not simulate the NeoForge event bus or register missing tools and machines to make the tests pass.
+
+| Native behavior | Fabric dispatch and verification |
+| --- | --- |
+| Grounded player walking-speed modifier | `Player.tick` HEAD on the server; prime the same transient modifier on Fabric play JOIN. The live test checks precedence, positive and negative modifiers, removal, and same-tick idempotency. No production blocks in this slice belong to those tags yet; the GameTest pack supplies members. |
+| Cutter sneak bypass and pipe use | Narrow the vanilla secondary-use gate only for a laser pipe and only if both hands are empty or cutter-tagged. Both client prediction and server dispatch keep vanilla hand and default-block order. Fabric `UseBlockCallback` can still veto first. The GameTest proves that a veto cannot toggle or damage the tool, an empty offhand cannot repeat use, and a distinct valid offhand action in the same tick is not suppressed. The test pack tags vanilla shears; it does not add a production cutter. |
+| Cutter harvest | The registered laser pipe also accepts the Fabric wire-cutter item tag for harvest. Vanilla's existing approved-break and loot phases, and Fabric's pre/post break callbacks, remain authoritative. The GameTest checks that the veto leaves the actual graph node live, then sees removal and one drop after approval. |
+| `PipeBlock.onNeighborChange` for output changes | Route vanilla comparator-output notifications to the loaded adjacent laser pipe on all six sides, without altering vanilla comparator dispatch. A live routed laser network shows cache invalidation and rebuild for adjacent notifications, including a vertical one, but not for a nonadjacent source. |
+| Relocate mined blocks | Consume the registered `gtceu:relocate_mined_blocks` component on the actual spawn path, after loot generation and before vanilla item-entity spawning. Preview reads cannot insert items. Vetoed breaks and `doTileDrops=false` cannot relocate anything. Any remainder gets vanilla world spawning; the tests cover zero, partial, and full insertion and a tool consumed on its final durability point. Fabric does not simulate NeoForge's pickup event pair. |
+
+F14 still owns world-ID login sync. Existing Fabric block and block-entity methods remain the interaction path for the compressor and its menu. Machine owner/AoE and left-click traits, GT item-use-first handlers, player hazard/equipment hooks, item magnet toss, mob drop relocation, and the native world/cache/task consumers need their real runtime bindings; they are not provided by this slice.

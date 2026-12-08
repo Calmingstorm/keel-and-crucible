@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
+import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.fabricmc.fabric.api.util.TriState;
@@ -59,7 +60,7 @@ final class LaserPipeRendering {
                 }));
     }
 
-    private static final class EmissiveOverlayModel extends ForwardingBakedModel {
+    private static final class EmissiveOverlayModel extends ForwardingBakedModel implements FabricBakedModel {
 
         private final RenderMaterial overlay;
 

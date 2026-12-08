@@ -284,6 +284,45 @@ public final class LaserPipeBlockGameTest implements FabricGameTest, ModInitiali
         }));
     }
 
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void outputNeighborDispatchInvalidatesOnlyAdjacentPipe(GameTestHelper test) {
+        var level = test.getLevel();
+        var pos = test.absolutePos(new BlockPos(0, 2, 0));
+        var right = pos.east();
+        putEndpoint(level, right, Direction.WEST);
+        withManualMode(true, () -> place(test, right, Direction.WEST));
+        var installed = pipe(test, pos);
+
+        test.runAfterDelay(4, () -> {
+            try {
+                var net = installed.getLaserPipeNet();
+                test.assertTrue(net != null && installed.isConnected(Direction.EAST), "Expected a live output route");
+                var warm = net.getNetData(pos, Direction.WEST);
+                test.assertTrue(warm != null && warm == net.getNetData(pos, Direction.WEST),
+                        "The actual F08 walker must cache its route before output notifications");
+
+                level.updateNeighbourForOutputSignal(right.east(), Blocks.COMPARATOR);
+                test.assertTrue(warm == net.getNetData(pos, Direction.WEST),
+                        "Comparator updates two blocks away must not dispatch the pipe extension");
+
+                level.updateNeighbourForOutputSignal(right, Blocks.COMPARATOR);
+                var horizontal = net.getNetData(pos, Direction.WEST);
+                test.assertTrue(horizontal != null && horizontal != warm &&
+                                horizontal == net.getNetData(pos, Direction.WEST),
+                        "Adjacent output signal must invalidate the cached route without a block replacement");
+
+                level.updateNeighbourForOutputSignal(pos.above(), Blocks.COMPARATOR);
+                var vertical = net.getNetData(pos, Direction.WEST);
+                test.assertTrue(vertical != null && vertical != horizontal &&
+                                vertical == net.getNetData(pos, Direction.WEST),
+                        "Vertical output changes must reach the pipe too and allow a fresh route in the same tick");
+            } finally {
+                clear(level, pos, right);
+            }
+            test.succeed();
+        });
+    }
+
     private static CompoundTag saveChunkAndReadPipe(ServerLevel level, BlockPos pipePos) throws IOException {
         // Use a real loaded LevelChunk and a separate vanilla region file. Do not overwrite the live chunk,
         // force unload or deserialize a duplicate into the live POI/light engines.
