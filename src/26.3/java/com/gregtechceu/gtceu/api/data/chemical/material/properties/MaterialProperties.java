@@ -19,7 +19,7 @@ import java.util.Set;
 public class MaterialProperties {
 
     private static final Set<PropertyKey<?>> baseTypes = new HashSet<>(List.of(
-            PropertyKey.DUST, PropertyKey.INGOT, PropertyKey.GEM, PropertyKey.EMPTY));
+            PropertyKey.DUST, PropertyKey.INGOT, PropertyKey.GEM, PropertyKey.FLUID, PropertyKey.EMPTY));
 
     public static void addBaseType(PropertyKey<?> baseTypeKey) {
         baseTypes.add(baseTypeKey);
