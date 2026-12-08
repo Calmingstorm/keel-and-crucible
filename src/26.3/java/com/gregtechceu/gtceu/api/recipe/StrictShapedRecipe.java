@@ -19,7 +19,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 /** Vanilla shaped placement and assembly, but only in the declared orientation. */
 public final class StrictShapedRecipe extends ShapedRecipe {
 
-    private static final MapCodec<ShapedRecipePattern> PATTERN_CODEC = MapCodec.of(
+    static final MapCodec<ShapedRecipePattern> PATTERN_CODEC = MapCodec.of(
             ShapedRecipePattern.MAP_CODEC,
             ShapedRecipePattern.Data.MAP_CODEC.flatMap(data -> {
                 // 26.3's native unpacker indexes the first row after trimming; an all-space

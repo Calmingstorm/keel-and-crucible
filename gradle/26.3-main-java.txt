@@ -106,6 +106,8 @@ com/gregtechceu/gtceu/port/registrate/RubberWoodModels.java
 26.3:com/gregtechceu/gtceu/api/recipe/GTRecipeType.java
 26.3:com/gregtechceu/gtceu/api/recipe/GTRecipeSerializer.java
 26.3:com/gregtechceu/gtceu/api/recipe/StrictShapedRecipe.java
+26.3:com/gregtechceu/gtceu/api/recipe/ShapedFluidContainerRecipe.java
+26.3:com/gregtechceu/gtceu/api/recipe/ingredient/FluidContainerIngredient.java
 26.3:com/gregtechceu/gtceu/common/data/GTBlocks.java
 26.3:com/gregtechceu/gtceu/common/data/GTRecipeSerializers.java
 26.3:com/gregtechceu/gtceu/api/recipe/category/GTRecipeCategory.java
