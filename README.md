@@ -18,6 +18,10 @@ Based on GregTech CEu Modern's `1.20.1` branch at
 - 2026-12-07: `8.0.0-kc.5` releases the fix below and the Forge 1.20.1 line.
 - 2026-12-07: GregTech's generated furnace recipes cover materials that other mods add again. GregTech registers
   an addon material's items under the addon's namespace, and the furnace fix had kept only `gtceu` items.
+- 2026-12-07 (Forge 1.20.1): the terminal's and the programmed circuit's use on a block work in the release jar. The
+  reobfuscation had renamed half of `useOn`'s method family, so `ComponentItem` no longer reached them;
+  `ComponentItem` now hosts its panel through ModularUI's `IUIHolder`, and `tools/check-reobf.py` checks every
+  release jar.
 - 2026-12-07: every change below is carried to Minecraft Forge 1.20.1, on upstream's `1.20.1` branch.
 - 2026-11-24: `8.0.0-kc.4` releases the fix below.
 - 2026-11-24: GregTech's generated recipes are the same on every boot: recycling yields and durations,

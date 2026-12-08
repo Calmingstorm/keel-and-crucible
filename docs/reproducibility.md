@@ -24,6 +24,11 @@ python3 tools/check-release.py build/release/*.jar
 sha256sum build/release/*.jar
 ```
 
+`tools/check-reobf.py build/release/*.jar build/libs/*-dev.jar` then checks that every override in development
+names is still an override in the release jar's production names. AutoRenamingTool, which does the renaming, runs
+on every processor and once renamed half of a method family on a loaded CI runner; CI runs the check after both
+release builds.
+
 The Gradle wrapper verifies the distribution ZIP. ModularUI is resolved from its timestamped Maven coordinate
 (build 25 of `modularui-mc1.20.1`), not whichever binary `3.3.1-SNAPSHOT` currently names, and MixinExtras is
 pinned to 0.5.5 rather than the newest build in its range. Forge embeds the original dependency jars unchanged;

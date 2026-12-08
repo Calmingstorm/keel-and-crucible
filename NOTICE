@@ -56,6 +56,11 @@ differences between the lines are listed in docs/art/forge-1.20.1.md.
 2026-12-07: Restored GregTech's generated furnace recipes for materials that
 other mods add: GregTech registers an addon material's items under the
 addon's namespace, and the kc.2 furnace fix had kept only `gtceu` items.
+2026-12-07 (this line only): Kept IInteractionItem#useOn reachable in the
+reobfuscated jar: ComponentItem hosts its panel through ModularUI's IUIHolder
+instead of being an IInteractionItem, so the terminal's and the programmed
+circuit's use on a block work, and a release check compares every override in
+development and production names.
 2026-12-07: Bumped to 8.0.0-kc.5.
 
 Embedded third-party libraries
