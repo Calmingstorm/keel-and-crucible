@@ -47,6 +47,7 @@ public final class PortGameTests {
         RecipeReloadGameTests.register(bus);
         BoilerFuelProxyGameTest.register(bus);
         BoilerRecipeGameTest.register(bus);
+        RecipeLookupGameTests.register(bus);
         PersistenceGameTests.register(bus);
         TransferGameTests.register(bus);
         bus.addListener(PortGameTests::register);
