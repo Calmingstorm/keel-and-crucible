@@ -20,25 +20,43 @@ import java.util.List;
 
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
-/** The normal dust prefix, the first admitted material form in the 26.3 port. */
+/** The admitted dust forms, with the native prefix metadata. */
 public final class TagPrefix {
-
-    public static final RegistryEntry<TagPrefix, TagPrefix> dust = REGISTRATE.simple("dust", GTRegistries.Keys.TAG_PREFIX,
-            () -> new TagPrefix(GTCEu.id("dust")));
 
     // One material unit, GTValues.M in main.
     private static final long MATERIAL_UNIT = 3_628_800;
-    private static final TagKey<Item> DUSTS = commonItemTag("dusts");
+
+    public static final RegistryEntry<TagPrefix, TagPrefix> dustSmall = registerDust("small_dust", "small_%s_dust",
+            "small_dusts", "Small Pile of %s Dust", MATERIAL_UNIT / 4, "dust_small");
+    public static final RegistryEntry<TagPrefix, TagPrefix> dustTiny = registerDust("tiny_dust", "tiny_%s_dust",
+            "tiny_dusts", "Tiny Pile of %s Dust", MATERIAL_UNIT / 9, "dust_tiny");
+    public static final RegistryEntry<TagPrefix, TagPrefix> dust = registerDust("dust", "%s_dust",
+            "dusts", "%s Dust", MATERIAL_UNIT, "dust");
 
     private final Identifier id;
+    private final String idPattern;
+    private final TagKey<Item> parentTag;
+    private final long materialAmount;
+    private final String materialIconType;
 
-    private TagPrefix(Identifier id) {
+    private TagPrefix(Identifier id, String idPattern, TagKey<Item> parentTag, long materialAmount,
+                      String materialIconType) {
         this.id = id;
+        this.idPattern = idPattern;
+        this.parentTag = parentTag;
+        this.materialAmount = materialAmount;
+        this.materialIconType = materialIconType;
     }
 
-    public static void init() {
-        REGISTRATE.addLang("tag_prefix", dust.getId(), "%s Dust");
+    private static RegistryEntry<TagPrefix, TagPrefix> registerDust(String name, String idPattern, String tagPath,
+                                                                   String lang, long materialAmount, String icon) {
+        Identifier id = GTCEu.id(name);
+        REGISTRATE.addLang("tag_prefix", id, lang);
+        return REGISTRATE.simple(name, GTRegistries.Keys.TAG_PREFIX,
+                () -> new TagPrefix(id, idPattern, commonItemTag(tagPath), materialAmount, icon));
     }
+
+    public static void init() {}
 
     public Identifier id() {
         return id;
@@ -53,7 +71,7 @@ public final class TagPrefix {
     }
 
     public String idPattern() {
-        return "%s_" + id.getPath();
+        return idPattern;
     }
 
     public boolean doGenerateItem() {
@@ -65,7 +83,7 @@ public final class TagPrefix {
     }
 
     public long getMaterialAmount(Material material) {
-        return MATERIAL_UNIT;
+        return materialAmount;
     }
 
     public int maxStackSize() {
@@ -73,7 +91,7 @@ public final class TagPrefix {
     }
 
     public String materialIconType() {
-        return id.getPath();
+        return materialIconType;
     }
 
     public List<TagKey<Item>> getItemTags(Material material) {
@@ -81,15 +99,15 @@ public final class TagPrefix {
     }
 
     public List<TagKey<Item>> getItemParentTags() {
-        return List.of(DUSTS);
+        return List.of(parentTag);
     }
 
     public List<TagKey<Item>> getAllItemTags(Material material) {
-        return List.of(materialTag(material), DUSTS);
+        return List.of(materialTag(material), parentTag);
     }
 
-    private static TagKey<Item> materialTag(Material material) {
-        return commonItemTag(DUSTS.location().getPath() + "/" + material.getName());
+    private TagKey<Item> materialTag(Material material) {
+        return commonItemTag(parentTag.location().getPath() + "/" + material.getName());
     }
 
     private static TagKey<Item> commonItemTag(String path) {
