@@ -3,5 +3,9 @@
   "block.gtceu.lv_electric_furnace": "ǝɔɐuɹnℲ ɔıɹʇɔǝןƎ ɔısɐᗺ",
   "block.gtceu.rubber_planks": "sʞuɐןԀ ɹǝqqnᴚ",
   "block.gtceu.rubber_sign": "ubıS ɹǝqqnᴚ",
-  "block.gtceu.rubber_wall_sign": "ubıS ןןɐM ɹǝqqnᴚ"
+  "block.gtceu.rubber_wall_sign": "ubıS ןןɐM ɹǝqqnᴚ",
+  "item.gtceu.basic_tape": "ǝdɐ⟘",
+  "itemGroup.gtceu.item": "sɯǝʇI nƎƆ⟘⅁",
+  "material.gtceu.sodium": "ɯnıpoS",
+  "tag_prefix.gtceu.dust": "ʇsnᗡ %1$s"
 }

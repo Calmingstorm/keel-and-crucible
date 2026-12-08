@@ -3,5 +3,9 @@
   "block.gtceu.lv_electric_furnace": "Basic Electric Furnace",
   "block.gtceu.rubber_planks": "Rubber Planks",
   "block.gtceu.rubber_sign": "Rubber Sign",
-  "block.gtceu.rubber_wall_sign": "Rubber Wall Sign"
+  "block.gtceu.rubber_wall_sign": "Rubber Wall Sign",
+  "item.gtceu.basic_tape": "Tape",
+  "itemGroup.gtceu.item": "GTCEu Items",
+  "material.gtceu.sodium": "Sodium",
+  "tag_prefix.gtceu.dust": "%s Dust"
 }

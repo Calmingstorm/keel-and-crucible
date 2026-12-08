@@ -11,11 +11,11 @@ uses the real `gtceu` identity, and unported content is not registered.
   `src/main/java` tree or, for entries prefixed with `26.3:`, the replacement
   `src/26.3/java` tree. A Java path can be selected from only one root, so a
   same-name 26.3 port leaves the original source intact and uncompiled.
-  Start with the lowest-dependency vertical slice:
-  loader setup, the `gtceu` identifier helper, one original named Minecraft
-  mixin accessor, and the original ItemCollector access transformer. Each
-  was chosen because it has a 26.3 target and can be tested without importing
-  the unported gameplay graph. There is no stub for `CommonProxy`.
+  GTCEu owns the loader entry point, and the 26.3 CommonProxy starts only the
+  active integration slices. GTRegistration uses the native GT element and
+  icon-set declarations and their real holders. The order hook places the
+  registered GT keys ahead of the untouched 26.3 order. Material-dependent
+  content is still a narrow slice; see below.
 - Only `src/26.3/resources` and the original icon are packaged as runtime
   resources. The former configs, enum extensions, generated data, Parchment,
   injected interfaces, refmap assumptions, optional integrations, and
@@ -46,7 +46,9 @@ the run. The GameTest process uses a disposable world and does not open a
 network listener. The default selection is `kc263test:bootstrap`; pass
 `-PgameTestId=kc263test:<id>` for a different registered test. Verification
 rejects missing, stale, extra and nonpassing cases rather than trusting
-Gradle's exit status alone. CI runs on the internal `server-2` runner only
+Gradle's exit status alone. The bootstrap test also checks the order of the
+actual loader events, native element/icon-set holder binding, and a same-path
+element owned by the separate `kc263test` mod. CI runs on the internal `server-2` runner only
 for pull requests from this repository.
 
 For a cold production-JAR smoke on Linux, install the pinned official
@@ -59,6 +61,22 @@ bash tools/smoke-263-packaged.sh /path/to/server-template build/libs/*-port.jar 
 The harness runs only the packaged mod, not the dev classpath or test mod.
 It creates a fresh world in a loopback-only network namespace, records the
 listener and bootstrap marker, shuts the server down, and removes its world.
+
+## N10a: registry foundation slice
+
+The material registry closes to new entries, verifies the live declarations,
+posts `PostMaterialEvent`, and verifies again before native registry freeze.
+The active material is the original Sodium declaration; its dust is generated
+from the real `dust` prefix. `item_material` stores a namespaced registry key
+on disk and a synchronized registry ID on the wire. The test deliberately adds
+it to a stick to exercise transport; it is not a default component of dust.
+
+The only active GT creative tab is Items, whose native Basic Tape entry supplies
+both the icon and the component item's creative stack. The other tabs and most
+materials and components still require their real catalog dependencies. The
+`kc263test:material_foundation` GameTest covers the distinct addon's material,
+late registration rejection, post-event mutation, both codecs, dust tags and
+creative rebuilds with both permission settings.
 
 ## N02: recipe loading
 

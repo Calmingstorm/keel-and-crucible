@@ -3,7 +3,6 @@ package com.gregtechceu.gtceu.port.registrate;
 import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
 import com.gregtechceu.gtceu.port.NeoForgePort;
 import com.mojang.logging.LogUtils;
-import com.tterrag.registrate.Registrate;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +29,8 @@ import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 
 import java.util.Optional;
 
+import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
+
 /** 26.3 migration slice of GTRegistration, GTBlocks and CommonProxy; no other GT content is initialized. */
 public final class RubberWood {
     private final BlockEntry<Block> planks;
@@ -37,7 +38,7 @@ public final class RubberWood {
     private final BlockEntry<WallSignBlock> wallSign;
 
     private RubberWood(IEventBus bus) {
-        var registrate = Registrate.create(NeoForgePort.MOD_ID);
+        var registrate = REGISTRATE;
         registrate.addRawLang("block.gtceu.lv_electric_furnace", "Basic Electric Furnace");
         var rubberId = NeoForgePort.id("rubber").toString();
         var rubber = WoodType.register(new WoodType(rubberId, BlockSetType.register(new BlockSetType(rubberId))));

@@ -193,7 +193,7 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
 
         Consumer<RegisterEvent> onRegister = this::onRegister;
         Consumer<RegisterEvent> onRegisterLate = this::onRegisterLate;
-        bus.addListener(onRegister);
+        bus.addListener(registerEventPriority(), onRegister);
         bus.addListener(EventPriority.LOWEST, onRegisterLate);
         bus.addListener(this::onBuildCreativeModeTabContents); // Fired multiple times when ever tabs need contents rebuilt (changing op tab perms for example)
 
@@ -210,6 +210,11 @@ public abstract class AbstractRegistrate<S extends AbstractRegistrate<S>> {
         }
 
         return self();
+    }
+
+    /** Allows a subclass to enqueue entries from an earlier listener in the same registry event. */
+    protected EventPriority registerEventPriority() {
+        return EventPriority.NORMAL;
     }
 
     /**
