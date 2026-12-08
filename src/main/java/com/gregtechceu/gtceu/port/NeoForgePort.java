@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.port;
 
+import com.gregtechceu.gtceu.port.persistence.ItemPipeRegistration;
 import com.gregtechceu.gtceu.port.recipe.GTRecipeSnapshot;
 import com.gregtechceu.gtceu.port.registrate.RubberWood;
 import com.mojang.logging.LogUtils;
@@ -19,6 +20,7 @@ public final class NeoForgePort {
 
     public NeoForgePort(IEventBus modBus) {
         RubberWood.register(modBus);
+        ItemPipeRegistration.register(modBus);
         GTRecipeSnapshot.register(NeoForge.EVENT_BUS);
         modBus.addListener(NeoForgePort::setup);
     }

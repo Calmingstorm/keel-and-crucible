@@ -22,6 +22,7 @@ public final class PortGameTests {
     public PortGameTests(IEventBus bus) {
         RegistrateGameTests.register(bus);
         RecipeReloadGameTests.register(bus);
+        PersistenceGameTests.register(bus);
         bus.addListener(PortGameTests::register);
     }
 

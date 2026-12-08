@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "gtceu:block/pipe/pipe_side"},
+  "elements": [{"from": [4, 4, 4], "to": [12, 12, 12], "faces": {
+    "up": {"texture": "#particle"}, "down": {"texture": "#particle"},
+    "north": {"texture": "#particle"}, "south": {"texture": "#particle"},
+    "east": {"texture": "#particle"}, "west": {"texture": "#particle"}
+  }}]
+}
