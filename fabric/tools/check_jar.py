@@ -27,6 +27,8 @@ PROJECTED_CLASS = "com/gregtechceu/gtceu/api/block/property/GTBlockStateProperti
 BASE_ASSETS = {
     "assets/gtceu/lang/zh_cn.json", "assets/gtceu/font/monocraft.json",
     "assets/gtceu/font/include/monocraft.json", "assets/gtceu/font/include/mono_space.json",
+    "assets/gtceu/textures/block/fluids/fluid.potion.png",
+    "assets/gtceu/textures/block/fluids/fluid.potion.png.mcmeta",
 }
 FONT_SHEETS = {f"assets/gtceu/textures/font/{name}.png" for name in ("ascii_mono", "nonlatin_european_mono")}
 FORGE = ("net/neoforged/", "net/minecraftforge/", "cpw/mods/")

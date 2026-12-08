@@ -191,6 +191,131 @@
         }
       ]
     },
+    "src/main/java/com/gregtechceu/gtceu/api/data/chemical/Element.java": {
+      "kind": "java", "loader_imports": [], "output": "java/com/gregtechceu/gtceu/api/data/chemical/Element.java",
+      "source_sha256": "a811de6effa189892c72688f3d652592980f0905dc15c765a989ee285077f460",
+      "rules": [
+        {"id": "f08.element.drop-lombok-import", "match": "import lombok.experimental.Accessors;", "replace": ""},
+        {"id": "f08.element.drop-record-noop", "match": "@Accessors(fluent = true, chain = false)", "replace": ""}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/GTElements.java": {
+      "kind": "java", "loader_imports": [], "output": "java/com/gregtechceu/gtceu/common/data/GTElements.java",
+      "source_sha256": "99c32fae605e1830a6b49f9cbd206cfff61cdfdeb0ca1aacd1544ce6ce476483",
+      "rules": [
+        {"id": "f08.elements.supplier-import", "match": "import com.tterrag.registrate.util.entry.RegistryEntry;", "replace": "import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations.Entry;"},
+        {"id": "f08.elements.factory-import", "match": "import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;", "replace": "import static com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap.element;"},
+        {"id": "f08.elements.supplier-type", "match": "RegistryEntry<Element, Element>", "replace": "Entry<Element, Element>", "count": 134},
+        {"id": "f08.elements.static-declarations", "match": "REGISTRATE.element(", "replace": "element(", "count": 134}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/data/chemical/material/info/MaterialIconSet.java": {
+      "kind": "java", "loader_imports": [], "output": "java/com/gregtechceu/gtceu/api/data/chemical/material/info/MaterialIconSet.java",
+      "source_sha256": "6f093c9b28efe4c0b7a3ec6bcf80c4a226246cd0fc448cce7747d966afba4a67",
+      "rules": [
+        {"id": "f08.icons.factory-import", "match": "import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;", "replace": "import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations.Entry;\n\nimport static com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap.materialIconSet;"},
+        {"id": "f08.icons.supplier-type", "match": "public static final Holder<MaterialIconSet>", "replace": "public static final Entry<MaterialIconSet, MaterialIconSet>", "count": 24},
+        {"id": "f08.icons.static-declarations", "match": "REGISTRATE.materialIconSet(", "replace": "materialIconSet(", "count": 24},
+        {"id": "f08.icons.default-parent", "match": "this(id, MaterialIconSet.DULL);", "replace": "this(id, MaterialIconSet.DULL.holder());"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/GTParticleTypes.java": {
+      "kind": "java", "output": "java/com/gregtechceu/gtceu/common/data/GTParticleTypes.java",
+      "loader_imports": ["net.neoforged.bus.api.IEventBus", "net.neoforged.neoforge.registries.DeferredHolder", "net.neoforged.neoforge.registries.DeferredRegister"],
+      "source_sha256": "b84052fee281ca90220b868c5e6b2b8d817587d4074d99dc64221dbcb96bd20e",
+      "rules": [
+        {"id": "f08.particles.import-plan", "match": "import com.gregtechceu.gtceu.GTCEu;", "replace": "import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations.Entry;\nimport com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;"},
+        {"id": "f08.particles.import-registry", "match": "import net.minecraft.core.registries.Registries;", "replace": "import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;\nimport net.minecraft.core.registries.BuiltInRegistries;"},
+        {"id": "f08.particles.drop-bus", "match": "import net.neoforged.bus.api.IEventBus;", "replace": ""},
+        {"id": "f08.particles.drop-holder", "match": "import net.neoforged.neoforge.registries.DeferredHolder;", "replace": ""},
+        {"id": "f08.particles.drop-register", "match": "import net.neoforged.neoforge.registries.DeferredRegister;", "replace": ""},
+        {"id": "f08.particles.drop-native-plan", "match": "private static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES = DeferredRegister.create(Registries.PARTICLE_TYPE, GTCEu.MOD_ID);", "replace": ""},
+        {"id": "f08.particles.supplier-type", "match": "DeferredHolder<ParticleType<?>,", "replace": "Entry<ParticleType<?>,", "count": 2},
+        {"id": "f08.particles.force-declaration", "match": "public static void init(IEventBus modBus) { PARTICLE_TYPES.register(modBus); }", "replace": "public static void init() {}"},
+        {"id": "f08.particles.static-declarations", "match": "PARTICLE_TYPES.register(", "replace": "FabricRegistryBootstrap.REGISTRATIONS.defer(BuiltInRegistries.PARTICLE_TYPE,", "count": 2},
+        {"id": "f08.particles.simple-factory", "match": "new SimpleParticleType(false)", "replace": "FabricParticleTypes.simple(false)"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/particle/HazardParticleOptions.java": {
+      "kind": "java", "loader_imports": [], "output": "java/com/gregtechceu/gtceu/common/particle/HazardParticleOptions.java",
+      "source_sha256": "2bdbe4d31f0d21f77f697391afe3404b96ae37dc0398ef3ce0067a6c83e04a27", "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/GTValueProviderTypes.java": {
+      "kind": "java", "output": "java/com/gregtechceu/gtceu/common/data/GTValueProviderTypes.java",
+      "loader_imports": ["net.neoforged.bus.api.IEventBus", "net.neoforged.neoforge.registries.DeferredHolder", "net.neoforged.neoforge.registries.DeferredRegister"],
+      "source_sha256": "c37fdaf918b8c5e19477b829f3d2d1e6444107c4507a2dabe2e746da29a7a49a",
+      "rules": [
+        {"id": "f08.providers.import-plan", "match": "import com.gregtechceu.gtceu.GTCEu;", "replace": "import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations.Entry;\nimport com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;"},
+        {"id": "f08.providers.import-registries", "match": "import net.minecraft.core.registries.Registries;", "replace": "import net.minecraft.core.registries.BuiltInRegistries;"},
+        {"id": "f08.providers.drop-bus", "match": "import net.neoforged.bus.api.IEventBus;", "replace": ""},
+        {"id": "f08.providers.drop-holder", "match": "import net.neoforged.neoforge.registries.DeferredHolder;", "replace": ""},
+        {"id": "f08.providers.drop-register", "match": "import net.neoforged.neoforge.registries.DeferredRegister;", "replace": ""},
+        {"id": "f08.providers.drop-int-plan", "match": "public static final DeferredRegister<IntProviderType<?>> INT_PROVIDER_TYPES = DeferredRegister.create(Registries.INT_PROVIDER_TYPE, GTCEu.MOD_ID);", "replace": ""},
+        {"id": "f08.providers.drop-float-plan", "match": "public static final DeferredRegister<FloatProviderType<?>> FLOAT_PROVIDER_TYPES = DeferredRegister.create(Registries.FLOAT_PROVIDER_TYPE, GTCEu.MOD_ID);", "replace": ""},
+        {"id": "f08.providers.supplier-type", "match": "public static final DeferredHolder<", "replace": "public static final Entry<", "count": 4},
+        {"id": "f08.providers.force-declaration", "match": "public static void init(IEventBus bus) { INT_PROVIDER_TYPES.register(bus); FLOAT_PROVIDER_TYPES.register(bus); }", "replace": "public static void init() {}"},
+        {"id": "f08.providers.int-declaration", "match": "INT_PROVIDER_TYPES.register(", "replace": "FabricRegistryBootstrap.REGISTRATIONS.defer(BuiltInRegistries.INT_PROVIDER_TYPE,"},
+        {"id": "f08.providers.float-declarations", "match": "FLOAT_PROVIDER_TYPES.register(", "replace": "FabricRegistryBootstrap.REGISTRATIONS.defer(BuiltInRegistries.FLOAT_PROVIDER_TYPE,", "count": 3}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/valueprovider/AddedFloat.java": {
+      "kind": "java", "loader_imports": [], "output": "java/com/gregtechceu/gtceu/common/valueprovider/AddedFloat.java",
+      "source_sha256": "433fb160775d8c1959a25e44db49e8a24a39e0f72418179742e4cc73cbf0af75", "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/valueprovider/CastedFloat.java": {
+      "kind": "java", "loader_imports": [], "output": "java/com/gregtechceu/gtceu/common/valueprovider/CastedFloat.java",
+      "source_sha256": "719017d46585184ee3580e969e2957537178bcec4902b2e23d5a2985d023f113", "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/valueprovider/FlooredInt.java": {
+      "kind": "java", "loader_imports": [], "output": "java/com/gregtechceu/gtceu/common/valueprovider/FlooredInt.java",
+      "source_sha256": "99047095a6b610802da399bf71b6344d59bba93cb38cedace16b53cf05a1f874", "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/valueprovider/MultipliedFloat.java": {
+      "kind": "java", "loader_imports": [], "output": "java/com/gregtechceu/gtceu/common/valueprovider/MultipliedFloat.java",
+      "source_sha256": "52245244a7acd3d5821222124aa1641ef0dfc7c19cec07030ae9bbca80cfc239", "rules": []
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/item/armor/GTArmorMaterials.java": {
+      "kind": "java", "output": "java/com/gregtechceu/gtceu/common/item/armor/GTArmorMaterials.java",
+      "loader_imports": ["net.neoforged.bus.api.IEventBus", "net.neoforged.neoforge.registries.DeferredHolder", "net.neoforged.neoforge.registries.DeferredRegister"],
+      "source_sha256": "489ce96c35b024d3feeadf20eec434acda671f536fe0dc895558c04840833c06",
+      "rules": [
+        {"id": "f08.armor.import-plan", "match": "import com.gregtechceu.gtceu.GTCEu;", "replace": "import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations.Entry;\nimport com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;"},
+        {"id": "f08.armor.drop-bus", "match": "import net.neoforged.bus.api.IEventBus;", "replace": ""},
+        {"id": "f08.armor.drop-holder", "match": "import net.neoforged.neoforge.registries.DeferredHolder;", "replace": ""},
+        {"id": "f08.armor.drop-register", "match": "import net.neoforged.neoforge.registries.DeferredRegister;", "replace": ""},
+        {"id": "f08.armor.drop-native-plan", "match": "private static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(BuiltInRegistries.ARMOR_MATERIAL, GTCEu.MOD_ID);", "replace": ""},
+        {"id": "f08.armor.supplier-type", "match": "DeferredHolder<ArmorMaterial, ArmorMaterial>", "replace": "Entry<ArmorMaterial, ArmorMaterial>", "count": 7},
+        {"id": "f08.armor.force-declaration", "match": "public static void init(IEventBus modBus) { ARMOR_MATERIALS.register(modBus); }", "replace": "public static void init() {}"},
+        {"id": "f08.armor.static-declarations", "match": "ARMOR_MATERIALS.register(", "replace": "FabricRegistryBootstrap.REGISTRATIONS.defer(BuiltInRegistries.ARMOR_MATERIAL,", "count": 7},
+        {"id": "f08.armor.armor-layer", "match": "GTCEu.id(\"armor\")", "replace": "FabricRegistryBootstrap.id(\"armor\")"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/loot/GTLootConditions.java": {
+      "kind": "java", "output": "java/com/gregtechceu/gtceu/common/data/loot/GTLootConditions.java",
+      "loader_imports": ["net.neoforged.bus.api.IEventBus", "net.neoforged.neoforge.registries.DeferredHolder", "net.neoforged.neoforge.registries.DeferredRegister"],
+      "source_sha256": "7b195554320d66adc2075f830a3acb3d7aa46a414de273b164af7248bb28e96e",
+      "rules": [
+        {"id": "f08.loot.import-plan", "match": "import com.gregtechceu.gtceu.GTCEu;", "replace": "import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations.Entry;\nimport com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;"},
+        {"id": "f08.loot.import-registry", "match": "import net.minecraft.core.registries.Registries;", "replace": "import net.minecraft.core.registries.BuiltInRegistries;"},
+        {"id": "f08.loot.drop-bus", "match": "import net.neoforged.bus.api.IEventBus;", "replace": ""},
+        {"id": "f08.loot.drop-holder", "match": "import net.neoforged.neoforge.registries.DeferredHolder;", "replace": ""},
+        {"id": "f08.loot.drop-register", "match": "import net.neoforged.neoforge.registries.DeferredRegister;", "replace": ""},
+        {"id": "f08.loot.drop-native-plan", "match": "public static final DeferredRegister<LootItemConditionType> LOOT_CONDITION_TYPES = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, GTCEu.MOD_ID);", "replace": ""},
+        {"id": "f08.loot.supplier-type", "match": "DeferredHolder<LootItemConditionType, LootItemConditionType>", "replace": "Entry<LootItemConditionType, LootItemConditionType>"},
+        {"id": "f08.loot.static-declaration", "match": "LOOT_CONDITION_TYPES.register(\"config_value\",", "replace": "FabricRegistryBootstrap.REGISTRATIONS.defer(BuiltInRegistries.LOOT_CONDITION_TYPE, \"config_value\","},
+        {"id": "f08.loot.force-declaration", "match": "public static void init(IEventBus modBus) { LOOT_CONDITION_TYPES.register(modBus); }", "replace": "public static void init() {}"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/loot/condition/GTConfigValueCondition.java": {
+      "kind": "java", "loader_imports": [], "output": "java/com/gregtechceu/gtceu/common/loot/condition/GTConfigValueCondition.java",
+      "source_sha256": "d91eab3dc722e4f06f6798e62dd0984845c06cd7f0072d2244c0c3214057ef8b",
+      "rules": [
+        {"id": "f08.loot.drop-lombok-getter-import", "match": "import lombok.Getter;", "replace": ""},
+        {"id": "f08.loot.drop-lombok-accessors-import", "match": "import lombok.experimental.Accessors;", "replace": ""},
+        {"id": "f08.loot.explicit-accessor", "match": "@Getter private final String configField;", "replace": "private final String configField;\n\n    public String configField() {\n        return configField;\n    }"},
+        {"id": "f08.loot.drop-fluent-annotation", "match": "@Accessors(fluent = true)", "replace": ""}
+      ]
+    },
     "src/main/java/com/gregtechceu/gtceu/client/bloom/BloomType.java": {
       "kind": "java",
       "loader_imports": [],

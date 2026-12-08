@@ -1,0 +1,126 @@
+{
+  "baseline": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
+  "entries": {
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/RecipeCondition.java": {
+      "id": "k10.conditions.RecipeCondition",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/RecipeCondition.java",
+      "owned": "owned/recipe-conditions/RecipeCondition.java",
+      "owned_sha256": "22cd3f3d51f856a2c0718aaf87556e831ee9797e8ca4a8342d6aa364131fab9d",
+      "scope": "Fabric registry dispatch, native reverse flag and world context",
+      "source_sha256": "9f5a8ed04d2caa1e99da7074e394f8dbbdc1faead80a3ab842429a973b55ddce"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/condition/RecipeConditionType.java": {
+      "id": "k10.conditions.RecipeConditionType",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/condition/RecipeConditionType.java",
+      "owned": "owned/recipe-conditions/RecipeConditionType.java",
+      "owned_sha256": "607052cede7c4a1e8483452b2b9e219837d117702b16dd8de42e5b24596683fa",
+      "scope": "Native codec/factory pairing without Lombok",
+      "source_sha256": "b1383f6552415095cc069d7d6a7cf4af219b3c2eeaaa49679a63447e760b4faf"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/GTRecipeConditions.java": {
+      "id": "k10.conditions.GTRecipeConditions",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/common/data/GTRecipeConditions.java",
+      "owned": "owned/recipe-conditions/GTRecipeConditions.java",
+      "owned_sha256": "64578825340cd7b24509a69165743adeeb6ff75b1f6faeb648553e313e77162b",
+      "scope": "Synced dispatch registry with only dependency-closed condition types",
+      "source_sha256": "ab2da9d32cac527c2723e28a961e7847e57747410d217a9fc9ea0c6e0f7649be"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/recipe/condition/AdjacentBlockCondition.java": {
+      "id": "k10.conditions.AdjacentBlockCondition",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/common/recipe/condition/AdjacentBlockCondition.java",
+      "owned": "owned/recipe-conditions/AdjacentBlockCondition.java",
+      "owned_sha256": "d1e9254614ed966efef454fea3e2b64964ee3df4971158b3930a53ccd4ba34b4",
+      "scope": "Fabric native world predicate and codec",
+      "source_sha256": "6059f89f9b48d9b48d82a1484bc033f08afa0070bf768312bea2f3b00694572b"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/recipe/condition/AdjacentFluidCondition.java": {
+      "id": "k10.conditions.AdjacentFluidCondition",
+      "kind": "override",
+      "loader_imports": ["net.neoforged.neoforge.fluids.FluidStack"],
+      "output": "java/com/gregtechceu/gtceu/common/recipe/condition/AdjacentFluidCondition.java",
+      "owned": "owned/recipe-conditions/AdjacentFluidCondition.java",
+      "owned_sha256": "25601cb356eb221e4abac918c4fa2da600350930356c2ef46a6d53509d7bb59c",
+      "scope": "Fabric native world predicate and codec",
+      "source_sha256": "1558701777b0bc5126994767ec02a01b6e729c2c432cb899ffc1377b53e9fb0d"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/recipe/condition/BiomeCondition.java": {
+      "id": "k10.conditions.BiomeCondition",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/common/recipe/condition/BiomeCondition.java",
+      "owned": "owned/recipe-conditions/BiomeCondition.java",
+      "owned_sha256": "276d64ebb7560b4bbd5421d91f6a8c29fb67c9f2e0e851559b0140ccae8f81f8",
+      "scope": "Fabric native world predicate and codec",
+      "source_sha256": "3b5f2546d3471c5fd5cc13e47bf89ea9ed4cb90833715ae9b21c137a8d2a96ff"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/recipe/condition/BiomeTagCondition.java": {
+      "id": "k10.conditions.BiomeTagCondition",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/common/recipe/condition/BiomeTagCondition.java",
+      "owned": "owned/recipe-conditions/BiomeTagCondition.java",
+      "owned_sha256": "2713a3fb1f45a9b860ea4bd931c22a65824b73cc8ad6ea2ee8f3255b5c07ac2c",
+      "scope": "Fabric native world predicate and codec",
+      "source_sha256": "10ec8e86207556301e27a87d428d241011fb07be6cb6f56bdf5083946c73b823"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/recipe/condition/DaytimeCondition.java": {
+      "id": "k10.conditions.DaytimeCondition",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/common/recipe/condition/DaytimeCondition.java",
+      "owned": "owned/recipe-conditions/DaytimeCondition.java",
+      "owned_sha256": "91e4b11069efa1d47687e6e26a8dab5dc37f2dc7706dc0b4eb94cd383fbd0180",
+      "scope": "Fabric native world predicate and codec",
+      "source_sha256": "7443a4dbb41fecdcc9786759838f502406367e60dab31812cab37a09cea5cc19"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/recipe/condition/DimensionCondition.java": {
+      "id": "k10.conditions.DimensionCondition",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/common/recipe/condition/DimensionCondition.java",
+      "owned": "owned/recipe-conditions/DimensionCondition.java",
+      "owned_sha256": "33ce8a9fec1e7d68a1269b3dec375ef1b0a5c3ac317658c7642694125b6438d5",
+      "scope": "Fabric native world predicate and codec",
+      "source_sha256": "5c56a99723a5600c110a35a44c515124651f312ff14f4ffa9109cf9abc1c4691"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/recipe/condition/PositionYCondition.java": {
+      "id": "k10.conditions.PositionYCondition",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/common/recipe/condition/PositionYCondition.java",
+      "owned": "owned/recipe-conditions/PositionYCondition.java",
+      "owned_sha256": "fe223eb88e0c320ad7e577b595701a6e567a6c7fd4fd72ba36bae3355a5b8627",
+      "scope": "Fabric native world predicate and codec",
+      "source_sha256": "f33f1758a6f43f8c7ca79bbfb26250823698b940b7ba45ed97d6a54d0eddd6be"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/recipe/condition/RainingCondition.java": {
+      "id": "k10.conditions.RainingCondition",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/common/recipe/condition/RainingCondition.java",
+      "owned": "owned/recipe-conditions/RainingCondition.java",
+      "owned_sha256": "1554f4e33889d76e85ef5f11b6080d938aa745fa2343671299a2a38eedbfe25f",
+      "scope": "Fabric native world predicate and codec",
+      "source_sha256": "50e3cbd4e3f1728181fbf4f0d58abcd741456f3fa73dba09deee71cf9b8ec767"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/recipe/condition/ThunderCondition.java": {
+      "id": "k10.conditions.ThunderCondition",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/common/recipe/condition/ThunderCondition.java",
+      "owned": "owned/recipe-conditions/ThunderCondition.java",
+      "owned_sha256": "f398342663fdc32a7dc8f04e078399ef56c760baff75d96f86149c24fe12cd26",
+      "scope": "Fabric native world predicate and codec",
+      "source_sha256": "969cbab276cb0a506611708177b36c663db89c753ce48690ad815501a6d9c968"
+    }
+  },
+  "native_commit": "d57b438ce119d802f69c3af4895a7d3d0fb80885"
+}

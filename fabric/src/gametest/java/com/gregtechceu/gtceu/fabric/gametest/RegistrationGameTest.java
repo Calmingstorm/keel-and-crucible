@@ -1,6 +1,16 @@
 package com.gregtechceu.gtceu.fabric.gametest;
 
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
+import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
+import com.gregtechceu.gtceu.common.data.GTElements;
+import com.gregtechceu.gtceu.common.data.GTParticleTypes;
+import com.gregtechceu.gtceu.common.data.GTValueProviderTypes;
+import com.gregtechceu.gtceu.common.data.loot.GTLootConditions;
+import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
+import com.gregtechceu.gtceu.common.particle.HazardParticleOptions;
+
+import com.mojang.serialization.JsonOps;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
@@ -30,6 +40,8 @@ public final class RegistrationGameTest implements FabricGameTest {
                 "Vanilla block holder did not resolve to the deferred block");
         helper.assertTrue(BuiltInRegistries.ITEM.getHolder(itemKey).orElseThrow().value() == item,
                 "Vanilla item holder did not resolve to the deferred item");
+        helper.assertTrue(RegistrationFixtures.BLOCK.holder() == BuiltInRegistries.BLOCK.getHolderOrThrow(blockKey),
+                "Facade did not return the registry's block reference");
         helper.assertTrue(item.getBlock() == block && block.asItem() == item, "Block item was not bound to its block");
         var pos = new BlockPos(0, 1, 0);
         helper.setBlock(pos, block);
@@ -46,6 +58,7 @@ public final class RegistrationGameTest implements FabricGameTest {
             return Items.STICK;
         });
         expect(helper, IllegalStateException.class, "not bound", deferred::get);
+        expect(helper, IllegalStateException.class, "not bound", deferred::holder);
         expect(helper, IllegalArgumentException.class, "Duplicate declaration",
                 () -> plan.defer(BuiltInRegistries.ITEM, "f06_unregistered", () -> Items.STICK));
         plan.defer(BuiltInRegistries.BLOCK, RegistrationFixtures.PATH, () -> Blocks.STONE);
@@ -56,6 +69,40 @@ public final class RegistrationGameTest implements FabricGameTest {
         expect(helper, IllegalStateException.class, "already sealed", RegistrationFixtures.REGISTRATIONS::registerAll);
         expect(helper, IllegalStateException.class, "already sealed", () -> RegistrationFixtures.REGISTRATIONS.defer(
                 BuiltInRegistries.BLOCK, "f06_late_declaration", () -> Blocks.STONE));
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void productionHoldersAndFactories(GameTestHelper helper) {
+        var elements = FabricRegistryBootstrap.ELEMENTS;
+        var icons = FabricRegistryBootstrap.MATERIAL_ICON_SETS;
+        helper.assertTrue(BuiltInRegistries.REGISTRY.get(FabricRegistryBootstrap.ELEMENT.location()) == elements
+                        && BuiltInRegistries.REGISTRY.get(FabricRegistryBootstrap.MATERIAL_ICON_SET.location()) == icons,
+                "Custom registries are not live in the root");
+        helper.assertTrue(elements.getHolderOrThrow(GTElements.D.key()) == GTElements.D.holder(),
+                "Element did not bind its registered reference");
+        var deuterium = GTElements.D.get();
+        helper.assertTrue(deuterium.isIsotope() && deuterium.protons() == 1 && deuterium.neutrons() == 1
+                && deuterium.halfLifeSeconds() == -1 && deuterium.decayTo().equals("H"), "Projected isotope changed");
+        helper.assertTrue(MaterialIconSet.DULL.get().isRootIconset && MaterialIconSet.DULL.get().parentIconset == null,
+                "Dull root gained a parent");
+        helper.assertTrue(MaterialIconSet.METALLIC.get().parentIconset == MaterialIconSet.DULL.holder()
+                        && MaterialIconSet.MAGNETIC.get().parentIconset == MaterialIconSet.METALLIC.holder(),
+                "Dependent icon did not capture its bound parent reference");
+        helper.assertTrue(icons.getId(MaterialIconSet.DULL.get()) < icons.getId(MaterialIconSet.METALLIC.get())
+                        && icons.getId(MaterialIconSet.METALLIC.get()) < icons.getId(MaterialIconSet.MAGNETIC.get()),
+                "Icon factories did not bind in declaration order");
+        helper.assertTrue(GTParticleTypes.HAZARD_PARTICLE.get().codec() == HazardParticleOptions.CODEC,
+                "Hazard particle did not keep its real codec");
+        helper.assertTrue(GTArmorMaterials.GOGGLES.get().layers().getFirst() == GTArmorMaterials.BLANK_LAYERS.getFirst(),
+                "Goggles discarded their native layer");
+        helper.assertTrue(GTValueProviderTypes.ADDED.get().codec() != null, "Added-float codec is missing");
+        var json = new com.google.gson.JsonObject();
+        json.addProperty("condition", "gtceu:config_value");
+        json.addProperty("config_field", "worldgen.addLoot");
+        var condition = net.minecraft.world.level.storage.loot.predicates.LootItemCondition.DIRECT_CODEC
+                .parse(JsonOps.INSTANCE, json).getOrThrow();
+        helper.assertTrue(condition.getType() == GTLootConditions.CONFIG_VALUE.get(), "Loot codec dispatch lost identity");
         helper.succeed();
     }
 

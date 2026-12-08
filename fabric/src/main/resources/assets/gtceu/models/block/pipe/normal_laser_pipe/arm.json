@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#side",
+    "side": "gtceu:block/pipe/pipe_laser_side",
+    "side_overlay": "gtceu:block/pipe/pipe_laser_side_overlay",
+    "end": "gtceu:block/pipe/pipe_laser_in"
+  },
+  "elements": [
+    {
+      "from": [5, 0, 5],
+      "to": [11, 5, 11],
+      "faces": {
+        "down": { "texture": "#end", "cullface": "down", "tintindex": 1 },
+        "north": { "texture": "#side", "tintindex": 0 },
+        "south": { "texture": "#side", "tintindex": 0 },
+        "west": { "texture": "#side", "tintindex": 0 },
+        "east": { "texture": "#side", "tintindex": 0 }
+      }
+    },
+    {
+      "from": [4.968, -0.032, 4.968],
+      "to": [11.032, 5.032, 11.032],
+      "faces": {
+        "north": { "texture": "#side_overlay", "tintindex": 2 },
+        "south": { "texture": "#side_overlay", "tintindex": 2 },
+        "west": { "texture": "#side_overlay", "tintindex": 2 },
+        "east": { "texture": "#side_overlay", "tintindex": 2 }
+      }
+    }
+  ]
+}

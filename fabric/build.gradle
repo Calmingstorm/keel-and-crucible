@@ -74,6 +74,15 @@ loom.runs.named('gameTest') {
     vmArg '-Dmixin.debug.countInjections=true'
     vmArg "-Dfabric-api.gametest.report-file=${gameTestReport.get().asFile}"
     vmArg "-Dkc.f06.configTestRunDir=${file('build/run/gameTest').absolutePath}"
+    // Opt in only for a dedicated evidence run; ordinary GameTests never reload resources.
+    def snapshotDir = providers.gradleProperty('f08SnapshotDir').orNull
+    def tagScope = providers.gradleProperty('f08TagScope').orNull
+    def entryScope = providers.gradleProperty('f08EntryScope').orNull
+    if (snapshotDir != null) {
+        vmArg "-Dkc.f08.snapshotDir=${file(snapshotDir).absolutePath}"
+        vmArg "-Dkc.f08.tagScope=${file(tagScope ?: 'tools/f08-tag-scope.tsv').absolutePath}"
+        vmArg "-Dkc.f08.entryScope=${file(entryScope ?: 'tools/f08-vanilla-registries.tsv').absolutePath}"
+    }
 }
 tasks.named('runGameTest') {
     dependsOn verifyConfiguration
@@ -91,6 +100,116 @@ def projectSource = tasks.register('projectSource', Exec) {
 sourceSets.main.java.srcDir(projectSource.map { projection.get().dir('java') })
 sourceSets.main.resources.srcDir(projectSource.map { projection.get().dir('resources') })
 
+def projectedCasings = layout.buildDirectory.dir('projection-casings')
+def projectCasings = tasks.register('projectCasings', Exec) {
+    outputs.dir projectedCasings
+    outputs.upToDateWhen { false } // Check all native declarations and resource bytes at the pin.
+    commandLine 'python3', 'tools/project_casings.py', '--out', projectedCasings.get().asFile
+}
+sourceSets.main.java.srcDir(projectCasings.map { projectedCasings.get().dir('java') })
+sourceSets.main.resources.srcDir(projectCasings.map { projectedCasings.get().dir('resources') })
+
+def recipeProjection = layout.buildDirectory.dir('generated/f08-recipes')
+def projectRecipes = tasks.register('projectRecipes', Exec) {
+    outputs.dir recipeProjection
+    outputs.upToDateWhen { false } // Keep the native source and owned replacements hash-checked.
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/f08-recipes.json',
+            '--out', recipeProjection.get().asFile
+}
+sourceSets.main.java.srcDir(projectRecipes.map { recipeProjection.get().dir('java') })
+
+def recipeConditionProjection = layout.buildDirectory.dir('generated/k10-recipe-conditions')
+def projectRecipeConditions = tasks.register('projectRecipeConditions', Exec) {
+    outputs.dir recipeConditionProjection
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/k10-recipe-conditions.json',
+            '--out', recipeConditionProjection.get().asFile
+}
+sourceSets.main.java.srcDir(projectRecipeConditions.map { recipeConditionProjection.get().dir('java') })
+
+def projectedStaticJava = layout.buildDirectory.dir('f08-static-java')
+def projectStaticJava = tasks.register('projectStaticJava', Exec) {
+    outputs.dir projectedStaticJava
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/f08-static.json',
+            '--out', projectedStaticJava.get().asFile
+}
+def projectedStaticAssets = layout.buildDirectory.dir('f08-static-assets')
+def projectStaticAssets = tasks.register('projectStaticAssets', Exec) {
+    outputs.dir projectedStaticAssets
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_static_assets.py', '--out', projectedStaticAssets.get().asFile
+}
+sourceSets.main.java.srcDir(projectStaticJava.map { projectedStaticJava.get().dir('java') })
+sourceSets.main.java.srcDir('f08-static/src/main/java')
+sourceSets.main.resources.srcDir(projectStaticAssets.map { projectedStaticAssets.get().dir('resources') })
+sourceSets.client.java.srcDir('f08-static/src/client/java')
+sourceSets.gametest.java.srcDir('f08-static/src/gametest/java')
+
+def projectedDamageTypes = layout.buildDirectory.dir('projection-damage-types')
+def projectDamageTypes = tasks.register('projectDamageTypes', Exec) {
+    outputs.dir projectedDamageTypes
+    outputs.upToDateWhen { false } // Review native HEAD/index/worktree before every projection.
+    commandLine 'python3', 'tools/project_damage_types.py', '--out', projectedDamageTypes.get().asFile
+}
+sourceSets.main.java.srcDir(projectDamageTypes.map { projectedDamageTypes.get().dir('java') })
+sourceSets.main.resources.srcDir(projectDamageTypes.map { projectedDamageTypes.get().dir('resources') })
+
+def projectedComponents = layout.buildDirectory.dir('projection-components')
+def projectComponents = tasks.register('projectComponents', Exec) {
+    outputs.dir projectedComponents
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_components.py', '--out', projectedComponents.get().asFile
+}
+sourceSets.main.java.srcDir(projectComponents.map { projectedComponents.get().dir('java') })
+
+def projectedWorldgen = layout.buildDirectory.dir('projection-worldgen')
+def projectWorldgen = tasks.register('projectWorldgen', Exec) {
+    outputs.dir projectedWorldgen
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/f08-worldgen.json',
+            '--out', projectedWorldgen.get().asFile
+}
+sourceSets.main.java.srcDir(projectWorldgen.map { projectedWorldgen.get().dir('java') })
+
+def projectedWorldgenData = layout.buildDirectory.dir('projection-worldgen-data')
+def projectWorldgenData = tasks.register('projectWorldgenData', Exec) {
+    outputs.dir projectedWorldgenData
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_worldgen_data.py', '--out', projectedWorldgenData.get().asFile
+}
+sourceSets.main.resources.srcDir(projectWorldgenData.map { projectedWorldgenData.get().dir('resources') })
+
+def projectedPipeNet = layout.buildDirectory.dir('projection-pipe-net')
+def projectPipeNet = tasks.register('projectPipeNet', Exec) {
+    outputs.dir projectedPipeNet
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/f08-pipe-net.json',
+            '--out', projectedPipeNet.get().asFile
+}
+sourceSets.main.java.srcDir(projectPipeNet.map { projectedPipeNet.get().dir('java') })
+
+def projectedMaterials = layout.buildDirectory.dir('projection-materials')
+def projectMaterials = tasks.register('projectMaterials', Exec) {
+    outputs.dir projectedMaterials
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_materials.py', '--out', projectedMaterials.get().asFile
+}
+sourceSets.main.java.srcDir(projectMaterials.map { projectedMaterials.get().dir('java') })
+sourceSets.main.resources.srcDir(projectMaterials.map { projectedMaterials.get().dir('resources') })
+
+def projectedTags = layout.buildDirectory.dir('generated/f08-tags')
+def projectTags = tasks.register('projectTags', Exec) {
+    outputs.dir projectedTags
+    outputs.upToDateWhen { false } // Recheck native resource inventory and the guarded input bytes.
+    doFirst { delete projectedTags.get().asFile }
+    commandLine 'python3', 'tools/project_tags.py', 'project', '--repo', '..', '--profile', 'tools/f08-tags.json',
+            '--registries', 'tools/f08-vanilla-registries.tsv', '--tag-index', 'tools/f08-external-tags.tsv',
+            '--additional-entries', 'tools/f08-potion-registries.tsv',
+            '--out', projectedTags.get().asFile
+}
+sourceSets.main.resources.srcDir(projectTags.map { projectedTags.get() })
+
 tasks.named('processResources') {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand(version: project.version) }
@@ -102,7 +221,14 @@ tasks.named('processResources') {
                 'assets/gtceu/textures/font/nonlatin_european_mono.png',
                 'assets/gtceu/font/monocraft.json',
                 'assets/gtceu/font/include/monocraft.json',
-                'assets/gtceu/font/include/mono_space.json'
+                'assets/gtceu/font/include/mono_space.json',
+                'assets/gtceu/textures/block/pipe/pipe_laser_in.png',
+                'assets/gtceu/textures/block/pipe/pipe_laser_side.png',
+                'assets/gtceu/textures/block/pipe/pipe_laser_side_overlay.png',
+                'assets/gtceu/textures/block/pipe/pipe_laser_side_overlay_emissive.png'
+    }
+    from('../src/generated/resources') {
+        include 'data/gtceu/loot_table/blocks/normal_laser_pipe.json'
     }
 }
 

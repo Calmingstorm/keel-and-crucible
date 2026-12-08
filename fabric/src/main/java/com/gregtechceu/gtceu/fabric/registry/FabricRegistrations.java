@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.fabric.registry;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -63,6 +64,7 @@ public final class FabricRegistrations {
         private final ResourceKey<T> key;
         private Supplier<? extends S> factory;
         private S value;
+        private Holder.Reference<T> holder;
 
         private Entry(Registry<T> registry, ResourceKey<T> key, Supplier<? extends S> factory) {
             this.registry = registry;
@@ -82,10 +84,24 @@ public final class FabricRegistrations {
             return value;
         }
 
+        /** The registry's own reference, not a direct holder that would lose tags or codec identity. */
+        public Holder.Reference<T> holder() {
+            if (holder == null) {
+                throw new IllegalStateException("Registry entry is not bound: " + key);
+            }
+            return holder;
+        }
+
         private void register() {
             try {
                 S created = Objects.requireNonNull(factory.get(), "registration factory returned null");
-                value = Registry.register(registry, key, created);
+                var reference = Registry.registerForHolder(registry, key, created);
+                // Fabric API binds the value before Registry.registerForHolder returns, even before freeze.
+                if (!reference.isBound() || reference.value() != created || !reference.is(key)) {
+                    throw new IllegalStateException("Registry returned an unbound or mismatched reference: " + key);
+                }
+                holder = reference;
+                value = created;
                 factory = null;
             } catch (RuntimeException exception) {
                 throw new IllegalStateException("Could not register " + key, exception);
