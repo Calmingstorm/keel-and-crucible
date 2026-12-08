@@ -112,6 +112,13 @@ tasks.named('processResources') {
         include 'assets/gtceu/textures/block/machines/electrolyzer/overlay_*.png*'
         include 'assets/gtceu/sounds/electrolyzer.ogg'
     }
+    from('src/main/resources') {
+        include 'assets/gtceu/textures/item/lv_sodium_battery.png'
+        include 'assets/gtceu/textures/item/lv_sodium_battery/*.png'
+    }
+    from('src/generated/resources') {
+        include 'assets/gtceu/models/item/lv_sodium_battery/*.json'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

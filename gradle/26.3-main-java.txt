@@ -42,6 +42,7 @@
 26.3:com/gregtechceu/gtceu/api/data/tag/TagPrefix.java
 26.3:com/gregtechceu/gtceu/api/item/TagPrefixItem.java
 26.3:com/gregtechceu/gtceu/client/model/MaterialFluidModels.java
+26.3:com/gregtechceu/gtceu/client/model/runtimegen/LvSodiumBatteryModelGenerator.java
 26.3:com/gregtechceu/gtceu/client/model/runtimegen/TagPrefixItemModelGenerator.java
 26.3:com/gregtechceu/gtceu/common/data/GTCreativeModeTabs.java
 26.3:com/gregtechceu/gtceu/common/data/GTItems.java
@@ -52,6 +53,7 @@
 26.3:com/gregtechceu/gtceu/api/fluids/FluidBuilder.java
 26.3:com/gregtechceu/gtceu/api/fluids/FluidState.java
 26.3:com/gregtechceu/gtceu/common/item/GTBucketItem.java
+26.3:com/gregtechceu/gtceu/common/item/LvSodiumBatteryItem.java
 26.3:com/gregtechceu/gtceu/common/data/materials/ElementMaterials.java
 26.3:com/gregtechceu/gtceu/common/data/materials/SimpleCompoundFluids.java
 26.3:com/gregtechceu/gtceu/api/data/chemical/material/registry/MaterialRegistry.java
@@ -73,6 +75,7 @@ com/gregtechceu/gtceu/api/item/IComponentItem.java
 com/gregtechceu/gtceu/api/item/component/IItemComponent.java
 com/gregtechceu/gtceu/api/item/component/IComponentCapability.java
 com/gregtechceu/gtceu/api/item/component/ISubItemHandler.java
+com/gregtechceu/gtceu/api/item/datacomponents/SimpleEnergyContent.java
 com/gregtechceu/gtceu/common/registry/GTRegistration.java
 com/gregtechceu/gtceu/core/mixins/BlockStateAccessor.java
 com/gregtechceu/gtceu/core/mixins/MappedRegistryAccessor.java
