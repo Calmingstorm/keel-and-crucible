@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.fabric.registry;
 
 import com.gregtechceu.gtceu.api.data.chemical.Element;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
+import com.gregtechceu.gtceu.common.data.GTCasingBlocks;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTParticleTypes;
 import com.gregtechceu.gtceu.common.data.GTValueProviderTypes;
@@ -34,6 +35,7 @@ public final class FabricRegistryBootstrap {
         // Force declaration before sealing. Later content must declare in dependency order here.
         GTElements.init();
         MaterialIconSet.init();
+        GTCasingBlocks.init();
         GTArmorMaterials.init();
         GTParticleTypes.init();
         GTValueProviderTypes.init();

@@ -100,6 +100,15 @@ def projectSource = tasks.register('projectSource', Exec) {
 sourceSets.main.java.srcDir(projectSource.map { projection.get().dir('java') })
 sourceSets.main.resources.srcDir(projectSource.map { projection.get().dir('resources') })
 
+def projectedCasings = layout.buildDirectory.dir('projection-casings')
+def projectCasings = tasks.register('projectCasings', Exec) {
+    outputs.dir projectedCasings
+    outputs.upToDateWhen { false } // Check all native declarations and resource bytes at the pin.
+    commandLine 'python3', 'tools/project_casings.py', '--out', projectedCasings.get().asFile
+}
+sourceSets.main.java.srcDir(projectCasings.map { projectedCasings.get().dir('java') })
+sourceSets.main.resources.srcDir(projectCasings.map { projectedCasings.get().dir('resources') })
+
 def projectedTags = layout.buildDirectory.dir('generated/f08-tags')
 def projectTags = tasks.register('projectTags', Exec) {
     outputs.dir projectedTags

@@ -11,6 +11,7 @@
     ],
     "fabric-gametest": [
       "com.gregtechceu.gtceu.fabric.gametest.BootstrapGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.CasingRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.ConfigurationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.ScopedTagGameTest"
