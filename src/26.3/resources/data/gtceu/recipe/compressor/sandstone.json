@@ -1,0 +1,19 @@
+{
+  "type": "gtceu:compressor",
+  "duration": 300,
+  "inputs": {
+    "gtceu:item": [
+      { "content": { "ingredient": "minecraft:sand", "count": 4 } }
+    ]
+  },
+  "outputs": {
+    "gtceu:item": [
+      { "content": { "ingredient": "minecraft:sandstone", "count": 1 } }
+    ]
+  },
+  "tickInputs": {
+    "gtceu:eu": [
+      { "content": 2 }
+    ]
+  }
+}

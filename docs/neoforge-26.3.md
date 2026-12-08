@@ -145,6 +145,12 @@ corroboration for phase, bucket and tag behavior, not a parity target. Other
 fluid phases and custom declarations, storage blocks, material recipes and
 additional creative tabs remain out of scope.
 
+## N11: machine recipe codecs
+
+`kc263test:recipe_codecs` verifies the first native GT machine recipe types,
+their registered serializers and recipe payloads. See [the N11 codec notes](neoforge-26.3-recipe-codecs.md)
+for the exact datapack rows, transport boundaries, and test scope.
+
 ## N02: recipe loading
 
 `kc263test:recipe_reload` exercises the pre-freeze recipe registry and the
