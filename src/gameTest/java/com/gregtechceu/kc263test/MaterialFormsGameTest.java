@@ -3,19 +3,26 @@ package com.gregtechceu.kc263test;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.fluids.GTFluid;
+import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTElements;
+import com.gregtechceu.gtceu.common.block.MaterialFluidBlock;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
@@ -89,6 +96,7 @@ final class MaterialFormsGameTest {
         test.assertTrue(sourceHolder.is(Tags.Fluids.GASEOUS) && !flowingHolder.is(Tags.Fluids.GASEOUS),
                 "c:gaseous must have the Neon source but not its flowing variant");
         verifyBatch(test);
+        verifyCreosote(test);
         test.succeed();
     }
 
@@ -117,7 +125,8 @@ final class MaterialFormsGameTest {
                     && s.getSource() == s && s.getFlowing() == m && m.getSource() == s && m.getFlowing() == m
                     && s.getFluidType() == type && m.getFluidType() == type
                     && s.defaultFluidState().isSource() && !m.defaultFluidState().isSource()
-                    && s.defaultFluidState().createLegacyBlock().isAir() && m.defaultFluidState().createLegacyBlock().isAir()
+                    && s.defaultFluidState().createLegacyBlock().isAir() == !property.settings().hasFluidBlock()
+                    && m.defaultFluidState().createLegacyBlock().isAir() == !property.settings().hasFluidBlock()
                     && s.getBucket() == bucket && m.getBucket() == bucket && type.getDensity() == (gas ? -100 : 1000),
                     "wrong family, phase, type, placement or bucket for " + id);
             var contained = FluidUtil.getFirstStackContained(new ItemStack(bucket));
@@ -149,6 +158,35 @@ final class MaterialFormsGameTest {
         GTCEu.LOGGER.info("KC263_FLUID_BATCH gas={} liquid={} variants={} types={} buckets={}", gases.size(),
                 types.size() - gases.size(), variants.size(), types.size(), buckets.size());
         GTCEu.LOGGER.info("KC263_FLUID_BATCH_IDS sources={} gases={}", types, gases);
+    }
+
+    private static void verifyCreosote(GameTestHelper test) {
+        var id = GTCEu.id("creosote");
+        var material = GTRegistries.MATERIALS.get(id).orElseThrow().value();
+        var source = (GTFluid) material.getFluid();
+        var flowing = (GTFluid) source.getFlowing();
+        var block = BuiltInRegistries.BLOCK.getValue(id);
+        var bucket = (GTBucketItem) source.getBucket();
+        var type = source.getFluidType();
+        var fuel = bucket.getDefaultInstance().get(DataComponents.COOKING_FUEL);
+        test.assertTrue(material.getMaterialRGB() == 0x804000 && source.getState() == FluidState.LIQUID
+                && flowing.getState() == FluidState.LIQUID && source.getBurnTime() == 6400 && flowing.getBurnTime() == 6400
+                && type.getViscosity() == 2000 && type.getTemperature() == 293 && type.getLightLevel() == 0
+                && source.getTickDelay(test.getLevel()) == 5
+                && fuel != null && fuel.burnTime().equals(new ResolvableInt.Constant(6400)), "pinned Creosote fluid/fuel properties");
+        test.assertTrue(block instanceof MaterialFluidBlock && block.asItem() == Items.AIR
+                && block.getDescriptionId().equals(material.getUnlocalizedName()) && block.getName().equals(type.getDescription())
+                && source.defaultFluidState().createLegacyBlock().is(block)
+                && flowing.defaultFluidState().createLegacyBlock().is(block)
+                && flowing.defaultFluidState().createLegacyBlock().getFluidState().getType() == flowing,
+                "Creosote must have a real liquid block shared by both forms");
+        var pos = new net.minecraft.core.BlockPos(2, 2, 2);
+        test.setBlock(pos.below(), Blocks.STONE);
+        test.assertTrue(bucket.emptyContents(null, test.getLevel(), test.absolutePos(pos), null, bucket.getDefaultInstance()),
+                "Creosote bucket could not place its fluid");
+        test.assertTrue(test.getBlockState(pos).is(block) && test.getBlockState(pos).getFluidState().getType() == source
+                && test.getBlockState(pos).getMapColor(test.getLevel(), test.absolutePos(pos)) == MapColor.TERRACOTTA_ORANGE,
+                "Creosote did not place its source block with the pinned map color");
     }
 
     private static TreeSet<Identifier> gtIds(net.minecraft.core.Registry<?> registry) {

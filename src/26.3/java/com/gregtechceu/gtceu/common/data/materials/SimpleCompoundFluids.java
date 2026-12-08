@@ -48,6 +48,7 @@ public final class SimpleCompoundFluids {
     public static MaterialRegistryEntry Biomass;
     public static MaterialRegistryEntry BioDiesel;
     public static MaterialRegistryEntry FermentedBiomass;
+    public static MaterialRegistryEntry Creosote;
     public static MaterialRegistryEntry Diesel;
     public static MaterialRegistryEntry RocketFuel;
     public static MaterialRegistryEntry Glue;
@@ -290,6 +291,10 @@ public final class SimpleCompoundFluids {
 
         RocketFuel = REGISTRATE.material("rocket_fuel", builder -> builder
                 .fluid().flags(FLAMMABLE, EXPLOSIVE).color(0xBDB78C));
+
+        Creosote = REGISTRATE.material("creosote", builder -> builder
+                .liquid(new FluidBuilder().block().customStill().burnTime(6400)).color(0x804000)
+                .flags(STICKY));
 
         Glue = REGISTRATE.material("glue", builder -> builder
                 .liquid(new FluidBuilder().customStill()).flags(STICKY));

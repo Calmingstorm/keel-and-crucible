@@ -97,7 +97,7 @@ def check_assets(jar):
         "block/planks": {"gtceu:rubber_planks"},
         "block/standing_signs": {"gtceu:rubber_sign"},
         "block/wall_signs": {"gtceu:rubber_wall_sign"},
-        "block/mineable/axe": {"gtceu:rubber_planks", "gtceu:rubber_sign", "gtceu:rubber_wall_sign"},
+        "block/mineable/axe": {"gtceu:rubber_planks", "gtceu:rubber_sign", "gtceu:rubber_wall_sign", "gtceu:treated_wood_planks"},
         "item/planks": {"gtceu:rubber_planks"},
         "item/signs": {"gtceu:rubber_sign"},
     }.items():
@@ -108,9 +108,58 @@ def check_assets(jar):
             and lang.get("block.gtceu.rubber_planks") == "Rubber Planks"
             and lang.get("block.gtceu.rubber_wall_sign") == "Rubber Wall Sign", "missing generated translations")
     check_material_dust_assets(jar, root, lang)
+    check_strict_crafting(jar, root, lang)
+    check_fluid_crafting(jar, root, lang)
     check_neon_client(jar.read, set(jar.namelist()))
     check_neon_server(jar.read)
     check_neon_packaged_texture(jar.read)
+
+
+def check_strict_crafting(jar, root, lang):
+    recipe = document(jar, "data/gtceu/recipe/shaped/warning_sign_bio_hazard.json")
+    require(recipe == {"type": "gtceu:crafting_shaped_strict", "show_notification": False,
+                       "pattern": [" Y ", " MB", "   "],
+                       "key": {"Y": "#c:dyes/yellow", "M": "gtceu:solid_machine_casing", "B": "#c:dyes/black"},
+                       "result": {"id": "gtceu:bio_hazard_sign_block"}}, "wrong native strict recipe resource")
+    for block_id, name, texture in (
+        ("solid_machine_casing", "Solid Machine Casing", "solid/machine_casing_solid_steel"),
+        ("bio_hazard_sign_block", "Bio Hazard Sign Block", "signs/machine_casing_biohazard"),
+    ):
+        model = f"gtceu:block/{block_id}"
+        texture = f"block/casings/{texture}"
+        require(document(jar, f"{root}/blockstates/{block_id}.json")["variants"][""]["model"] == model
+                and document(jar, f"{root}/items/{block_id}.json")["model"]["model"] == model
+                and document(jar, f"{root}/models/block/{block_id}.json")["textures"]["all"] == f"gtceu:{texture}"
+                and jar.read(f"{root}/textures/{texture}.png").startswith(b"\x89PNG\r\n\x1a\n"),
+                f"broken model or texture for {block_id}")
+        require(lang.get(f"block.gtceu.{block_id}") == name, f"missing casing translation for {block_id}")
+        loot = document(jar, f"data/gtceu/loot_table/blocks/{block_id}.json")
+        drops = {entry.get("name") for pool in loot["pools"] for entry in pool["entries"]}
+        require(drops == {f"gtceu:{block_id}"}, f"wrong self-drop for {block_id}")
+
+
+def check_fluid_crafting(jar, root, lang):
+    block = "treated_wood_planks"
+    model = f"gtceu:block/{block}"
+    require(document(jar, f"data/gtceu/recipe/shaped/{block}.json") == {
+        "type": "gtceu:crafting_shaped_fluid_container", "show_notification": False,
+        "pattern": ["PPP", "PBP", "PPP"],
+        "key": {"P": "#minecraft:planks", "B": {"neoforge:ingredient_type": "gtceu:fluid_container",
+                                               "fluid": {"ingredient": "#c:creosote", "amount": 1000}}},
+        "result": {"id": f"gtceu:{block}", "count": 8},
+    }, "wrong native treated wood recipe")
+    require(document(jar, f"{root}/blockstates/{block}.json")["variants"][""]["model"] == model
+            and document(jar, f"{root}/items/{block}.json")["model"]["model"] == model
+            and document(jar, f"{root}/models/block/{block}.json")["textures"]["all"] == model
+            and hashlib.sha256(jar.read(f"{root}/textures/block/{block}.png")).hexdigest() ==
+            "841fb616bad9602815bb439af8a85d5e371d5f02756305076c3bd5edb9082d7c"
+            and lang.get(f"block.gtceu.{block}") == "Treated Wood Planks", "incorrect treated plank assets")
+    for kind in ("block", "item"):
+        require(document(jar, f"data/c/tags/{kind}/treated_wood.json")["values"] == [f"gtceu:{block}"],
+                f"incorrect treated wood {kind} tag")
+    loot = document(jar, f"data/gtceu/loot_table/blocks/{block}.json")
+    require({entry.get("name") for pool in loot["pools"] for entry in pool["entries"]} == {f"gtceu:{block}"},
+            "incorrect treated planks self-drop")
 
 
 def check_material_dust_assets(jar, root, lang):

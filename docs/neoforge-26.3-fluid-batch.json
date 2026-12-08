@@ -1,6 +1,6 @@
 {
   "pinned_main": "35b1af9b5a93baf8b7f2beecd681721cafab24d0",
-  "admitted_phases": {"GAS": 39, "LIQUID": 93},
+  "admitted_phases": {"GAS": 39, "LIQUID": 94},
   "texture_sha256": {
     "assets/gtceu/textures/block/fluids/fluid.biomass.png": "17b72dbea4ad4fc3c9cf50a7ad4fac08a2bee484ee2493c73fd17fd98880ac55",
     "assets/gtceu/textures/block/fluids/fluid.biomass.png.mcmeta": "20c309d9ff4175bf0f04b4c57efbd58fa1915f1c69907abd3bd91d6d01b70138",
@@ -8,6 +8,8 @@
     "assets/gtceu/textures/block/fluids/fluid.cetane_boosted_diesel.png.mcmeta": "20c309d9ff4175bf0f04b4c57efbd58fa1915f1c69907abd3bd91d6d01b70138",
     "assets/gtceu/textures/block/fluids/fluid.chlorine.png": "a264ce77cccba1666560336d06cabe24d28b49c957fa777cce233c74382910a2",
     "assets/gtceu/textures/block/fluids/fluid.chlorine.png.mcmeta": "20c309d9ff4175bf0f04b4c57efbd58fa1915f1c69907abd3bd91d6d01b70138",
+    "assets/gtceu/textures/block/fluids/fluid.creosote.png": "313a0fee280b767cc07bdb6fe303a49bbeffba25a1e342d89f9e9f2155f5c210",
+    "assets/gtceu/textures/block/fluids/fluid.creosote.png.mcmeta": "20c309d9ff4175bf0f04b4c57efbd58fa1915f1c69907abd3bd91d6d01b70138",
     "assets/gtceu/textures/block/fluids/fluid.deuterium.png": "677261e506eb6ae2c903445bacd856a5dd19d6f0a23d86387f9964daf4ebd320",
     "assets/gtceu/textures/block/fluids/fluid.deuterium.png.mcmeta": "e9b8025fde1b09b0a4d2a38427b04f98f28a593045be6d177eb2b29164c872b0",
     "assets/gtceu/textures/block/fluids/fluid.diesel.png": "62c4bce8dd67035fe254b22bd0457f41bd65c8193cd048f1ed224d3cde11d46b",
@@ -357,7 +359,7 @@
     {"id": "coal_tar", "source": "UnknownCompositionMaterials.java:318", "phase": "LIQUID", "port": "SimpleCompoundFluids.java", "sha256": "2b4cc703933cddf0a3086360078a9a699f720925e52d2b005b6b2858f6a7bf2b", "dust": false, "custom_still": false},
     {"id": "construction_foam", "source": "UnknownCompositionMaterials.java:78", "phase": "LIQUID", "port": "SimpleCompoundFluids.java", "sha256": "a4ac2617b183e47d6871c9d1b3d0236cfc53907bda35d312a1c0be000fd8a415", "dust": false, "custom_still": false},
     {"id": "cracked_bauxite_slurry", "source": "UnknownCompositionMaterials.java:545", "phase": "LIQUID", "port": "SimpleCompoundFluids.java", "sha256": "6b858cb34ca957dfc7978dc04be272ef91fef12b81a72ae8b521bb1df036fce8", "dust": false, "custom_still": false},
-    {"id": "creosote", "source": "UnknownCompositionMaterials.java:47", "phase": "LIQUID", "excluded": ["fluid_block", "other_builder_behavior"]},
+    {"id": "creosote", "source": "UnknownCompositionMaterials.java:47", "phase": "LIQUID", "port": "SimpleCompoundFluids.java", "sha256": "f1a3f9812f2c8fa00c01eab80a79bec1085119d7e72bb072a5861599e686a5ef", "dust": false, "custom_still": true, "fluid_block": true},
     {"id": "cyan_dye", "source": "UnknownCompositionMaterials.java:455", "phase": "LIQUID", "port": "SimpleCompoundFluids.java", "sha256": "1a286708959fb39c8bc1dc1735072130e4326f3120097828ea2315468d79ce11", "dust": false, "custom_still": false},
     {"id": "decalcified_bauxite_sludge", "source": "UnknownCompositionMaterials.java:553", "phase": "LIQUID", "port": "SimpleCompoundFluids.java", "sha256": "2c58545ad0f3fcbfe23e214d6f197fabe7725ce22315dd38b69657c44b928b91", "dust": false, "custom_still": false},
     {"id": "diesel", "source": "UnknownCompositionMaterials.java:51", "phase": "LIQUID", "port": "SimpleCompoundFluids.java", "sha256": "bc2eece1043a11390117a36c1655196ff6e3f90bc3334b2ae783811540ffa35b", "dust": false, "custom_still": true},

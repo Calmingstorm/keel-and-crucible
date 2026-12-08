@@ -60,8 +60,13 @@ def verify(jar, log):
             "textures": {"base": "minecraft:item/bucket", "fluid": "neoforge:item/mask/bucket_fluid_drip"},
         }, f"wrong model for {id} bucket")
         require(all(lang.get(f"material.gtceu.{id}") for lang in langs), f"missing translation for {id}")
-        require(not ({f"assets/gtceu/blockstates/{id}.json", f"assets/gtceu/blockstates/flowing_{id}.json"} & names),
-                f"non-placeable {id} has a blockstate")
+        blockstate = f"assets/gtceu/blockstates/{id}.json"
+        require((blockstate in names) == row.get("fluid_block", False)
+                and f"assets/gtceu/blockstates/flowing_{id}.json" not in names, f"wrong blockstate scope for {id}")
+        if row.get("fluid_block", False):
+            require(json.loads(jar.read(f"assets/gtceu/models/block/{id}.json")) == {
+                "textures": {"particle": f"gtceu:block/fluids/fluid.{id}"}
+            }, f"wrong fluid block particle for {id}")
         if row["dust"]:
             for prefix, item in (("dusts", f"{id}_dust"), ("small_dusts", f"small_{id}_dust"),
                                  ("tiny_dusts", f"tiny_{id}_dust")):

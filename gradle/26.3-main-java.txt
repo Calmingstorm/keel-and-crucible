@@ -49,6 +49,7 @@
 26.3:com/gregtechceu/gtceu/api/item/component/IInteractionItem.java
 26.3:com/gregtechceu/gtceu/common/data/GTMaterialItems.java
 26.3:com/gregtechceu/gtceu/common/data/GTMaterialFluids.java
+26.3:com/gregtechceu/gtceu/common/block/MaterialFluidBlock.java
 26.3:com/gregtechceu/gtceu/api/fluids/FluidBuilder.java
 26.3:com/gregtechceu/gtceu/api/fluids/FluidState.java
 26.3:com/gregtechceu/gtceu/common/item/GTBucketItem.java
@@ -105,6 +106,11 @@ com/gregtechceu/gtceu/port/registrate/RubberWoodModels.java
 26.3:com/gregtechceu/gtceu/api/recipe/GTRecipe.java
 26.3:com/gregtechceu/gtceu/api/recipe/GTRecipeType.java
 26.3:com/gregtechceu/gtceu/api/recipe/GTRecipeSerializer.java
+26.3:com/gregtechceu/gtceu/api/recipe/StrictShapedRecipe.java
+26.3:com/gregtechceu/gtceu/api/recipe/ShapedFluidContainerRecipe.java
+26.3:com/gregtechceu/gtceu/api/recipe/ingredient/FluidContainerIngredient.java
+26.3:com/gregtechceu/gtceu/common/data/GTBlocks.java
+26.3:com/gregtechceu/gtceu/common/data/GTRecipeSerializers.java
 26.3:com/gregtechceu/gtceu/api/recipe/category/GTRecipeCategory.java
 26.3:com/gregtechceu/gtceu/common/data/GTRecipeTypes.java
 26.3:com/gregtechceu/gtceu/utils/ResearchManager.java

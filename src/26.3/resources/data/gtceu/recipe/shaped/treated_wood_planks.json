@@ -1,0 +1,13 @@
+{
+  "type": "gtceu:crafting_shaped_fluid_container",
+  "show_notification": false,
+  "pattern": ["PPP", "PBP", "PPP"],
+  "key": {
+    "P": "#minecraft:planks",
+    "B": {
+      "neoforge:ingredient_type": "gtceu:fluid_container",
+      "fluid": {"ingredient": "#c:creosote", "amount": 1000}
+    }
+  },
+  "result": {"id": "gtceu:treated_wood_planks", "count": 8}
+}
