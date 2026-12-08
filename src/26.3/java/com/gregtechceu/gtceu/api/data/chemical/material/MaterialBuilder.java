@@ -7,6 +7,9 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.*;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.DeferredMaterialStack;
+import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
+import com.gregtechceu.gtceu.api.fluids.FluidState;
+import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.RegistrateMaterialBuilderWrapper;
 
@@ -72,7 +75,39 @@ public class MaterialBuilder {
     }
 
     public MaterialBuilder gas() {
-        return property(PropertyKey.FLUID, new FluidProperty(FluidStorageKeys.GAS));
+        return gas(new FluidBuilder());
+    }
+
+    public MaterialBuilder gas(FluidBuilder builder) {
+        return fluid(FluidStorageKeys.GAS, builder.state(FluidState.GAS));
+    }
+
+    public MaterialBuilder gas(int temperature) {
+        return gas(new FluidBuilder().temperature(temperature));
+    }
+
+    public MaterialBuilder liquid() {
+        return liquid(new FluidBuilder());
+    }
+
+    public MaterialBuilder liquid(FluidBuilder builder) {
+        return fluid(FluidStorageKeys.LIQUID, builder.state(FluidState.LIQUID));
+    }
+
+    public MaterialBuilder liquid(int temperature) {
+        return liquid(new FluidBuilder().temperature(temperature));
+    }
+
+    public MaterialBuilder fluid() {
+        return liquid();
+    }
+
+    public MaterialBuilder fluid(FluidStorageKey key, FluidState state) {
+        return fluid(key, new FluidBuilder().state(state));
+    }
+
+    public MaterialBuilder fluid(FluidStorageKey key, FluidBuilder builder) {
+        return property(PropertyKey.FLUID, new FluidProperty(key, builder.settings()));
     }
 
     public MaterialBuilder dust() {

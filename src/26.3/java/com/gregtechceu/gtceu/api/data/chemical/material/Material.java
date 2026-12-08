@@ -371,8 +371,12 @@ public final class Material {
         }
 
         public void verifyInfo(MaterialProperties properties) {
-            if (iconSet == MaterialIconSet.DULL && properties.hasProperty(PropertyKey.GEM)) {
+            if (iconSet != MaterialIconSet.DULL) return;
+            if (properties.hasProperty(PropertyKey.GEM)) {
                 iconSet = MaterialIconSet.GEM_VERTICAL;
+            } else if (!properties.hasProperty(PropertyKey.DUST) && !properties.hasProperty(PropertyKey.INGOT)
+                    && !properties.hasProperty(PropertyKey.POLYMER) && properties.hasProperty(PropertyKey.FLUID)) {
+                iconSet = MaterialIconSet.FLUID;
             }
         }
 

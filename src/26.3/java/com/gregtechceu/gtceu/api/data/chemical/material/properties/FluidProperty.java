@@ -1,5 +1,7 @@
 package com.gregtechceu.gtceu.api.data.chemical.material.properties;
 
+import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
+import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 
@@ -11,14 +13,20 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-/** Active 26.3 storage supports the primary, default GAS declaration. */
+/** 26.3 storage binds one declared GAS or LIQUID source. */
 public final class FluidProperty implements IMaterialProperty {
 
     private final FluidStorageKey primaryKey;
+    private final FluidBuilder.Settings settings;
     private @Nullable Supplier<? extends Fluid> source;
 
-    public FluidProperty(FluidStorageKey primaryKey) {
+    public FluidProperty(FluidStorageKey primaryKey, FluidBuilder.Settings settings) {
         this.primaryKey = Objects.requireNonNull(primaryKey);
+        this.settings = Objects.requireNonNull(settings);
+    }
+
+    public FluidBuilder.Settings settings() {
+        return settings;
     }
 
     public FluidStorageKey getPrimaryKey() {
@@ -37,8 +45,12 @@ public final class FluidProperty implements IMaterialProperty {
 
     @Override
     public void verifyProperty(MaterialProperties properties) {
-        if (!FluidStorageKeys.GAS.equals(primaryKey)) {
-            throw new IllegalStateException("Unsupported 26.3 material fluid phase: " + primaryKey.id());
+        var expected = switch (settings.state()) {
+            case GAS -> FluidStorageKeys.GAS;
+            case LIQUID -> FluidStorageKeys.LIQUID;
+        };
+        if (!expected.equals(primaryKey)) {
+            throw new IllegalStateException("Unsupported storage key " + primaryKey.id() + " for " + settings.state());
         }
     }
 }
