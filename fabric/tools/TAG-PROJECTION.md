@@ -18,6 +18,7 @@ From `fabric/`, use a fresh, dedicated output location:
 ```sh
 python3 tools/project_tags.py project --repo .. --profile tools/f08-tags.json \
   --registries tools/f08-vanilla-registries.tsv --tag-index tools/f08-external-tags.tsv \
+  --additional-entries tools/f08-potion-registries.tsv \
   --out build/generated/f08-tags
 ```
 
@@ -27,15 +28,17 @@ Delete **only** that dedicated generated directory before the task reruns. Point
 directory and make `processResources` depend on its provider. Do not copy `../src/generated/resources` wholesale or
 filter native tags after `processResources`; a duplicate or stale resource should fail the build, not win a merge.
 If archiving the stdout JSON, place it beside the directory, not inside it. In the resource and JAR checks, require the
-four expected paths and verify their bytes against the native files; make sure test-only data does not leak into the JAR.
+five expected paths and verify their bytes against the native files; make sure test-only data does not leak into the JAR.
 
 The `registry<TAB>id` TSV is an availability input, not an instruction to register anything. Even tags with no required
-members need a witnessed target registry. The production bootstrap contract is restricted to three fixed `EntityType`
-IDs and the vanilla stone and dirt path blocks from Minecraft 1.21.1. It does not depend on booting the artifact being built.
+members need a witnessed target registry. The production bootstrap contract includes three fixed `EntityType`
+IDs, vanilla stone and dirt path, and the two potion fluid holders declared by `PotionFluid`.
+It does not depend on booting the artifact being built.
 Corroborate those rows against the bound registry entries in the actual Fabric snapshot, not just strings found in
 class files or tags. Replay the same command with `--registries /absolute/evidence/fabric/cold-bound-entries.tsv`
-and a different `--out` directory; the four resource bytes and paths must be identical. Directly check that the live
-index contains **every** row of the tracked TSV, since projection only needs one witness per target registry.
+and a different `--out` directory, omitting `--additional-entries`; the five resource bytes and paths must be
+identical. Directly check that the live index contains **every** row of both tracked TSVs, since projection only
+needs one witness per target registry.
 If adding real KC members to a later profile, use a reviewed
 contract tied to the implemented registration code and confirm every row live; never derive it from the required IDs
 in the tag JSON. Optional `--tag-index` accepts UTF-8 `registry<TAB>tag` rows for required **external** tags already
@@ -57,7 +60,7 @@ charcoal tag dependencies: Fabric API convention tag `c:sands` and vanilla `mine
   `{"replace":true,"values":["minecraft:stone"]}`. Wait for the server's real data reload to finish, then take the
   next bound-holder snapshot. Disable the pack, reload again, and capture the restored state. Never write a fake
   `elevatorid` registry entry or put the probe data in the shipped mod. The full registry/tag diff still reports
-  gaps outside this slice, even if all four scoped tags match.
+  gaps outside this slice, even if all five scoped tags match.
 
 ## Semantics and ownership
 

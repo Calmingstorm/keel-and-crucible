@@ -21,8 +21,10 @@ class StaticAssetProjectionTest(unittest.TestCase):
 
     def test_models_loot_and_ledger(self):
         ledger = json.loads(self.files['ledger.json'])
-        self.assertEqual(70, len(ledger['outputs']))
-        self.assertEqual(72, len(ledger['inputs']))
+        self.assertEqual(72, len(ledger['outputs']))
+        for suffix in ('png', 'png.mcmeta'):
+            self.assertIn('resources/assets/gtceu/textures/block/fluids/fluid.potion.' + suffix, ledger['outputs'])
+        self.assertEqual(74, len(ledger['inputs']))
         self.assertEqual(PIN, ledger['native'])
         for name in ('overworld', 'the_nether', 'the_end'):
             marker = f'{name}_marker'

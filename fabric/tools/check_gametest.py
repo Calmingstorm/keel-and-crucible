@@ -17,6 +17,8 @@ EXPECTED = {
     'datacomponentgametest.productioncomponents',
     'fluidcontainerrecipegametest.exacttransferamounts',
     'fluidcontainerrecipegametest.shapedfluidcontainerdispatch',
+    'potionfluidgametest.holdersandstates',
+    'potionfluidgametest.variantandbottletransfer',
     'reciperegistrationgametest.componentingredientdispatch',
     'reciperegistrationgametest.rangedingredientdispatch',
     'reciperegistrationgametest.strictshapeddispatch',

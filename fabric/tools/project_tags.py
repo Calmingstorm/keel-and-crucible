@@ -240,10 +240,13 @@ def check_references(selected, registries, external_tags):
         visit(key)
 
 
-def project(repo, profile, registries, out, tag_index=None):
+def project(repo, profile, registries, out, tag_index=None, additional_entries=()):
     tags = native_tags(repo.resolve())
     selected, dispositions = checked_profile(profile, tags)
-    check_references(selected, read_index(registries, "id"), read_index(tag_index, "tag") if tag_index else set())
+    registered = read_index(registries, "id")
+    for entries in additional_entries:
+        registered |= read_index(entries, "id")
+    check_references(selected, registered, read_index(tag_index, "tag") if tag_index else set())
     # Never succeed with stale or unreviewed files; callers own the dedicated generated directory.
     out.parent.mkdir(parents=True, exist_ok=True)
     out.mkdir()
@@ -268,6 +271,7 @@ def main():
         command.add_argument("--repo", type=Path, required=True)
     generate.add_argument("--profile", type=Path, required=True)
     generate.add_argument("--registries", type=Path, required=True, help="registry<TAB>id TSV")
+    generate.add_argument("--additional-entries", type=Path, action="append", default=[])
     generate.add_argument("--tag-index", type=Path, help="externally verified live registry<TAB>tag TSV")
     generate.add_argument("--out", type=Path, required=True, help="an absent, dedicated resource directory")
     args = parser.parse_args()
@@ -277,7 +281,7 @@ def main():
             report = {"inventorySha256": inventory(tags),
                       "files": {tag.source: tag.digest for tag in tags.values()}}
         else:
-            report = project(args.repo, args.profile, args.registries, args.out, args.tag_index)
+            report = project(args.repo, args.profile, args.registries, args.out, args.tag_index, args.additional_entries)
     except (ProjectionError, OSError, UnicodeError) as error:
         print(f"F08 tag projection: {error}", file=sys.stderr)
         return 1

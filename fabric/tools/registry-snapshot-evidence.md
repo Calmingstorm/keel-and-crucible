@@ -2,6 +2,11 @@
 
 The snapshot initializer is only present in the Fabric GameTest mod and only runs when `f08SnapshotDir` is supplied. It does not register mock `gtceu` entries. Use the supplied tag scope so foreign-namespace tags with vanilla-only or no members are observed too. The existing F06 GameTest fixtures are outside the snapshot namespace and are not treated as product entries.
 
+The independent potion slice uses `python3 tools/verify_potion_snapshots.py --fabric <capture> --native <capture>`.
+It expects real bound `gtceu:potion` and `gtceu:flowing_potion` in native registry order, exact `c:potion`
+membership in the opposite order, and stable raw IDs on each loader across cold, reload and restored.
+It reports cross-loader raw IDs without rewriting them. The broad comparator still includes all missing material fluids.
+
 Coordinate the JVM slot, use Java 21, and check the `available` column of `free -g` first (do not start below 8 GB). Run in `fabric/`, with a fresh evidence directory **outside** `build/run/gameTest` (Loom clears that disposable world):
 
 ```sh
@@ -26,4 +31,4 @@ python3 tools/diff_registry_snapshots.py \
 
 The comparator exits `0` for parity of the captured scope, `1` for discrepancies (including present optional mods, missing probe evidence, or unbound holders), and `2` for missing/invalid evidence. A known production gap remains a discrepancy. The probe is required by default; `--no-reload-probe` is only for diagnosing old captures. To enforce an additional absent mod, pass `--optional-mod ID`. Keep the original snapshots and server logs with the report.
 
-For the explicitly implemented slice, `python3 tools/verify_registry_snapshot_scope.py --fabric /absolute/evidence/fabric --native /absolute/evidence/native` requires six nonempty registries with exact entry lists, raw IDs and holders, and the seven static `GTArmorMaterials` entries under the same checks. It permits only the three named native-only material-generated armor entries (`gtceu:titanium`, `gtceu:bronze`, `gtceu:steel`); they remain discrepancies in the broad report. The scoped verifier also requires four exact live tag lists and the Fabric bound vanilla witnesses across all phases. Ordinary `verifyGameTests` asserts the four real tags without the opt-in probe.
+For the explicitly implemented slice, `python3 tools/verify_registry_snapshot_scope.py --fabric /absolute/evidence/fabric --native /absolute/evidence/native` requires six nonempty registries with exact entry lists, raw IDs and holders, and the seven static `GTArmorMaterials` entries under the same checks. It permits only the three named native-only material-generated armor entries (`gtceu:titanium`, `gtceu:bronze`, `gtceu:steel`); they remain discrepancies in the broad report. The scoped verifier also requires five exact live tag lists and the Fabric bound vanilla witnesses across all phases. Ordinary `verifyGameTests` asserts the live tags without the opt-in probe.

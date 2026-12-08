@@ -57,6 +57,10 @@ def derive(repo):
         for side in ('down', 'east', 'north', 'south', 'up', 'west'):
             resource(MAIN, GT + f'textures/block/dim_markers/{dimension}/{side}.png')
 
+    # The transfer/render adapter uses the same animated still and flow sprite as the native extension.
+    for suffix in ('png', 'png.mcmeta'):
+        resource(MAIN, GT + 'textures/block/fluids/fluid.potion.' + suffix)
+
     result['ledger.json'] = (json.dumps({'native': PIN, 'inputs': inputs,
                                         'outputs': {name: sha(raw) for name, raw in result.items()}},
                                        indent=2, sort_keys=True) + '\n').encode()

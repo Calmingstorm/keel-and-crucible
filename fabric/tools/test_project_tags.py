@@ -41,12 +41,12 @@ class TagProjectionTest(unittest.TestCase):
 
     def test_project_pinned_repo_and_scope(self):
         report = project(REPO, TOOLS / "f08-tags.json", TOOLS / "f08-vanilla-registries.tsv", self.out,
-                         TOOLS / "f08-external-tags.tsv")
-        self.assertEqual((4, 194), (report["included"], report["deferred"]))
+                         TOOLS / "f08-external-tags.tsv", [TOOLS / "f08-potion-registries.tsv"])
+        self.assertEqual((5, 193), (report["included"], report["deferred"]))
         selected = {(f["registry"], f["tag"]) for f in report["files"] if f["action"] == "include"}
         self.assertEqual(read_index(TOOLS / "f08-tag-scope.tsv", "tag"), selected)
         emitted = sorted(p for p in self.out.rglob("*") if p.is_file())
-        self.assertEqual(4, len(emitted))
+        self.assertEqual(5, len(emitted))
         for f in emitted:
             self.assertEqual((REPO / "src/generated/resources" / f.relative_to(self.out)).read_bytes(), f.read_bytes())
         charcoal = next(f for f in report["files"] if f["tag"] == "gtceu:charcoal_pile_igniter_walls")

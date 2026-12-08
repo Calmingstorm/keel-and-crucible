@@ -10,6 +10,7 @@ public final class GTFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        PotionFluidRendering.register();
         GTFabric.LOGGER.info("Keel & Crucible Fabric client bootstrap");
     }
 

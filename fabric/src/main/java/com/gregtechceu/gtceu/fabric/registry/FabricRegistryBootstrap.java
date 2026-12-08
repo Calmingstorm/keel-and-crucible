@@ -12,6 +12,7 @@ import com.gregtechceu.gtceu.common.data.GTValueProviderTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.loot.GTLootConditions;
 import com.gregtechceu.gtceu.common.data.worldgen.GTFeatures;
+import com.gregtechceu.gtceu.common.fluid.potion.PotionFluid;
 import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
 import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 import com.gregtechceu.gtceu.fabric.GTFabric;
@@ -44,6 +45,7 @@ public final class FabricRegistryBootstrap {
         GTSoundEntries.init();
         GTCasingBlocks.init();
         GTDimensionMarkers.init();
+        PotionFluid.init();
         GTArmorMaterials.init();
         GTParticleTypes.init();
         GTValueProviderTypes.init();
@@ -53,6 +55,7 @@ public final class FabricRegistryBootstrap {
         GTIngredientTypes.init();
         GTRecipeSerializers.init();
         REGISTRATIONS.registerAll();
+        PotionFluid.registerTransfer();
         GTDimensionMarkers.registerVanillaMarkers();
     }
 

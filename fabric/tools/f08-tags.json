@@ -4,6 +4,7 @@
   "include": {
     "data/c/tags/entity_type/iron_golems.json": "Vanilla iron golem holder only; verify the exact live tag on both loaders.",
     "data/c/tags/entity_type/spiders.json": "Vanilla spider and cave spider holders only; verify the exact live tag on both loaders.",
+    "data/c/tags/fluid/potion.json": "Two real native potion fluid holders, preserving the order and required membership.",
     "data/gtceu/tags/block/charcoal_pile_igniter_walls.json": "Vanilla dirt path and four live external block tag witnesses; retain ordered remove semantics in the Fabric loader.",
     "data/gtceu/tags/block/cleanroom_floors.json": "All six native references are optional. Keep the full declaration so installed mods or a reload can supply members."
   },

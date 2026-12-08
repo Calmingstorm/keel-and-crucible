@@ -22,6 +22,7 @@ TAGS = {
     ('minecraft:block', 'gtceu:cleanroom_floors'): None,  # validate_run checks exact per-phase members.
     ('minecraft:entity_type', 'c:iron_golems'): ['minecraft:iron_golem'],
     ('minecraft:entity_type', 'c:spiders'): ['minecraft:spider', 'minecraft:cave_spider'],
+    ('minecraft:fluid', 'c:potion'): ['gtceu:flowing_potion', 'gtceu:potion'],
 }
 BOUND_VANILLA = {
     'minecraft:block\tminecraft:dirt_path', 'minecraft:block\tminecraft:stone', 'minecraft:entity_type\tminecraft:cave_spider',
@@ -97,7 +98,7 @@ def main():
         parser.exit(2, f'Invalid scoped evidence: {exc}\n')
     if findings:
         parser.exit(1, 'F08 scoped parity failed:\n' + '\n'.join(findings) + '\n')
-    print('F08 scoped parity: six complete registries, seven static armor entries, four tags, '
+    print('F08 scoped parity: six complete registries, seven static armor entries, five tags, '
           'and Fabric bound-holder witnesses across all three phases')
     print('Deferred native-only armor keys (still discrepancies in the broad diff): ' + ', '.join(sorted(DEFERRED_ARMOR)))
     return 0

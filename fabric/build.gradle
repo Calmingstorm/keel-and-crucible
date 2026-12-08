@@ -170,6 +170,7 @@ def projectTags = tasks.register('projectTags', Exec) {
     doFirst { delete projectedTags.get().asFile }
     commandLine 'python3', 'tools/project_tags.py', 'project', '--repo', '..', '--profile', 'tools/f08-tags.json',
             '--registries', 'tools/f08-vanilla-registries.tsv', '--tag-index', 'tools/f08-external-tags.tsv',
+            '--additional-entries', 'tools/f08-potion-registries.tsv',
             '--out', projectedTags.get().asFile
 }
 sourceSets.main.resources.srcDir(projectTags.map { projectedTags.get() })
