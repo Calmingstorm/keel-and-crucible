@@ -172,7 +172,7 @@ consumers and extra creative tabs remain outside this tranche.
 | NeoForge fluid types | 1 | 132 |
 | Fluid buckets | 1 | 132 |
 | Materials | 57 | 188 |
-| Data component types | 1 | 1 |
+| Data component types (on the N11 base) | 2 | 2 |
 | Creative tabs | 1 | 1 |
 
 `kc263test:material_forms` checks the live family, storage phase, type, bucket
@@ -180,6 +180,12 @@ capability and loaded tags of every admitted GT fluid. The manifest verifier
 checks the pinned Java chains and texture bytes, packaged bucket models and
 tags, and the native test's reported fluid IDs. The separate client/server
 datagen gate checks byte-for-byte reproduction of generated JSON.
+
+## N11: machine recipe codecs
+
+`kc263test:recipe_codecs` verifies the first native GT machine recipe types,
+their registered serializers and recipe payloads. See [the N11 codec notes](neoforge-26.3-recipe-codecs.md)
+for the exact datapack rows, transport boundaries, and test scope.
 
 ## N02: recipe loading
 
