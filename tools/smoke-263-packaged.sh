@@ -95,7 +95,7 @@ if [[ -n "$extra_marker" ]]; then
     grep -Fq -- "$extra_marker" "$evidence/server.log"
     # NeoForge also supplies its own nested libraries. Check the precise
     # dependency and parent rather than assuming an aggregate loader count.
-    grep -Eq '^ - com\.tterrag\.registrate \(jar\(mods/[^ ]+\.jar > registrate-26\.3-[^ ]+\.jar\)\)$' "$evidence/server.log"
+    grep -Eq '^ - com\.tterrag\.registrate \(jar\(mods/[^ ]+\.jar > (com\.keel\.crucible\.)?registrate-26\.3-[^ ]+\.jar\)\)$' "$evidence/server.log"
     [[ $(grep -c '^ - com\.tterrag\.registrate ' "$evidence/server.log") -eq 1 ]]
 fi
 printf 'stop\n' >&8
