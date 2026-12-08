@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.port.NeoForgePort;
 import com.mojang.logging.LogUtils;
 import com.tterrag.registrate.Registrate;
 import com.tterrag.registrate.util.entry.BlockEntry;
-import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +22,8 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.data.loading.DatagenModLoader;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
 
@@ -46,27 +47,28 @@ public final class RubberWood {
                 .item().tag(ItemTags.PLANKS).build()
                 .register();
 
-        wallSign = registrate.block("rubber_wall_sign", p -> new WallSignBlock(rubber, p))
+        var wall = registrate.block("rubber_wall_sign", p -> new WallSignBlock(rubber, p))
                 .initialProperties(() -> Blocks.SPRUCE_WALL_SIGN)
                 .properties(p -> p.overrideDescription("block.gtceu.rubber_wall_sign")
                         .overrideLootTable(Optional.of(ResourceKey.create(Registries.LOOT_TABLE,
                                 NeoForgePort.id("blocks/rubber_wall_sign")))))
                 .lang("Rubber Wall Sign")
                 .tag(BlockTags.WALL_SIGNS, BlockTags.MINEABLE_WITH_AXE)
-                .loot((tables, block) -> tables.dropOther(block, signItem()))
-                .blockstate(() -> NonNullBiConsumer.noop())
-                .register();
+                .loot((tables, block) -> tables.dropOther(block, signItem()));
+        wallSign = wall.register();
 
-        sign = registrate.block("rubber_sign", p -> new StandingSignBlock(rubber, p))
+        var standing = registrate.block("rubber_sign", p -> new StandingSignBlock(rubber, p))
                 .initialProperties(() -> Blocks.SPRUCE_SIGN)
                 .lang("Rubber Sign")
-                .tag(BlockTags.STANDING_SIGNS, BlockTags.MINEABLE_WITH_AXE)
-                .blockstate(() -> (ctx, generator) -> RubberWoodModels.signs(generator, planks.get(), ctx.get(), wallSign.get()))
+                .tag(BlockTags.STANDING_SIGNS, BlockTags.MINEABLE_WITH_AXE);
+        var item = standing
                 .item((b, p) -> new StandingAndWallBlockItem(b, wallSign.get(), Direction.DOWN, p))
                 .properties(p -> p.cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE).stacksTo(16).signText())
-                .model(() -> NonNullBiConsumer.noop()) // the family generator emits this definition
-                .tag(ItemTags.SIGNS)
-                .build().register();
+                .tag(ItemTags.SIGNS);
+        if (FMLEnvironment.getDist().isClient() && DatagenModLoader.isRunningDataGen()) {
+            RubberWoodModels.configure(planks, wallSign, wall, standing, item);
+        }
+        sign = item.build().register();
 
         // The original blocks used vanilla SignBlockEntity, so keep the saved minecraft:sign type.
         bus.addListener(this::addSignBlocks);
