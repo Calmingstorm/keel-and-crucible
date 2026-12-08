@@ -292,7 +292,7 @@
       ],
       "output": "java/com/gregtechceu/gtceu/api/recipe/GTRecipeType.java",
       "owned": "owned/recipes/GTRecipeType.java",
-      "owned_sha256": "4b6c7334a422bc9ca1dadeffa59822f114347c11f3854d47a4678fdd97a5d149",
+      "owned_sha256": "377a85189c261efaf9469e7a60128369cf4b944228142d60ddfd2ab501836717",
       "scope": "Compressor metadata, serializer, and recipe manager lookup",
       "source_sha256": "3dde061077d5ef5d1a769d2d29d5106f6bd12327d73209b9071e9d82753801b6"
     },
@@ -302,7 +302,7 @@
       "loader_imports": [],
       "output": "java/com/gregtechceu/gtceu/api/recipe/category/GTRecipeCategory.java",
       "owned": "owned/recipes/GTRecipeCategory.java",
-      "owned_sha256": "83ab28a93c4803d7867a6c789a8362728c5d85b2ca321e775557bb2eac5f0749",
+      "owned_sha256": "151f884ad1f1f583954b2562c4e4e26a8d25a86a61c2960c9ddbad6552191979",
       "scope": "Native category identity and current manager-backed membership",
       "source_sha256": "6286723f6844363b662b102e2ccf72607b24fd892cda6432eeba1e3959635be6"
     },
@@ -314,8 +314,8 @@
       ],
       "output": "java/com/gregtechceu/gtceu/common/data/GTRecipeTypes.java",
       "owned": "owned/recipes/GTRecipeTypes.java",
-      "owned_sha256": "8bbb816ace2b50424d438c6ea4c63d811af4bd67db2b7322a8acc2d613e682ec",
-      "scope": "Native compressor recipe type and default category declarations",
+      "owned_sha256": "20103843c6c2c1922de7874655061be9ab1eab20534f5d79b8db34163c505e9a",
+      "scope": "Native compressor, macerator and extractor types with their serializers and usable categories",
       "source_sha256": "8c88c4db046b31f0f04d3f265a8131455c6e4cbbd75aadc34415f3a946914cdb"
     },
     "src/main/java/com/gregtechceu/gtceu/utils/codec/DispatchedMapCodec.java": {

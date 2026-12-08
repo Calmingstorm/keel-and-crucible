@@ -49,6 +49,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeBlockGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeGameplayGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeNetGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.MachineFluidRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MachineInteractionGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MaterialFluidGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MaterialRegistrationGameTest",

@@ -2,6 +2,8 @@ package com.gregtechceu.gtceu.api.recipe.content;
 
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderFluidIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedFluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedItemIngredient;
 import com.gregtechceu.gtceu.common.valueprovider.ModifiedIntProvider;
 
@@ -27,6 +29,16 @@ public final class RecipeContentType<T> {
 
     public static final RecipeContentType<EnergyStack> EU = new RecipeContentType<>(SerializerEnergyStack.INSTANCE,
             UnaryOperator.identity(), (value, modifier) -> value.withVoltage(modifier.apply(value.voltage())));
+
+    public static final RecipeContentType<SizedFluidIngredient> FLUID = new RecipeContentType<>(
+            SerializerFluidIngredient.INSTANCE, SizedFluidIngredient::copy, (value, modifier) -> {
+                if (value.ingredient() instanceof IntProviderFluidIngredient ranged) {
+                    var provider = ModifiedIntProvider.of(ranged.countProvider(), modifier);
+                    return new SizedFluidIngredient(new IntProviderFluidIngredient(ranged.inner().copy(), provider, -1),
+                            provider.getMaxValue());
+                }
+                return new SizedFluidIngredient(value.ingredient().copy(), modifier.apply(value.amount()));
+            });
 
     private final IContentSerializer<T> serializer;
     private final UnaryOperator<T> copier;

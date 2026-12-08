@@ -1,0 +1,11 @@
+{
+  "type": "gtceu:macerator",
+  "category": "gtceu:macerator",
+  "duration": 400,
+  "inputs": { "gtceu:item": [{ "content": { "count": 1, "ingredient": { "item": "minecraft:melon" } } }] },
+  "outputs": { "gtceu:item": [
+    { "content": { "count": 8, "ingredient": { "item": "minecraft:melon_slice" } } },
+    { "chance": 8500, "content": { "count": 1, "ingredient": { "item": "minecraft:melon_seeds" } } }
+  ] },
+  "tickInputs": { "gtceu:eu": [{ "content": 2 }] }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "gtceu:extractor",
+  "category": "gtceu:extractor",
+  "duration": 32,
+  "inputs": { "gtceu:item": [{ "content": { "count": 1, "ingredient": { "item": "minecraft:snowball" } } }] },
+  "outputs": { "gtceu:fluid": [{ "content": { "amount": 250, "ingredient": { "fluid": "minecraft:water" } } }] },
+  "tickInputs": { "gtceu:eu": [{ "content": 4 }] }
+}

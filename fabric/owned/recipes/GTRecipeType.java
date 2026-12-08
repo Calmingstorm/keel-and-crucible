@@ -13,6 +13,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeType;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Map;
 
 /** The registered recipe type and its native GT metadata, independent of machine lookup and UI. */
@@ -29,11 +31,11 @@ public final class GTRecipeType implements RecipeType<GTRecipe> {
     private final Map<RecipeCapability<?>, Integer> maxOutputs;
     private final int defaultDuration;
     private final EnergyStack defaultEUt;
-    private final Holder<SoundEntry> sound;
+    private final @Nullable Holder<SoundEntry> sound;
 
     public GTRecipeType(ResourceLocation id, String group, GTRecipeSerializer serializer,
                         Map<RecipeCapability<?>, Integer> maxInputs, Map<RecipeCapability<?>, Integer> maxOutputs,
-                        int defaultDuration, EnergyStack defaultEUt, Holder<SoundEntry> sound) {
+                        int defaultDuration, EnergyStack defaultEUt, @Nullable Holder<SoundEntry> sound) {
         this.id = id;
         this.group = group;
         this.serializer = serializer;
@@ -83,7 +85,7 @@ public final class GTRecipeType implements RecipeType<GTRecipe> {
         return defaultEUt;
     }
 
-    public Holder<SoundEntry> getSound() {
+    public @Nullable Holder<SoundEntry> getSound() {
         return sound;
     }
 
