@@ -2,7 +2,7 @@ package com.gregtechceu.gtceu.client.model.machine;
 
 import com.gregtechceu.gtceu.common.block.ElectricFurnaceBlock;
 import com.gregtechceu.gtceu.port.NeoForgePort;
-import com.tterrag.registrate.Registrate;
+import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.providers.ProviderType;
 
 import net.minecraft.client.data.models.MultiVariant;
@@ -33,7 +33,7 @@ public final class MachineModelLoader {
         event.registerModel(NeoForgePort.id("machine"), MachineBlockStateModel.Unbaked.CODEC);
     }
 
-    public static void configureDatagen(Registrate registrate) {
+    public static void configureDatagen(AbstractRegistrate<?> registrate) {
         registrate.addDataGenerator(ProviderType.BLOCKSTATE, generator -> {
             var block = BuiltInRegistries.BLOCK.getValueOrThrow(ResourceKey.create(Registries.BLOCK, ElectricFurnaceBlock.ID));
             var geometry = NeoForgePort.id("block/machine/lv_electric_furnace");

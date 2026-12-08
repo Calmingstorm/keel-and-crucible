@@ -3,7 +3,7 @@ package com.gregtechceu.gtceu.port.registrate;
 import com.gregtechceu.gtceu.port.assemblyline.AssemblyLineRegistration;
 import com.gregtechceu.gtceu.port.persistence.ItemPipeRegistration;
 import com.gregtechceu.gtceu.port.transfer.TransferTankBlock;
-import com.tterrag.registrate.Registrate;
+import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.builders.ItemBuilder;
@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.WallSignBlock;
 final class RubberWoodModels {
     private RubberWoodModels() {}
 
-    static void configureAssemblyLine(Registrate registrate) {
+    static void configureAssemblyLine(AbstractRegistrate<?> registrate) {
         registrate.addDataGenerator(ProviderType.BLOCKSTATE, generator -> {
             var controller = AssemblyLineRegistration.CONTROLLER.get();
             var model = ModelLocationUtils.getModelLocation(controller);
@@ -32,7 +32,7 @@ final class RubberWoodModels {
 
     // One provider validates all gtceu blocks. Emit static core-only definitions for the N04 save slice;
     // connection geometry, materials and painting are outside this port.
-    static void configurePipeCores(Registrate registrate) {
+    static void configurePipeCores(AbstractRegistrate<?> registrate) {
         registrate.addDataGenerator(ProviderType.BLOCKSTATE, generator -> {
             for (var pipe : java.util.List.of(ItemPipeRegistration.TIN_SMALL_ITEM_PIPE, ItemPipeRegistration.TIN_NORMAL_ITEM_PIPE)) {
                 generator.createNonTemplateModelBlock(pipe.get());
@@ -53,7 +53,7 @@ final class RubberWoodModels {
         item.model(() -> NonNullBiConsumer.noop()); // the family generator emits this definition
     }
 
-    static void configureTransferTank(Registrate registrate) {
+    static void configureTransferTank(AbstractRegistrate<?> registrate) {
         registrate.addDataGenerator(ProviderType.BLOCKSTATE,
                 generator -> generator.createNonTemplateModelBlock(TransferTankBlock.BLOCK.get()));
     }

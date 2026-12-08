@@ -37,6 +37,7 @@ public final class PortGameTests {
         var addon = GTRegistrate.create(MOD_ID, false);
         addon.registerEventListeners(bus);
         addon.element("sodium", 11, 12, "Addon Sodium", "Na", true);
+        MaterialFoundationGameTest.register(bus, addon);
         RegistrateGameTests.register(bus);
         RecipeReloadGameTests.register(bus);
         PersistenceGameTests.register(bus);
@@ -62,7 +63,8 @@ public final class PortGameTests {
                 .equals(new JsonPrimitive("kc263test:sodium")) &&
                 GTCEu.GTCEU_ID.parse(JsonOps.INSTANCE, new JsonPrimitive("sodium")).getOrThrow().equals(GTCEu.id("sodium")),
                 "the GT identifier codec changed qualified or short GT IDs");
-        var expected = List.of(GTRegistries.Keys.ELEMENT.identifier(), GTRegistries.Keys.MATERIAL_ICON_SET.identifier(),
+        var expected = List.of(GTRegistries.Keys.ELEMENT.identifier(), GTRegistries.Keys.TAG_PREFIX.identifier(),
+                GTRegistries.Keys.MATERIAL_ICON_SET.identifier(), GTRegistries.Keys.MATERIAL.identifier(),
                 Registries.ATTRIBUTE.identifier(), Registries.DATA_COMPONENT_TYPE.identifier(),
                 Registries.PARTICLE_TYPE.identifier(), Registries.FLUID.identifier(), Registries.BLOCK.identifier(),
                 Registries.ITEM.identifier(), NeoForgeRegistries.Keys.FLUID_TYPES.identifier());

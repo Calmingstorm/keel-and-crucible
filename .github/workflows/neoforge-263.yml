@@ -48,7 +48,7 @@ jobs:
           cp build/run/gameTest/logs/latest.log build/gametest-machine_model.log
       - name: Verify the explicitly selected 26.3 GameTests
         run: |
-          for id in bootstrap registrate recipe_reload persistence transactions; do
+          for id in bootstrap material_foundation registrate recipe_reload persistence transactions; do
             ./gradlew --no-daemon --max-workers=4 verifyGameTests "-PgameTestId=kc263test:$id"
             cp build/run/gameTest/gametest.xml "build/gametest-$id.xml"
             cp build/run/gameTest/logs/latest.log "build/gametest-$id.log"
