@@ -148,20 +148,17 @@ class Audit:
         ref = forward.reference
         if (ref.name, ref.descriptor) != slot(expected[1]) or forward.opcode != 0xB6:
             return False
-        # A single invokevirtual on this (possibly cast to a class in its
-        # hierarchy) must resolve and select the original implementation.
+        # At verification time local 0 has the interface's type, so an
+        # invokevirtual on a concrete class requires a cast. Independently
+        # validate both bytecode operands against the actual receiver: a cast
+        # to a sibling can fail even when the reference names the right method.
         lineage = (receiver, *p.parents(receiver))
-        if ref.owner not in lineage or (forward.receiver_cast and forward.receiver_cast not in lineage):
+        cast = forward.receiver_cast
+        if cast not in lineage or ref.owner not in lineage:
             return False
         if ref.is_interface or p.require(ref.owner).access_flags & ACC_INTERFACE:
             return False
-        if forward.receiver_cast:
-            cast = forward.receiver_cast
-            if ref.owner != cast and ref.owner not in p.parents(cast):
-                return False
-        else:
-            # At verification time local 0 in an interface default has the
-            # interface's type, not an arbitrary implementer's class type.
+        if ref.owner != cast and ref.owner not in p.parents(cast):
             return False
         declaration = p.class_method(ref.owner, slot(expected[1]), public=True)
         target = p.class_method(receiver, slot(expected[1]), public=True)

@@ -84,10 +84,13 @@ class AuditTests(unittest.TestCase):
     def test_verified_default_must_call_original_virtual_target_on_receiver(self):
         real = Forwarder(0xB6, MethodRef('game/A', 'm_2', '()I', False), 'game/A')
         wrong = Forwarder(0xB6, MethodRef('game/A', 'getPos', '()I', False), 'game/A')
-        bad_cast = Forwarder(0xB6, MethodRef('game/A', 'm_2', '()I', False), 'mod/Unrelated')
-        for forwarder, accepted in ((real, True), (wrong, False), (bad_cast, False)):
+        bad_cast = Forwarder(0xB6, MethodRef('game/A', 'm_2', '()I', False), 'mod/Sibling')
+        bad_owner = Forwarder(0xB6, MethodRef('mod/Sibling', 'm_2', '()I', False), 'game/A')
+        cases = ((real, True), (wrong, False), (bad_cast, False), (bad_owner, False))
+        for forwarder, accepted in cases:
             with self.subTest(forwarder=forwarder):
                 audit = self.inherited(True)
+                audit.production.path['mod/Sibling'] = cls('mod/Sibling', 'game/A')
                 with patch.object(check_remap, 'straight_line_forwarder', return_value=forwarder):
                     audit.run()
                 self.assertEqual(not audit.errors, accepted)

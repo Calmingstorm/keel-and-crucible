@@ -196,7 +196,7 @@ tasks.register('verifyGameTests', Exec) {
 
 apply from: 'remap-fixtures.gradle'
 
-def verifyFixtureDispatch = { String stem, String archive, boolean broken ->
+def verifyFixtureDispatch = { String stem, String receiver, int provenDefaults ->
     tasks.register("audit${stem}Dispatch", Exec) {
         def remapped = tasks.named("remap${stem}Jar")
         dependsOn remapped
@@ -222,18 +222,16 @@ def verifyFixtureDispatch = { String stem, String archive, boolean broken ->
             def report = transcript.toString('UTF-8')
             logger.lifecycle(report.trim())
             def findings = report.readLines().findAll { it.startsWith('  ') }
-            if (broken) {
-                if (executionResult.get().exitValue != 1 || findings.size() != 1 ||
-                        !findings[0].contains('DispatchProbe$InheritedEndpoint inherits') ||
-                        !findings[0].contains('#getBlockPos') || !findings[0].contains('#method_11016')) {
-                    throw new GradleException("${archive}: expected only the inherited getBlockPos mismatch")
-                }
-            } else if (executionResult.get().exitValue != 0 || !report.contains('1 proven forwarding defaults')) {
-                throw new GradleException("${archive}: expected a proven forwarding default and no mismatch")
+            if (executionResult.get().exitValue != 1 || findings.size() != 1 ||
+                    !findings[0].contains("${receiver} inherits") ||
+                    !findings[0].contains('#getBlockPos') || !findings[0].contains('#method_11016') ||
+                    !report.contains(" ${provenDefaults} proven forwarding defaults")) {
+                throw new GradleException("${stem}: expected only ${receiver}'s inherited getBlockPos mismatch and " +
+                        "${provenDefaults} proven forwarding defaults")
             }
         }
     }
 }
-def auditBrokenFixture = verifyFixtureDispatch('Fixture', 'fixture', true)
-def auditForwardingFixture = verifyFixtureDispatch('ForwardingFixture', 'forwarding', false)
+def auditBrokenFixture = verifyFixtureDispatch('Fixture', 'DispatchProbe$InheritedEndpoint', 0)
+def auditForwardingFixture = verifyFixtureDispatch('ForwardingFixture', 'ForwardingProbe$WronglyForwardedEndpoint', 1)
 tasks.named('verifyRemapFixtures') { dependsOn auditBrokenFixture, auditForwardingFixture }
