@@ -2,7 +2,9 @@ name: Fabric 1.21.1
 
 on:
   pull_request:
-    branches: [fabric/1.21.1]
+    # The integration branch and the stacked branches built on it, so every Fabric-only pull request is built here;
+    # build.yml skips those.
+    branches: ['fabric/1.21.1', 'fabric/1.21.1-**']
 
 permissions:
   contents: read
