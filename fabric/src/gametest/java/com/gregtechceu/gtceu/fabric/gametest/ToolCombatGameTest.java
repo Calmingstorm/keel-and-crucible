@@ -222,9 +222,9 @@ public final class ToolCombatGameTest implements ModInitializer, FabricGameTest 
         }
 
         @Override
-        public void awardStat(Stat<?> stat, int amount) {
-            if (stat.equals(Stats.ITEM_BROKEN.get(tool))) statAwards += amount;
-            super.awardStat(stat, amount);
+        public void awardStat(Stat<?> stat) {
+            if (stat.equals(Stats.ITEM_BROKEN.get(tool))) statAwards++;
+            super.awardStat(stat);
         }
 
         @Override
