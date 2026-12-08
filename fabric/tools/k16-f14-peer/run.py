@@ -83,6 +83,12 @@ def seed_world(template, game):
     nbt.save(save / 'level.dat')
 
 
+def case_result(case, rc, text):
+    markers = re.findall(r'F14_RESULT case=[^\r\n<\]]*', text)
+    protocol_pass = len(markers) == 1 and markers[0].startswith(f'F14_RESULT case={case} result=PASS ')
+    return {'protocol_pass': protocol_pass, 'clean_exit': rc == 0, 'exit_code': rc}, markers
+
+
 def run_case(case, temp, output, mods, options, template, expected_version):
     game = temp / case
     game.mkdir()
@@ -129,10 +135,10 @@ def run_case(case, temp, output, mods, options, template, expected_version):
     finally:
         for crash in (game / 'crash-reports').glob('*.txt'):
             shutil.copy2(crash, output / f'{case.lower()}-{crash.name}')
-    results = re.findall(r'F14_RESULT case=[^\r\n<\]]*', log.read_text(errors='replace'))
-    passed = rc == 0 and len(results) == 1 and results[0].startswith(f'F14_RESULT case={case} result=PASS ')
-    print(f'{case}: exit={rc}; {results or "missing fixture result"}', flush=True)
-    return passed
+    result, markers = case_result(case, rc, log.read_text(errors='replace'))
+    protocol = 'PASS' if result['protocol_pass'] else 'FAIL'
+    print(f'{case}: protocol={protocol}; exit={rc}; {markers or "missing fixture result"}', flush=True)
+    return result
 
 
 def main():
@@ -169,7 +175,9 @@ def main():
         fcntl.flock(lock, fcntl.LOCK_EX)
         results = [run_case(case, Path(temp), output, mods, options, template, args.expected_version) for case in cases]
     (output / 'verdict.json').write_text(json.dumps(dict(zip(cases, results)), indent=2) + '\n')
-    return 0 if all(results) else 1
+    if not all(result['protocol_pass'] for result in results):
+        return 1
+    return 0 if all(result['clean_exit'] for result in results) else 2
 
 
 if __name__ == '__main__':

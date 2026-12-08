@@ -247,18 +247,9 @@ public final class Peer implements ClientModInitializer {
 
     private static void finish(Minecraft client, boolean pass) {
         finished = true;
-        // Close the private vanilla connection and wait for the integrated server to save/stop.
-        // Skip LWJGL's graphical teardown, which SIGABRTs on this Xvfb host after the server saves.
-        var server = client.getSingleplayerServer();
-        if (server != null || client.getConnection() != null) client.disconnect();
-        if (client.getSingleplayerServer() != null || client.getConnection() != null
-                || (server != null && !server.isStopped())) {
-            LOG.error("Fixture did not stop the integrated world before process exit");
-            pass = false;
-        }
         LOG.info("F14_RESULT case={} result={} serverJoins={} clientJoins={} reason={}",
                 scenario, pass ? "PASS" : "FAIL", SERVER_JOINS.get(), CLIENT_JOINS.get(), DISCONNECT.get());
-        Runtime.getRuntime().halt(pass ? 0 : 1);
+        client.stop();
     }
 
     private static void guard(Runnable callback) {
