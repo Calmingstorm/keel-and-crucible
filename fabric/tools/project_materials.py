@@ -29,6 +29,16 @@ MATERIALS = {
 PREFIXES = {'small_dust', 'tiny_dust', 'dust'}
 FLUID_FIRST, FLUID_LAST = 'wood_gas', 'coal_tar'
 FLUID_FAMILY = 'UnknownCompositionMaterials'
+# The compressor needs the native primary steam gas. The chemistry graph (H/O and
+# oxygen's secondary phases) is not part of this slice. Guard the omitted native
+# composition instead of introducing placeholder materials or secondary fluids.
+STEAM_BODY = '''
+                .gas(new FluidBuilder()
+                        .state(FluidState.GAS)
+                        .temperature(373)
+                        .customStill())
+                .flags(DISABLE_DECOMPOSITION)
+                .components(Hydrogen, 2, Oxygen, 1)'''
 FLUID_DECLARATION = re.compile(
     r'\s*\.(?:(?P<default>fluid|gas)\(\)|(?P<phase>liquid|gas)\(new FluidBuilder\(\)'
     r'(?P<options>(?:\s*\.(?:block\(\)|customStill\(\)|temperature\([1-9]\d*\)|burnTime\([1-9]\d*\)|'
@@ -137,6 +147,8 @@ def derive(repo):
                                   registrations.index('public static MaterialRegistryEntry Aluminium;')]
     for family in families:
         selected_fluids = set(interval) if family == FLUID_FAMILY else set()
+        if family == 'FirstDegreeMaterials':
+            selected_fluids.add('steam')
         selected = MATERIALS[family] | selected_fluids
         seen = set()
         for field, name, body in DECLARATION.findall(source(f'common/data/materials/{family}.java')):
@@ -146,7 +158,15 @@ def derive(repo):
             if name in seen or field in previous:
                 raise Reject(f'Duplicate material declaration: {field}, {name}')
             if name in selected_fluids:
-                fluid_specs[name] = fluid_spec(name, body)
+                if name == 'steam':
+                    if body != STEAM_BODY:
+                        raise Reject('Native steam declaration changed')
+                    fluid_body = '.gas(new FluidBuilder().temperature(373).customStill())'
+                    body = fluid_body + '.flags(DISABLE_DECOMPOSITION)'
+                    methods = METHOD.findall(body)
+                else:
+                    fluid_body = body
+                fluid_specs[name] = fluid_spec(name, fluid_body)
             elif (methods.count('dust') != 1
                   or set(methods) - {'dust', 'color', 'secondaryColor', 'iconSet', 'element', 'components', 'flags'}):
                 raise Reject(f'Unsupported declaration: {name}: {methods}')
@@ -167,7 +187,7 @@ def derive(repo):
         if seen != selected:
             raise Reject(f'Missing native {family} declarations: {selected - seen}')
 
-    if list(fluid_specs) != interval:
+    if list(fluid_specs) != ['steam', *interval]:
         raise Reject('Fluid interval is not contiguous in native registration order')
 
     write(f'java/{PACKAGE}/common/data/GTMaterials.java', HEADER + '''import com.gregtechceu.gtceu.api.data.chemical.material.MaterialBuilder;
@@ -248,7 +268,7 @@ public final class GTTagPrefixes {
         if RESOURCES + ASSETS + sprite + '.mcmeta' in native_textures:
             copy_resource(ASSETS + sprite + '.mcmeta')
         # NeoForge's dynamic container model cannot load on Fabric. Use an upright layered bucket instead.
-        overlay = name if spec['custom_still'] else 'tint_mask'
+        overlay = name if spec['custom_still'] and name != 'steam' else 'tint_mask'
         if name in {'oil', 'heavy_oil', 'raw_oil', 'light_oil'}:
             overlay = 'oil'
         model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'minecraft:item/bucket',
