@@ -2,6 +2,11 @@ name: Build
 
 on:
   pull_request:
+    # A pull request that changes only the Fabric tree leaves this NeoForge build unchanged, and fabric.yml builds it.
+    # Any change outside these paths still runs this build.
+    paths-ignore:
+      - 'fabric/**'
+      - '.github/workflows/fabric.yml'
   push:
     branches: [main]
   workflow_dispatch:
