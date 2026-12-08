@@ -75,11 +75,13 @@ public final class FabricRegistryBootstrap {
         FabricLaserPipes.init();
         FabricSteamCompressor.init();
         FabricEnergyConverters.init();
+        FabricElectricCompressor.init();
         FabricEnergyRouting.init();
         REGISTRATIONS.registerAll();
         FabricLaserPipes.bindLookup();
         FabricSteamCompressor.bindLookups();
         FabricEnergyConverters.bindLookup();
+        FabricElectricCompressor.bindLookups();
         FabricEnergyRouting.bindLookup();
         GTMaterialFluids.registerMaterialFluids();
         GTMaterialItems.generateMaterialItems();
