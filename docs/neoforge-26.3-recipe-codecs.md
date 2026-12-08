@@ -36,4 +36,5 @@ type; it does not establish Assembly Line data-stick compatibility.
 This is a codec and data-loading slice. It does not add machine execution,
 viewer layouts, a scanner, a full recipe catalog, KubeJS recipe actions, or scoped
 client recipe sync. The existing recipe snapshot and reload witness are separate
-from these native registrations.
+from these native registrations. See [N16](neoforge-26.3-recipe-viewer.md) for
+the first scoped client sync that uses these codecs.

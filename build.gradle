@@ -83,6 +83,14 @@ neoForge {
             programArguments.addAll '--mod', 'gtceu', '--server', '--flat', '--uncached', '--output', serverDataOutput.get().asFile.absolutePath
             jvmArguments.add '-Xmx1536m'
         }
+        recipeViewerClient {
+            type = 'client'
+            sourceSet = sourceSets.gameTest
+            loadedMods = [mods.gtceu, mods.kc263test]
+            gameDirectory = layout.buildDirectory.dir('run/recipeViewerClient')
+            programArguments.addAll '--username', 'N16Probe', '--width', '800', '--height', '480'
+            jvmArguments.addAll '-Xmx2048m', '-Dkc263test.recipeViewerClient=true'
+        }
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gameTest
@@ -108,6 +116,9 @@ tasks.named('processResources') {
     from('src/main/resources') {
         include 'assets/gtceu/textures/block/casings/voltage/lv/*.png'
         include 'assets/gtceu/textures/block/machines/electric_furnace/overlay_front*.png'
+        // Reuse the authored Electrolyzer idle and active art (including animation metadata).
+        include 'assets/gtceu/textures/block/machines/electrolyzer/overlay_*.png*'
+        include 'assets/gtceu/sounds/electrolyzer.ogg'
     }
 }
 

@@ -1,0 +1,7 @@
+{
+  "loader": "gtceu:machine",
+  "parent": "gtceu:block/casings/voltage/lv",
+  "casing": "gtceu:block/casings/voltage/lv",
+  "idle": "gtceu:block/machine/lv_electrolyzer/idle",
+  "working": "gtceu:block/machine/lv_electrolyzer/working"
+}

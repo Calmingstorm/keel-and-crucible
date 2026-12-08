@@ -18,18 +18,32 @@ import java.util.Objects;
 public final class GTRecipeType implements RecipeType<GTRecipe> {
 
     public final Identifier id;
+    private final ItemFluidLimits limits;
     private final GTRecipeCategory category;
     private final RecipeSerializer<GTRecipe> serializer;
     private final Map<String, Map<Identifier, GTRecipe>> researchEntries = new HashMap<>();
 
-    public GTRecipeType(Identifier id) {
+    public GTRecipeType(Identifier id, ItemFluidLimits limits) {
         this.id = Objects.requireNonNull(id);
+        this.limits = Objects.requireNonNull(limits);
         this.category = GTRecipeCategory.createDefault(this);
         this.serializer = GTRecipeSerializer.forType(this);
     }
 
     public GTRecipeCategory getCategory() {
         return category;
+    }
+
+    public ItemFluidLimits getItemFluidLimits() {
+        return limits;
+    }
+
+    public record ItemFluidLimits(int itemInputs, int itemOutputs, int fluidInputs, int fluidOutputs) {
+        public ItemFluidLimits {
+            if (itemInputs < 0 || itemOutputs < 0 || fluidInputs < 0 || fluidOutputs < 0) {
+                throw new IllegalArgumentException("Machine recipe slot limits cannot be negative");
+            }
+        }
     }
 
     public RecipeSerializer<GTRecipe> getSerializer() {
