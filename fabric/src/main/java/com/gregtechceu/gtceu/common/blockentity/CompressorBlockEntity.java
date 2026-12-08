@@ -1,11 +1,11 @@
 package com.gregtechceu.gtceu.common.blockentity;
 
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedItemIngredient;
 import com.gregtechceu.gtceu.common.block.CompressorBlock;
-import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.fabric.registry.FabricRecipeRegistries;
 import com.gregtechceu.gtceu.fabric.transfer.item.TransactionalItemStorage;
 
@@ -64,6 +64,8 @@ public abstract class CompressorBlockEntity extends BlockEntity {
 
     public int getProgress() { return progress; }
 
+    public final MachineDefinition definition() { return ((CompressorBlock) getBlockState().getBlock()).definition(); }
+
     public List<ItemStack> heldItems() { return List.of(inputs.getStackInSlot(0), outputs.getStackInSlot(0)); }
 
     protected abstract boolean hasPower(int amount);
@@ -72,7 +74,11 @@ public abstract class CompressorBlockEntity extends BlockEntity {
 
     protected abstract int maxPowerCost();
 
-    protected abstract @Nullable Job prepareJob(ItemStack output, int duration, EnergyStack cost);
+    private @Nullable Job prepareJob(ItemStack output, int duration, EnergyStack cost) {
+        var definition = definition();
+        var modified = definition.recipeModifier().apply(definition, duration, cost);
+        return modified == null ? null : new Job(output, modified.duration(), modified.costPerTick());
+    }
 
     protected abstract String powerCostKey();
 
@@ -104,7 +110,7 @@ public abstract class CompressorBlockEntity extends BlockEntity {
         ItemStack input = inputs.getStackInSlot(0);
         if (input.isEmpty() || !hasPower(1)) return;
         // Read the current RecipeManager: no stale list to invalidate on datapack reload.
-        for (var holder : level.getRecipeManager().getAllRecipesFor(GTRecipeTypes.COMPRESSOR_RECIPES.get())) {
+        for (var holder : level.getRecipeManager().getAllRecipesFor(definition().recipeType())) {
             Match match = match(holder.value(), input);
             if (match == null || !hasPower(match.job().costPerTick()) || !insertOutput(match.job().output(), false)) {
                 continue;

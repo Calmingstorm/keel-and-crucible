@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
+from project_machines import derive
+
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = Path('assets/gtceu')
@@ -20,31 +22,32 @@ def read_json(root, path):
 
 
 class SteamCompressorAssetsTest(unittest.TestCase):
-    def test_block_states_select_native_idle_or_working_and_rotate_the_rear_vent(self):
-        state = read_json(FABRIC, f'blockstates/{NAME}.json')['variants']
-        native_state = read_json(GENERATED, f'blockstates/{NAME}.json')['variants']
-        native_model = read_json(GENERATED, f'models/{MODEL}.json')
-        parts = native_model.pop('multipart')
-        self.assertEqual(len(state), 8)
-        for label, suffix in (('idle', ''), ('working', '_active')):
-            model_id = MODEL + suffix
-            model = read_json(FABRIC, f'models/{model_id}.json')
-            expected = [part['apply'] for part in parts if part['when'] in (
-                {'recipe_logic_status': label}, {'steam_vent': 'back'})]
-            self.assertEqual(model, native_model | {'multipart': [{'apply': part} for part in expected]})
-            for face, angle in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
-                variant = dict(native_state[f'facing={face}'], model=f'gtceu:{model_id}')
-                self.assertEqual(variant.get('y', 0), angle)
-                self.assertEqual(state[f'facing={face},active={str(bool(suffix)).lower()}'], variant)
-                # The vent's north-facing plane is rotated 180° relative to the front before world rotation.
-                self.assertEqual(expected[1].get('y'), 180)
-        self.assertEqual(read_json(FABRIC, f'models/item/{NAME}.json'), {'parent': f'gtceu:{MODEL}'})
+    @classmethod
+    def setUpClass(cls):
+        cls.projected = derive(ROOT)
+
+    def test_native_all_axis_states_and_model_conditions(self):
+        for asset in (f'blockstates/{NAME}.json', f'models/{MODEL}.json', f'models/item/{NAME}.json'):
+            self.assertEqual(self.projected[f'resources/assets/gtceu/{asset}'], (GENERATED / asset).read_bytes())
+            self.assertFalse((FABRIC / asset).exists(), f'Handwritten asset shadows projection: {asset}')
+
+        state = json.loads(self.projected[f'resources/assets/gtceu/blockstates/{NAME}.json'])['variants']
+        self.assertEqual(set(state), {f'facing={face}' for face in ('north', 'east', 'south', 'west', 'up', 'down')})
+        self.assertEqual(state['facing=up'], {'model': f'gtceu:{MODEL}', 'x': 270, 'gtceu:z': 180})
+        self.assertEqual(state['facing=down'], {'model': f'gtceu:{MODEL}', 'x': 90})
+        parts = self.model_parts()
+        self.assertEqual(parts['working'], parts['waiting'])
+        self.assertEqual(parts['idle'], parts['suspend'])
+        self.assertEqual(parts['back'].get('y'), 180)
+
+    def model_parts(self):
+        model = json.loads(self.projected[f'resources/assets/gtceu/models/{MODEL}.json'])
+        return {next(iter(part['when'].values())): part['apply'] for part in model['multipart']}
 
     def test_native_geometry_sprites_and_animation_metadata(self):
         models = (
             (GENERATED, 'block/casings/steam/bricked_bronze'),
             (GENERATED, 'block/overlay/machine/overlay_steam_vent'),
-            (GENERATED, f'item/{NAME}'),
             (NATIVE, 'block/machine/template/sided/sided'),
             (NATIVE, 'block/cube/tinted/bottom_top'),
             (NATIVE, 'block/cube/tinted/default'),
@@ -55,10 +58,10 @@ class SteamCompressorAssetsTest(unittest.TestCase):
             self.assertEqual((FABRIC / path).read_bytes(), (root / path).read_bytes(), path)
             textures.update(value.removeprefix('gtceu:') for value in read_json(FABRIC, path).get('textures', {}).values()
                             if value.startswith('gtceu:'))
-        for suffix in ('', '_active'):
-            model = read_json(FABRIC, f'models/{MODEL}{suffix}.json')
+        for status in ('idle', 'working'):
+            model = self.model_parts()[status]['model']
             textures.update(value.removeprefix('gtceu:')
-                            for value in model['multipart'][0]['apply']['model']['textures'].values())
+                            for value in model['textures'].values())
 
         casing_model = read_json(GENERATED, 'models/block/bronze_brick_casing.json')
         casing_textures = {value.removeprefix('gtceu:') for value in casing_model['textures'].values()}

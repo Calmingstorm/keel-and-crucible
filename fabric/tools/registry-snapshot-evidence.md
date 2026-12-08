@@ -8,12 +8,12 @@ membership in the opposite order, and stable raw IDs on each loader across cold,
 It reports cross-loader raw IDs without rewriting them. The broad comparator still includes all missing material fluids.
 
 For the LV Compressor slice, run `python3 tools/verify_lv_compressor_snapshots.py --fabric <capture> --native <capture>`.
-It requires the bound LV block, item, block entity type, loot table, and shared compressor recipe type and serializer
+It requires the bound LV machine definition, block, item, block entity type, loot table, and shared compressor recipe type and serializer
 in all three phases. With default native config, the LV block appears exactly once in both
 `gtceu:mineable/pickaxe_or_wrench` and `c:mineable/wrench`, and in no other observed tag. These are live dynamic
 memberships from K10's `native-symmetric` capture; `MixinHelpers` also supplies the native single-item block loot
-at runtime, rather than checking in a loot JSON. The `gtceu:machine` definition is checked only on NeoForge and
-remains outside the Fabric slice. This check does not compare whole mining tags or cross-loader raw IDs.
+at runtime, rather than checking in a loot JSON. This check does not compare whole mining tags or cross-loader raw IDs.
+`tools/verify_steam_compressor_snapshots.py` performs the corresponding check for the LP definition and its steam dependencies.
 
 Coordinate the JVM slot, use Java 21, and check the `available` column of `free -g` first (do not start below 8 GB). Run in `fabric/`, with a fresh evidence directory **outside** `build/run/gameTest` (Loom clears that disposable world):
 

@@ -1,5 +1,9 @@
 package com.gregtechceu.gtceu.fabric.client.model;
 
+import com.gregtechceu.gtceu.api.data.RotationState;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
+
 import com.gregtechceu.gtceu.fabric.render.BlockRenderSnapshot;
 
 import com.mojang.math.Transformation;
@@ -75,7 +79,8 @@ final class MachineModels {
         if (variants.isEmpty() && parts.isEmpty()) {
             throw new JsonParseException("Machine model " + machineId + " needs variants or multipart");
         }
-        return new MachineUnbaked(display, List.copyOf(variants), List.copyOf(parts));
+        return new MachineUnbaked(display, List.copyOf(variants), List.copyOf(parts),
+                FabricRegistryBootstrap.MACHINES.get(machineId));
     }
 
     private static List<Choice> choices(@Nullable JsonElement value, Function<ResourceLocation, JsonObject> rawModel) {
@@ -157,7 +162,8 @@ final class MachineModels {
         }
     }
 
-    private record MachineUnbaked(BlockModel display, List<Selection> variants, List<Selection> parts)
+    private record MachineUnbaked(BlockModel display, List<Selection> variants, List<Selection> parts,
+                                  @Nullable MachineDefinition definition)
             implements UnbakedModel {
 
         @Override
@@ -203,7 +209,7 @@ final class MachineModels {
             TextureAtlasSprite particle = display.hasTexture("particle") ? sprites.apply(display.getMaterial("particle")) :
                     orientations.getFirst().particle(missing);
             BakedModel baked = new MachineBaked(base, missing, renderer == null, List.copyOf(orientations),
-                    state.getRotation(), particle);
+                    state.getRotation(), particle, definition);
             return renderer == null ? baked : PipeModels.wrapCovers(baked, sprites);
         }
     }
@@ -255,15 +261,17 @@ final class MachineModels {
         private final List<Orientation> orientations;
         private final Transformation outerRotation;
         private final TextureAtlasSprite particle;
+        private final @Nullable MachineDefinition definition;
 
         MachineBaked(BakedModel display, BakedModel missing, boolean vanillaFallback, List<Orientation> orientations,
-                     Transformation outerRotation, TextureAtlasSprite particle) {
+                     Transformation outerRotation, TextureAtlasSprite particle, @Nullable MachineDefinition definition) {
             super(display);
             this.missing = missing;
             this.vanillaFallback = vanillaFallback;
             this.orientations = orientations;
             this.outerRotation = outerRotation;
             this.particle = particle;
+            this.definition = definition;
         }
 
         @Override
@@ -290,15 +298,27 @@ final class MachineModels {
                     }
                     break;
                 }
+                if (definition != null && state.is(definition.getBlock()) &&
+                        definition.rotationState() == RotationState.ALL &&
+                        state.getValue(definition.rotationState().property) == Direction.UP) {
+                    // The native non-extended UP blockstate uses X=270 plus Z=180. Vanilla drops gtceu:z.
+                    return orientations.get(2);
+                }
             }
             return orientations.getFirst();
+        }
+
+        private Map<String, String> properties(@Nullable BlockState state, Map<String, String> snapshot) {
+            if (definition == null || (state != null && !state.is(definition.getBlock()))) return snapshot;
+            // Synchronized immutable blockstate drives these machines. No BE packet or extra invalidation needed.
+            return state == null ? definition.render().properties(false) : definition.render().properties(state);
         }
 
         @Override
         public void emitBlockQuads(BlockAndTintGetter view, BlockState state, BlockPos pos,
                                    Supplier<RandomSource> random, RenderContext context) {
             BlockRenderSnapshot data = RenderSnapshots.get(view, pos);
-            emit(orientation(state), data.properties(), random, choice -> {
+            emit(orientation(state), properties(state, data.properties()), random, choice -> {
                 if (choice.delegate() != null) choice.delegate().emitBlockQuads(view, state, pos, random, context);
                 for (var face : choice.faces()) face.emit(context.getEmitter(), data.paintColor());
             }, () -> missing.emitBlockQuads(view, state, pos, random, context));
@@ -306,7 +326,7 @@ final class MachineModels {
 
         @Override
         public void emitItemQuads(ItemStack stack, Supplier<RandomSource> random, RenderContext context) {
-            emit(orientations.getFirst(), Map.of(), random, choice -> {
+            emit(orientations.getFirst(), properties(null, Map.of()), random, choice -> {
                 if (choice.delegate() != null) choice.delegate().emitItemQuads(stack, random, context);
                 for (var face : choice.faces()) face.emit(context.getEmitter(), -1);
             }, () -> missing.emitItemQuads(stack, random, context));
@@ -330,7 +350,7 @@ final class MachineModels {
         @Override
         public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction cull, RandomSource random) {
             List<BakedQuad> quads = new ArrayList<>();
-            emit(orientation(state), Map.of(), () -> random, choice -> {
+            emit(orientation(state), properties(state, Map.of()), () -> random, choice -> {
                 if (choice.delegate() != null) quads.addAll(choice.delegate().getQuads(state, cull, random));
                 for (var face : choice.faces()) {
                     if (face.cull() == cull) quads.add(face.quad());

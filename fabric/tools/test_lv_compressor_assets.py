@@ -6,6 +6,7 @@ import unittest
 
 from check_projection import LOCALE
 from project_casings import derive
+from project_machines import derive as derive_machines
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,22 +23,20 @@ def read_json(root, path):
 
 
 class LvCompressorAssetsTest(unittest.TestCase):
-    def test_blockstates_map_both_native_active_states_to_the_same_model(self):
+    @classmethod
+    def setUpClass(cls):
+        cls.projected = derive_machines(ROOT)
+
+    def test_native_blockstates_and_recipe_status_model(self):
         native_state = read_json(GENERATED, f'blockstates/{NAME}.json')['variants']
         native_model = read_json(GENERATED, f'models/{MODEL}.json')
-        native_variants = native_model.pop('variants')
-        expected = {}
-        for active, suffix, statuses in (('false', '', ('idle', 'suspend')),
-                                         ('true', '_active', ('working', 'waiting'))):
-            model = MODEL + suffix
-            selected, equivalent = (native_variants[f'recipe_logic_status={state}'] for state in statuses)
-            self.assertEqual(selected, equivalent)
-            self.assertEqual(read_json(FABRIC, f'models/{model}.json'), native_model | {'variants': {'': selected}})
-            for facing, variant in native_state.items():
-                expected[f'{facing},active={active}'] = variant | {'model': f'gtceu:{model}'}
-        self.assertEqual(read_json(FABRIC, f'blockstates/{NAME}.json'), {'variants': expected})
-        item = f'models/item/{NAME}.json'
-        self.assertEqual((FABRIC / item).read_bytes(), (GENERATED / item).read_bytes())
+        variants = native_model['variants']
+        for status, equivalent in (('idle', 'suspend'), ('working', 'waiting')):
+            self.assertEqual(variants[f'recipe_logic_status={status}'], variants[f'recipe_logic_status={equivalent}'])
+        self.assertEqual(set(native_state), {f'facing={face}' for face in ('north', 'east', 'south', 'west')})
+        for asset in (f'blockstates/{NAME}.json', f'models/{MODEL}.json', f'models/item/{NAME}.json'):
+            self.assertEqual(self.projected[f'resources/assets/gtceu/{asset}'], (GENERATED / asset).read_bytes())
+            self.assertFalse((FABRIC / asset).exists(), f'Handwritten asset shadows projection: {asset}')
 
     def test_gtceu_model_texture_and_animation_closure(self):
         def chain(model, textures):
@@ -51,8 +50,9 @@ class LvCompressorAssetsTest(unittest.TestCase):
             self.assertEqual(model.removeprefix('minecraft:'), 'block/cube')
             return textures
 
-        for suffix in ('', '_active'):
-            model = read_json(FABRIC, f'models/{MODEL}{suffix}.json')['variants']['']['model']
+        models = json.loads(self.projected[f'resources/assets/gtceu/models/{MODEL}.json'])['variants']
+        for status in ('idle', 'working'):
+            model = models[f'recipe_logic_status={status}']['model']
             textures = chain(model['parent'], model['textures'])
             for ref in textures.values():
                 if ref.startswith('#'):
