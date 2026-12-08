@@ -27,12 +27,12 @@ final class MaterialCatalogGameTest {
 
     private static final Identifier TEST_ID = GTCEu.id("kc263test:material_catalog");
     private static final Set<String> ELEMENTAL_FLUID_IDS = Set.of("bismuth", "carbon", "cerium", "chlorine", "deuterium",
-            "helium_3", "hydrogen", "krypton", "lanthanum", "lutetium", "magnesium", "neon", "potassium", "xenon");
+            "helium_3", "hydrogen", "krypton", "lanthanum", "lutetium", "magnesium", "molybdenum", "neon", "potassium", "xenon");
     private static final List<String> MATERIAL_IDS = Arrays.stream("""
             actinium astatine barium berkelium bismuth bohrium boron caesium calcium californium carbon cerium chlorine
             copernicium curium deuterium dubnium dysprosium einsteinium erbium fermium flerovium francium gadolinium
             germanium hafnium hassium helium_3 holmium hydrogen iodine krypton lanthanum lawrencium livermorium
-            lutetium magnesium mendelevium meitnerium moscovium neon neptunium nihonium nobelium oganesson phosphorus
+            lutetium magnesium mendelevium meitnerium molybdenum moscovium neon neptunium nihonium nobelium oganesson phosphorus
             polonium potassium praseodymium promethium protactinium radium rhenium roentgenium rubidium rutherfordium
             scandium seaborgium selenium sodium strontium technetium tellurium tennessine terbium thallium thulium xenon
             ytterbium zirconium
@@ -62,6 +62,7 @@ final class MaterialCatalogGameTest {
                 new Dust("lanthanum", "La", 0xd17d50, 0x4a3560, "metallic"),
                 new Dust("lutetium", "Lu", 0x00ccff, 0x4c687a, "metallic"),
                 new Dust("magnesium", "Mg", 0xd6e3ff, 0x594d19, "fine"),
+                new Dust("molybdenum", "Mo", 0xc1c1ce, 0x404068, "shiny"),
                 new Dust("phosphorus", "P", 0x77332c, 0x220202, "dull"),
                 new Dust("potassium", "K", 0xd2e1f2, 0x6189b8, "metallic"),
                 new Dust("sodium", "Na", 0x7c80ff, 0x2b30a3, "metallic"));
@@ -98,9 +99,9 @@ final class MaterialCatalogGameTest {
         var dustIds = dusts.stream().map(Dust::id).toList();
         for (String id : MATERIAL_IDS) {
             var material = materials.getValue(GTCEu.id(id));
-            boolean bismuth = id.equals("bismuth");
+            boolean ingot = id.equals("bismuth") || id.equals("molybdenum");
             boolean fluid = ELEMENTAL_FLUID_IDS.contains(id);
-            test.assertTrue(material.getElement() != null && material.hasProperty(PropertyKey.INGOT) == bismuth
+            test.assertTrue(material.getElement() != null && material.hasProperty(PropertyKey.INGOT) == ingot
                     && !material.hasProperty(PropertyKey.GEM) && !material.hasFlag(MaterialFlags.FORCE_GENERATE_BLOCK),
                     "wrong elemental or storage block eligibility: " + id);
             test.assertTrue(material.hasProperty(PropertyKey.FLUID) == fluid, "unexpected fluid eligibility: " + id);
@@ -127,6 +128,8 @@ final class MaterialCatalogGameTest {
             if (BuiltInRegistries.ITEM.getValue(id) instanceof TagPrefixItem) actualItems.add(id.getPath());
         }
         expectedItems.add("bismuth_ingot"); // The storage test checks the ingot and block item identity.
+        expectedItems.add("molybdenum_ingot"); // The furnace test checks the registered smelting result.
+        expectedItems.add("raw_molybdenum");
         test.assertTrue(actualItems.equals(expectedItems), "wrong native material form IDs: " + actualItems);
         // No partially declared metal, fluid or flagged ore should leak into the registry.
         for (String id : Set.of("aluminium", "cadmium", "sulfur")) {
