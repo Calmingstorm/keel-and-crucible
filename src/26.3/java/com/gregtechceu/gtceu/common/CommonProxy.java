@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTItems;
+import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTRecipeCapabilities;
@@ -53,6 +54,7 @@ public final class CommonProxy {
         ElementMaterials.register();
         GTDataComponents.init(modBus);
         GTCreativeModeTabs.init();
+        GTMachines.register(modBus);
         GTItems.init();
 
         // Keep the accepted slices active until their original owners migrate.

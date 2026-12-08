@@ -1,0 +1,8 @@
+{
+  "electrolyzer": {
+    "sounds": [
+      {"type": "file", "name": "gtceu:electrolyzer"}
+    ],
+    "subtitle": "gtceu.subtitle.electrolyzer"
+  }
+}
