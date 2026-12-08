@@ -2,7 +2,7 @@
 
 The first registered GT machine recipe types are `gtceu:compressor` and
 `gtceu:extractor`. Their default categories and one serializer per type use the
-matching names in their respective registries. The active datapack contains two
+matching names in their respective registries. The runtime pack contains two
 canonical vanilla-material recipes from `VanillaStandardRecipes` and
 `SeparationRecipes`, respectively:
 
@@ -35,5 +35,5 @@ type; it does not establish Assembly Line data-stick compatibility.
 
 This is a codec and data-loading slice. It does not add machine execution,
 viewer layouts, a scanner, a full recipe catalog, KubeJS recipe actions, or scoped
-client recipe sync. The existing recipe snapshot and reload witness are separate
-from these native registrations.
+client recipe sync. See [the N12 runtime pack](neoforge-26.3-recipe-runtime.md)
+for how these recipes enter the native registry and are replaced across reloads.
