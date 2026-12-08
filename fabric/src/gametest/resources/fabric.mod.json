@@ -6,6 +6,7 @@
   "environment": "server",
   "entrypoints": {
     "main": [
+      "com.gregtechceu.gtceu.fabric.gametest.DeathAndTossGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.F13BucketGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyRoutingGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrationFixtures",
@@ -31,6 +32,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.ConfigurationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.DamageTypeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.DataComponentGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.DeathAndTossGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.ElectricCompressorGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyBoundaryGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",

@@ -6,13 +6,17 @@
   "mixins": [
     "BlockDropMixin",
     "BucketContainerTargetMixin",
+    "EntityDropMixin",
     "GameplayPlayerMixin",
     "LaserPipeHarvestMixin",
     "LaserPipeOutputNeighborMixin",
     "LaserPipeUseMixin",
+    "LivingDeathDropMixin",
     "MachineInteractionMixin",
+    "PlayerTossMixin",
     "RecipeHolderMixin",
     "ReloadableServerResourcesMixin",
+    "ServerPlayerDropMixin",
     "TagEntryMixin",
     "TagLoaderMixin"
   ],
