@@ -125,6 +125,7 @@ tasks.named('processResources') {
     from('src/main/resources') {
         include 'assets/gtceu/textures/block/casings/voltage/lv/*.png'
         include 'assets/gtceu/textures/block/machines/electric_furnace/overlay_front*.png'
+        include 'assets/gtceu/textures/block/casings/signs/machine_casing_biohazard.png'
     }
 }
 

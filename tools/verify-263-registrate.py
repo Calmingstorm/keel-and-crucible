@@ -108,9 +108,33 @@ def check_assets(jar):
             and lang.get("block.gtceu.rubber_planks") == "Rubber Planks"
             and lang.get("block.gtceu.rubber_wall_sign") == "Rubber Wall Sign", "missing generated translations")
     check_material_dust_assets(jar, root, lang)
+    check_strict_crafting(jar, root, lang)
     check_neon_client(jar.read, set(jar.namelist()))
     check_neon_server(jar.read)
     check_neon_packaged_texture(jar.read)
+
+
+def check_strict_crafting(jar, root, lang):
+    recipe = document(jar, "data/gtceu/recipe/shaped/warning_sign_bio_hazard.json")
+    require(recipe == {"type": "gtceu:crafting_shaped_strict", "show_notification": False,
+                       "pattern": [" Y ", " MB", "   "],
+                       "key": {"Y": "#c:dyes/yellow", "M": "gtceu:solid_machine_casing", "B": "#c:dyes/black"},
+                       "result": {"id": "gtceu:bio_hazard_sign_block"}}, "wrong native strict recipe resource")
+    for block_id, name, texture in (
+        ("solid_machine_casing", "Solid Machine Casing", "solid/machine_casing_solid_steel"),
+        ("bio_hazard_sign_block", "Bio Hazard Sign Block", "signs/machine_casing_biohazard"),
+    ):
+        model = f"gtceu:block/{block_id}"
+        texture = f"block/casings/{texture}"
+        require(document(jar, f"{root}/blockstates/{block_id}.json")["variants"][""]["model"] == model
+                and document(jar, f"{root}/items/{block_id}.json")["model"]["model"] == model
+                and document(jar, f"{root}/models/block/{block_id}.json")["textures"]["all"] == f"gtceu:{texture}"
+                and jar.read(f"{root}/textures/{texture}.png").startswith(b"\x89PNG\r\n\x1a\n"),
+                f"broken model or texture for {block_id}")
+        require(lang.get(f"block.gtceu.{block_id}") == name, f"missing casing translation for {block_id}")
+        loot = document(jar, f"data/gtceu/loot_table/blocks/{block_id}.json")
+        drops = {entry.get("name") for pool in loot["pools"] for entry in pool["entries"]}
+        require(drops == {f"gtceu:{block_id}"}, f"wrong self-drop for {block_id}")
 
 
 def check_material_dust_assets(jar, root, lang):

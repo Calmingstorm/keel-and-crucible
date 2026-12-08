@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTItems;
@@ -14,6 +15,7 @@ import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTRecipeCapabilities;
 import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
+import com.gregtechceu.gtceu.common.data.GTRecipeSerializers;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.materials.ElementMaterials;
@@ -42,6 +44,7 @@ public final class CommonProxy {
         modBus.addListener(GTRecipeCapabilities::register);
         modBus.addListener(GTRecipeConditions::register);
         modBus.addListener(GTRecipeTypes::register);
+        GTRecipeSerializers.register(modBus);
         modBus.addListener(EventPriority.LOW, CommonProxy::registerMaterialContent);
         modBus.addListener(EventPriority.LOWEST, CommonProxy::closeMaterials);
         modBus.addListener(GTMaterialFluids::registerCapabilities);
@@ -54,6 +57,7 @@ public final class CommonProxy {
         GTDataComponents.init(modBus);
         GTCreativeModeTabs.init();
         GTItems.init();
+        GTBlocks.init();
 
         // Keep the accepted slices active until their original owners migrate.
         RubberWood.register(modBus);
