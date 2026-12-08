@@ -61,6 +61,8 @@ public final class TransferTankBlockEntity extends BlockEntity {
 
     private final ResourceHandler<FluidResource> input = new TankFace(true);
     private final ResourceHandler<FluidResource> output = new TankFace(false);
+    private final ExternalTransfer.Endpoint<ResourceHandler<FluidResource>> bucketSource =
+            new ExternalTransfer.Endpoint<>(this, () -> fluid(Direction.DOWN));
     private final EnergyHandler power = new EnergyHandler() {
         @Override
         public long getAmountAsLong() { return staged.energy; }
@@ -111,13 +113,10 @@ public final class TransferTankBlockEntity extends BlockEntity {
 
     /** One full bucket or nothing, even if the caller commits after a failed attempt. */
     public boolean fillBucket(HeldBucket hand, TransactionContext parent) {
-        var bucket = hand.fluid();
-        if (isRemoved() || bucket == null || staged.amount < FluidType.BUCKET_VOLUME) return false;
+        if (isRemoved() || staged.amount < FluidType.BUCKET_VOLUME) return false;
         try (var exchange = Transaction.open(parent)) {
-            var resource = output.getResource(0);
             int volume = FluidType.BUCKET_VOLUME;
-            if (bucket.insert(resource, volume, exchange) != volume ||
-                    output.extract(resource, volume, exchange) != volume ||
+            if (ExternalTransfer.move(bucketSource, hand.endpoint(), volume, exchange) != volume ||
                     power.extract(BUCKET_COST, exchange) != BUCKET_COST) {
                 return false;
             }

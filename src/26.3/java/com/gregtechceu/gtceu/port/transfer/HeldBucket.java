@@ -49,8 +49,14 @@ public final class HeldBucket {
         this.staged = inventory.getItem(slot).copy();
     }
 
-    @Nullable ResourceHandler<FluidResource> fluid() {
+    private @Nullable ResourceHandler<FluidResource> fluid() {
         if (creative || !staged.is(Items.BUCKET) || staged.getCount() != 1) return null;
         return ItemAccess.forHandlerIndexStrict(stagingSlot, 0).getCapability(Capabilities.Fluid.ITEM);
     }
+
+    ExternalTransfer.Endpoint<ResourceHandler<FluidResource>> endpoint() {
+        return new ExternalTransfer.Endpoint<>(new Slot(inventory, slot), this::fluid);
+    }
+
+    private record Slot(Inventory inventory, int index) {}
 }

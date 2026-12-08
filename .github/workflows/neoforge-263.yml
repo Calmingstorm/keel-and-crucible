@@ -39,8 +39,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: true
-      - name: Build, verify the core and Registrate archives, and reproduce datagen
-        run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyCoreMixinArtifact verifyRegistrateArtifact verifyRegistrateDatagen
+      - name: Build, verify core, Registrate, and runtime archives, and reproduce datagen
+        run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyCoreMixinArtifact verifyRegistrateArtifact verifyRuntimeLibraries verifyRegistrateDatagen
       - name: Verify the LV furnace model input contract
         run: |
           ./gradlew --no-daemon --max-workers=4 verifyGameTests -PgameTestId=kc263test:machine_model
@@ -48,7 +48,7 @@ jobs:
           cp build/run/gameTest/logs/latest.log build/gametest-machine_model.log
       - name: Verify the explicitly selected 26.3 GameTests
         run: |
-          for id in bootstrap material_foundation material_catalog material_forms registrate recipe_reload recipe_codecs persistence transactions; do
+          for id in bootstrap material_foundation material_catalog material_forms registrate recipe_reload recipe_codecs persistence transactions config_defaults config_legacy config_sync external_transfer; do
             ./gradlew --no-daemon --max-workers=4 verifyGameTests "-PgameTestId=kc263test:$id"
             cp build/run/gameTest/gametest.xml "build/gametest-$id.xml"
             cp build/run/gameTest/logs/latest.log "build/gametest-$id.log"

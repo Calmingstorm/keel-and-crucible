@@ -2,21 +2,25 @@
 # Cold Linux dedicated smoke. The template must be a verified vanilla NeoForge
 # server installation with no mods. Every test gets its own private copy.
 set -euo pipefail
-if [[ $# -lt 3 || $# -gt 4 ]]; then
-    echo 'Usage: bash tools/smoke-263-packaged.sh SERVER_TEMPLATE MOD_JAR NEW_EVIDENCE_DIR [EXTRA_LOG_MARKER]' >&2
+if [[ $# -lt 3 ]]; then
+    echo 'Usage: bash tools/smoke-263-packaged.sh SERVER_TEMPLATE MOD_JAR NEW_EVIDENCE_DIR [EXTRA_LOG_MARKER [EXTRA_MOD_JAR...]]' >&2
     exit 64
 fi
 template=$(realpath -e -- "$1")
 jar=$(realpath -e -- "$2")
 evidence=$(realpath -m -- "$3")
 extra_marker=${4:-}
+extra_jars=()
+if (( $# > 4 )); then
+    for path in "${@:5}"; do extra_jars+=("$(realpath -e -- "$path")"); done
+fi
 export JAVA_HOME=${JAVA25_HOME:-/usr/lib/jvm/java-25-openjdk-amd64}
 args='libraries/net/neoforged/neoforge/26.3.0.119/unix_args.txt'
 [[ -f "$template/$args" && -f "$jar" ]]
 [[ ! -d "$template/mods" || -z $(find "$template/mods" -mindepth 1 -print -quit) ]]
 umask 077
 mkdir -- "$evidence"
-exec 9</tmp/kc-jvm.lock2
+exec 9<"${KC_JVM_LOCK:-/tmp/kc-jvm.lock2}"
 flock -w 14400 9
 free -g
 available_kib() { awk '$1 == "MemAvailable:" {print $2; exit}' /proc/meminfo; }
@@ -40,7 +44,11 @@ cd -- "$scratch"
 cp -a --reflink=auto -- "$template/libraries" libraries
 mkdir mods home tmp
 cp -- "$jar" mods/
-sha256sum "mods/${jar##*/}" > "$evidence/artifact.sha256"
+for path in "${extra_jars[@]}"; do
+    [[ ! -e "mods/${path##*/}" ]]
+    cp -- "$path" mods/
+done
+sha256sum mods/*.jar > "$evidence/artifact.sha256"
 printf 'eula=true\n' > eula.txt
 cat > server.properties <<'EOF'
 server-ip=127.0.0.1

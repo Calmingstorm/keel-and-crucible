@@ -40,7 +40,8 @@ set) regardless of the default Java in your shell:
 bash tools/locked-gradle-263.sh --no-build-cache clean build verifyGameTests
 ```
 
-The helper acquires `/tmp/kc-jvm.lock2` and checks available memory during
+The helper acquires `/tmp/kc-jvm.lock2` by default (override with
+`KC_JVM_LOCK=/tmp/kc-jvm.lock` for lanes 2/4) and checks available memory during
 the run. The GameTest process uses a disposable world and does not open a
 network listener. The default selection is `kc263test:bootstrap`; pass
 `-PgameTestId=kc263test:<id>` for a different registered test. Verification
@@ -54,12 +55,51 @@ For a cold production-JAR smoke on Linux, install the pinned official
 NeoForge server in a clean directory (no mods) and run:
 
 ```sh
-bash tools/smoke-263-packaged.sh /path/to/server-template build/libs/*-port.jar /path/to/new-evidence-directory
+bash tools/smoke-263-packaged.sh /path/to/server-template build/libs/*-port.jar /path/to/new-evidence-directory '' /path/to/configuration-neoforge-4.1.5+26.3.jar
 ```
 
-The harness runs only the packaged mod, not the dev classpath or test mod.
+The harness runs the packaged mods, not the dev classpath or test mod.
 It creates a fresh world in a loopback-only network namespace, records the
 listener and bootstrap marker, shuts the server down, and removes its world.
+
+## N23: Configuration and ModularUI runtimes
+
+Both physical sides require [Configuration 4.1.5 for NeoForge 26.3](https://modrinth.com/mod/configuration/version/fk2c4evL).
+Install it separately. The official descriptor declares MIT, but the matched
+source and JAR have no original copyright/permission notice; the port does not
+redistribute either. K&C still loads `config/gtceu.yaml` with its original keys,
+defaults, and synchronized-field scope. In particular the FE converter blocks
+remain opt-in. Settings for unported consumers can be saved but do not activate
+those consumers; the config integration does not port the loot hook, bloom
+listener, or language generator.
+
+K&C nests one NeoForge 26.3 build of brachy's ModularUI Modern. The LGPL source,
+original notices and build are in `modularui-26.3/`. EvalEx 3.6.0 is a non-mod
+Jar-in-Jar dependency of ModularUI alone. `verifyRuntimeLibraries` checks
+those archive boundaries and the split standalone/source artifacts. A standalone
+ModularUI with the exact supported mod version can replace the nested library.
+Other ports or versions with the same mod ID are not compatible. This row
+does not activate K&C machine screens or ModularUI's optional integrations.
+
+## N20: external native transfers
+
+The 26.3 bridge wraps NeoForge's item, fluid and FE capabilities. A block endpoint
+is tied to a receiving face and to its owner's lifetime. The cache re-queries
+after native invalidation; providers must call `invalidateCapabilities` when
+handler identity or sided exposure changes. Regular amount changes do not
+invalidate the cache. Endpoint keys and handler identity prevent self-moves,
+including across two faces of one block. K&C-owned wrappers over a shared
+store must share an explicit endpoint key; opaque third-party aliases cannot
+be inferred across different blocks.
+
+All moves participate in the caller's transaction. The existing N07 tank
+uses the fluid bridge for its held bucket; the slot and tank publish only at
+the root, after the separate energy debit succeeded. The generalized item
+and FE cases use test fixtures, not new machine or item registrations. The
+converter guard hides a disabled endpoint and fences a previously resolved
+handle. Raw FE is independent of that guard. No automatic EU-packet conversion
+is claimed: a partial packet remainder cannot safely live in a capability
+cache that may be invalidated.
 
 ## N10a: registry foundation slice
 
