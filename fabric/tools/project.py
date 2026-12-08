@@ -78,17 +78,20 @@ def check_loader(text, admitted):
         raise Reject(f'UNCLASSIFIED_LOADER_REFERENCE: {joined[prefix.start():prefix.end() + 50]}')
 
 
-def locate(text, anchor, rule_id, method=False):
+def locate_all(text, anchor, rule_id, count=1):
     ts = tokens(text)
     needle = [t[0] for t in tokens(anchor)]
     if not needle:
         raise Reject(f'INVALID_ANCHOR: {rule_id}')
     values = [t[0] for t in ts]
     hits = [i for i in range(len(ts)) if values[i:i + len(needle)] == needle]
-    if len(hits) != 1:
-        raise Reject(f'ANCHOR_COUNT: {rule_id}: expected 1, got {len(hits)}')
-    start = hits[0]
-    end = start + len(needle) - 1
+    if type(count) is not int or count < 1 or len(hits) != count:
+        raise Reject(f'ANCHOR_COUNT: {rule_id}: expected {count}, got {len(hits)}')
+    return ts, values, [(start, start + len(needle) - 1) for start in hits]
+
+
+def locate(text, anchor, rule_id, method=False):
+    ts, values, [(start, end)] = locate_all(text, anchor, rule_id)
     if method:
         if values[end] != '{':
             raise Reject(f'INVALID_METHOD_ANCHOR: {rule_id}')
@@ -190,8 +193,17 @@ def derive(path, raw, entry):
         text = entry['prefix'] + '\n\n'.join(text[a:b] for a, b in regions) + '\n}\n'
     elif kind == 'java':
         for rule in entry['rules']:
-            a, b = locate(text, rule['match'], rule['id'])
-            text = text[:a] + rule['replace'] + text[b:]
+            count = rule.get('count', 1)
+            if count != 1 and 'source_sha256' not in entry:
+                raise Reject(f'UNPINNED_REPEATED_ANCHOR: {rule["id"]}')
+            ts, _, hits = locate_all(text, rule['match'], rule['id'], count)
+            end = len(text)
+            for start, stop in reversed(hits):
+                a, b = ts[start][1], ts[stop][2]
+                if b > end:
+                    raise Reject(f'OVERLAPPING_ANCHORS: {rule["id"]}')
+                text = text[:a] + rule['replace'] + text[b:]
+                end = a
     else:
         raise Reject(f'INVALID_KIND: {kind}')
     check_loader(text, [])

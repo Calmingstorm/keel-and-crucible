@@ -1,0 +1,28 @@
+{
+  "multipart": [
+    { "when": { "active": "false", "down": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap", "uvlock": true } },
+    { "when": { "active": "false", "up": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap", "x": 180, "uvlock": true } },
+    { "when": { "active": "false", "north": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap", "x": 90, "y": 180, "uvlock": true } },
+    { "when": { "active": "false", "south": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap", "x": 90, "uvlock": true } },
+    { "when": { "active": "false", "west": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap", "x": 90, "y": 90, "uvlock": true } },
+    { "when": { "active": "false", "east": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap", "x": 90, "y": 270, "uvlock": true } },
+    { "when": { "active": "false", "down": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm", "uvlock": true } },
+    { "when": { "active": "false", "up": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm", "x": 180, "uvlock": true } },
+    { "when": { "active": "false", "north": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm", "x": 90, "y": 180, "uvlock": true } },
+    { "when": { "active": "false", "south": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm", "x": 90, "uvlock": true } },
+    { "when": { "active": "false", "west": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm", "x": 90, "y": 90, "uvlock": true } },
+    { "when": { "active": "false", "east": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm", "x": 90, "y": 270, "uvlock": true } },
+    { "when": { "active": "true", "down": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap_active", "uvlock": true } },
+    { "when": { "active": "true", "up": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap_active", "x": 180, "uvlock": true } },
+    { "when": { "active": "true", "north": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap_active", "x": 90, "y": 180, "uvlock": true } },
+    { "when": { "active": "true", "south": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap_active", "x": 90, "uvlock": true } },
+    { "when": { "active": "true", "west": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap_active", "x": 90, "y": 90, "uvlock": true } },
+    { "when": { "active": "true", "east": "false" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/cap_active", "x": 90, "y": 270, "uvlock": true } },
+    { "when": { "active": "true", "down": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm_active", "uvlock": true } },
+    { "when": { "active": "true", "up": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm_active", "x": 180, "uvlock": true } },
+    { "when": { "active": "true", "north": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm_active", "x": 90, "y": 180, "uvlock": true } },
+    { "when": { "active": "true", "south": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm_active", "x": 90, "uvlock": true } },
+    { "when": { "active": "true", "west": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm_active", "x": 90, "y": 90, "uvlock": true } },
+    { "when": { "active": "true", "east": "true" }, "apply": { "model": "gtceu:block/pipe/normal_laser_pipe/arm_active", "x": 90, "y": 270, "uvlock": true } }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "baseline": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
+  "native_commit": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
+  "entries": {
+    "src/main/java/com/gregtechceu/gtceu/api/pipenet/Node.java": {
+      "kind": "java", "loader_imports": [], "rules": [],
+      "source_sha256": "9ab9052c1a71c6f87c00b09c4cfa276422c9c40bf1c7222a6432fa15866fd5f9",
+      "output": "java/com/gregtechceu/gtceu/api/pipenet/Node.java"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/pipenet/LevelPipeNet.java": {
+      "kind": "java", "loader_imports": [],
+      "source_sha256": "bb2d027d01b627c254b84c6781563a4578600527fc59175b7551c8035fda84ca",
+      "output": "java/com/gregtechceu/gtceu/api/pipenet/LevelPipeNet.java",
+      "rules": [
+        {"id": "f08.pipes.level.drop-wide-utility", "match": "import com.gregtechceu.gtceu.utils.GTUtil;", "replace": ""},
+        {"id": "f08.pipes.level.same-direction-order", "match": "GTUtil.DIRECTIONS", "replace": "Direction.values()"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/pipenet/PipeNet.java": {
+      "kind": "java", "loader_imports": ["net.neoforged.neoforge.common.util.INBTSerializable"],
+      "source_sha256": "67ae7d32ef753dabc86adaa6aafdcd1a748a33a6d26c2c6e472a6bd892586b66",
+      "output": "java/com/gregtechceu/gtceu/api/pipenet/PipeNet.java",
+      "rules": [
+        {"id": "f08.pipes.net.drop-wide-utility", "match": "import com.gregtechceu.gtceu.utils.GTUtil;", "replace": ""},
+        {"id": "f08.pipes.net.drop-neo-nbt-import", "match": "import net.neoforged.neoforge.common.util.INBTSerializable;", "replace": ""},
+        {"id": "f08.pipes.net.drop-neo-nbt-interface", "match": " implements INBTSerializable<CompoundTag>", "replace": ""},
+        {"id": "f08.pipes.net.keep-nbt-serialize", "match": "@Override public CompoundTag serializeNBT(HolderLookup.Provider provider)", "replace": "public CompoundTag serializeNBT(HolderLookup.Provider provider)"},
+        {"id": "f08.pipes.net.keep-nbt-deserialize", "match": "@Override public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt)", "replace": "public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt)"},
+        {"id": "f08.pipes.net.same-direction-order", "match": "GTUtil.DIRECTIONS", "count": 4, "replace": "Direction.values()"},
+        {"id": "f08.pipes.net.persist-open-ends", "match": "if (pipeNetAtOffset == null) { return; }", "replace": "if (pipeNetAtOffset == null) {\n            worldData.setDirty();\n            return;\n        }"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/pipenet/PipeNetWalker.java": {
+      "kind": "java", "loader_imports": [],
+      "source_sha256": "5ed56c8f9467b6f08bfc7c975ec29414d758aca5cd71780c7a76e6bdfd909245",
+      "output": "java/com/gregtechceu/gtceu/api/pipenet/PipeNetWalker.java",
+      "rules": [
+        {"id": "f08.pipes.walker.logger", "match": "import com.gregtechceu.gtceu.GTCEu;", "replace": "import com.gregtechceu.gtceu.fabric.GTFabric;"},
+        {"id": "f08.pipes.walker.logger-use", "match": "GTCEu.LOGGER", "count": 2, "replace": "GTFabric.LOGGER"},
+        {"id": "f08.pipes.walker.drop-wide-utility", "match": "import com.gregtechceu.gtceu.utils.GTUtil;", "replace": ""},
+        {"id": "f08.pipes.walker.same-direction-order", "match": "GTUtil.DIRECTIONS", "replace": "Direction.values()"},
+        {"id": "f08.pipes.walker.narrow-node", "match": "IPipeNode<?, ?>", "count": 2, "replace": "PipeTraversalNode"},
+        {"id": "f08.pipes.walker.require-loaded-source", "match": "BlockEntity thisPipe = getLevel().getBlockEntity(currentPos);", "replace": "if (!getLevel().isLoaded(currentPos)) return false;\n            BlockEntity thisPipe = getLevel().getBlockEntity(currentPos);"},
+        {"id": "f08.pipes.walker.respect-source-face-block", "match": "if (accessSide == from || !pipeTile.isConnected(accessSide))", "replace": "if (accessSide == from || !pipeTile.isConnected(accessSide) || pipeTile.isBlocked(accessSide))"},
+        {"id": "f08.pipes.walker.manual-getter-import", "match": "import lombok.Getter;", "replace": ""},
+        {"id": "f08.pipes.walker.manual-getter-annotations", "match": "@Getter", "count": 3, "replace": ""},
+        {"id": "f08.pipes.walker.manual-getters", "match": "private boolean failed = false;", "replace": "private boolean failed = false;\n\n    public int getWalkedBlocks() { return walkedBlocks; }\n    public boolean isInvalid() { return invalid; }\n    public boolean isFailed() { return failed; }"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/pipenet/IRoutePath.java": {
+      "kind": "java", "loader_imports": ["net.neoforged.neoforge.capabilities.BlockCapability"],
+      "source_sha256": "b4c7751e6d7548247db99c044f4713e6b854168818b723a0fe13458e974a2b3d",
+      "output": "java/com/gregtechceu/gtceu/api/pipenet/IRoutePath.java",
+      "rules": [
+        {"id": "f08.pipes.route.lookup-import", "match": "import net.neoforged.neoforge.capabilities.BlockCapability;", "replace": "import net.fabricmc.fabric.api.lookup.v1.block.BlockApiLookup;"},
+        {"id": "f08.pipes.route.loaded-target-entity", "match": "return level.getBlockEntity(getTargetPipePos().relative(getTargetFacing()));", "replace": "var target = getTargetPipePos().relative(getTargetFacing());\n        return level.isLoaded(target) ? level.getBlockEntity(target) : null;"},
+        {"id": "f08.pipes.route.lookup-api", "match": "BlockCapability<I, Direction> capability", "replace": "BlockApiLookup<I, Direction> capability"},
+        {"id": "f08.pipes.route.lookup-use", "match": "return level.getCapability(capability, getTargetPipePos().relative(getTargetFacing()), getTargetFacing().getOpposite());", "replace": "var target = getTargetPipePos().relative(getTargetFacing());\n        return level.isLoaded(target) ? capability.find(level, target, getTargetFacing().getOpposite()) : null;"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/capability/IEnergyInfoProvider.java": {
+      "kind": "java", "loader_imports": [], "rules": [],
+      "source_sha256": "051eeca5ab738de1c21fe95d67d07b54161d27b4f0a1cda8fc3c7cdd025d64dc",
+      "output": "java/com/gregtechceu/gtceu/api/capability/IEnergyInfoProvider.java"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/capability/IEnergyContainer.java": {
+      "kind": "java", "loader_imports": [], "rules": [],
+      "source_sha256": "8d6318138badaf39bfe2f273e7f2db4459aa43ba968734a074b5877be15ff9c1",
+      "output": "java/com/gregtechceu/gtceu/api/capability/IEnergyContainer.java"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/capability/ILaserContainer.java": {
+      "kind": "java", "loader_imports": [], "rules": [],
+      "source_sha256": "7e249843a185d6e6c1acb3b27374cb183175996746ed25b3d13177c685f5997e",
+      "output": "java/com/gregtechceu/gtceu/api/capability/ILaserContainer.java"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/pipelike/laser/LaserPipeProperties.java": {
+      "kind": "java", "loader_imports": [],
+      "source_sha256": "7ff2f7f8dac5a4091f9a47d1adf140019403d2a48947a659e73fb32df5b9953f",
+      "output": "java/com/gregtechceu/gtceu/common/pipelike/laser/LaserPipeProperties.java",
+      "rules": [
+        {"id": "f08.pipes.laser-properties.remove-redundant-lombok", "match": "import lombok.NoArgsConstructor; @NoArgsConstructor", "replace": ""}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/pipelike/laser/LevelLaserPipeNet.java": {
+      "kind": "java", "loader_imports": [],
+      "source_sha256": "65aeea67851477fe908c6f99686f27d43cb6628d2a1d0266034a8ada69700bdd",
+      "output": "java/com/gregtechceu/gtceu/common/pipelike/laser/LevelLaserPipeNet.java",
+      "rules": [
+        {"id": "f08.pipes.laser.vanilla-saveddata-factory", "match": "(tag, provider) -> new LevelLaserPipeNet(serverLevel, tag, provider)), DATA_ID);", "replace": "(tag, provider) -> new LevelLaserPipeNet(serverLevel, tag, provider), null), DATA_ID);"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/pipelike/laser/LaserPipeNet.java": {
+      "kind": "java", "loader_imports": [],
+      "source_sha256": "4deeb98f780eb1d70f46202b2a878a2bbded4720b8aba4f3faa295a435bb847a",
+      "output": "java/com/gregtechceu/gtceu/common/pipelike/laser/LaserPipeNet.java",
+      "rules": [
+        {"id": "f08.pipes.laser.lookup-import", "match": "import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;", "replace": "import com.gregtechceu.gtceu.fabric.capability.FabricLaserLookup;"},
+        {"id": "f08.pipes.laser.drop-lombok", "match": "import lombok.AllArgsConstructor; import lombok.Getter;", "replace": ""},
+        {"id": "f08.pipes.laser.cache-key", "match": "private final Map<BlockPos, LaserRoutePath> netData = new Object2ObjectOpenHashMap<>();", "replace": "private record Ingress(BlockPos pos, Direction face) {}\n\n    private final Map<Ingress, LaserRoutePath> netData = new Object2ObjectOpenHashMap<>();"},
+        {"id": "f08.pipes.laser.cache-read", "match": "LaserRoutePath data = netData.get(pipePos);", "replace": "if (!isValid() || !containsNode(pipePos) || facing == null) return null;\n        Ingress ingress = new Ingress(pipePos.immutable(), facing);\n        LaserRoutePath data = netData.get(ingress);"},
+        {"id": "f08.pipes.laser.cache-success-only", "match": "netData.put(pipePos, data);", "replace": "if (data != null) netData.put(ingress, data);"},
+        {"id": "f08.pipes.laser.cache-change-hooks", "match": "@Override public void onNeighbourUpdate(BlockPos fromPos)", "replace": "@Override\n    protected void onNodeConnectionsUpdate() {\n        super.onNodeConnectionsUpdate();\n        netData.clear();\n    }\n\n    @Override\n    public void onNeighbourUpdate(BlockPos fromPos)"},
+        {"id": "f08.pipes.laser.manual-data-constructor", "match": "@AllArgsConstructor public static class LaserData {", "replace": "public static class LaserData {\n\n        public LaserData(BlockPos pipePos, Direction faceToHandler, int distance, LaserPipeProperties properties) {\n            this.pipePos = pipePos;\n            this.faceToHandler = faceToHandler;\n            this.distance = distance;\n            this.properties = properties;\n        }\n\n        public BlockPos getPipePos() { return pipePos; }\n        public Direction getFaceToHandler() { return faceToHandler; }\n        public int getDistance() { return distance; }\n        public LaserPipeProperties getProperties() { return properties; }"},
+        {"id": "f08.pipes.laser.manual-data-getters", "match": "@Getter", "count": 4, "replace": ""},
+        {"id": "f08.pipes.laser.data-lookup", "match": "return GTCapabilityHelper.getLaser(world, getHandlerPos(), faceToHandler.getOpposite());", "replace": "BlockPos target = getHandlerPos();\n            return world.isLoaded(target) ? FabricLaserLookup.BLOCK.find(world, target, faceToHandler.getOpposite()) : null;"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/pipelike/laser/LaserRoutePath.java": {
+      "kind": "java", "loader_imports": [],
+      "source_sha256": "f0f32a77280fefba7f4e4d32fd8e0ffcba27cf27fec0d7531599ef4f5af8b0e1",
+      "output": "java/com/gregtechceu/gtceu/common/pipelike/laser/LaserRoutePath.java",
+      "rules": [
+        {"id": "f08.pipes.laser-route.lookup-import", "match": "import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;", "replace": "import com.gregtechceu.gtceu.fabric.capability.FabricLaserLookup;"},
+        {"id": "f08.pipes.laser-route.drop-lombok", "match": "import lombok.Getter;", "replace": ""},
+        {"id": "f08.pipes.laser-route.manual-getter-annotations", "match": "@Getter", "count": 4, "replace": ""},
+        {"id": "f08.pipes.laser-route.manual-getters", "match": "byte connections;", "replace": "byte connections;\n\n    @Override public BlockPos getTargetPipePos() { return targetPipePos; }\n    @Override public Direction getTargetFacing() { return targetFacing; }\n    @Override public int getDistance() { return distance; }\n    public byte getConnections() { return connections; }"},
+        {"id": "f08.pipes.laser-route.lookup-use", "match": "return GTCapabilityHelper.getLaser(level, getTargetPipePos().relative(targetFacing), targetFacing.getOpposite());", "replace": "return getTargetCapability(FabricLaserLookup.BLOCK, level);"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/pipelike/laser/LaserNetWalker.java": {
+      "kind": "java", "loader_imports": [],
+      "source_sha256": "2c94bb7f9c22bdcb05f2d60944cce4d4343b98a7bfc5e9f77db12ebfc4c36ae7",
+      "output": "java/com/gregtechceu/gtceu/common/pipelike/laser/LaserNetWalker.java",
+      "rules": [
+        {"id": "f08.pipes.laser-walker.lookup-import", "match": "import com.gregtechceu.gtceu.api.capability.GTCapability;", "replace": "import com.gregtechceu.gtceu.fabric.capability.FabricLaserLookup;"},
+        {"id": "f08.pipes.laser-walker.narrow-node-import", "match": "import com.gregtechceu.gtceu.common.blockentity.LaserPipeBlockEntity;", "replace": ""},
+        {"id": "f08.pipes.laser-walker.narrow-node", "match": "LaserPipeBlockEntity", "count": 6, "replace": "LaserPipeAccess"},
+        {"id": "f08.pipes.laser-walker.lookup-use", "match": "ILaserContainer handler = pipeNode.getLevel().getCapability(GTCapability.CAPABILITY_LASER, pipePos.relative(faceToNeighbour), faceToNeighbour.getOpposite());", "replace": "ILaserContainer handler = FabricLaserLookup.BLOCK.find(getLevel(), neighbourTile.getBlockPos(),\n                    neighbourTile.getBlockState(), neighbourTile, faceToNeighbour.getOpposite());"}
+      ]
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/pipelike/laser/LaserNetHandler.java": {
+      "kind": "java", "loader_imports": [],
+      "source_sha256": "895cdd0ad28b985622baf39daa64928279660af2c0b918f320e1c13f0f9ef90a",
+      "output": "java/com/gregtechceu/gtceu/common/pipelike/laser/LaserNetHandler.java",
+      "rules": [
+        {"id": "f08.pipes.laser-handler.narrow-node-import", "match": "import com.gregtechceu.gtceu.common.blockentity.LaserPipeBlockEntity;", "replace": ""},
+        {"id": "f08.pipes.laser-handler.narrow-node", "match": "LaserPipeBlockEntity", "count": 3, "replace": "LaserPipeAccess"},
+        {"id": "f08.pipes.laser-handler.level", "match": "this.world = pipe.getLevel();", "replace": "this.world = pipe.self().getLevel();"},
+        {"id": "f08.pipes.laser-handler.loaded-activation", "match": "if (world.getBlockEntity(pos) instanceof LaserPipeAccess laserPipe)", "replace": "if (world.isLoaded(pos) && world.getBlockEntity(pos) instanceof LaserPipeAccess laserPipe)"},
+        {"id": "f08.pipes.laser-handler.live-network", "match": "if (net == null || pipe == null || pipe.isRemoved() || (facing == null || pipe.isBlocked(facing))) {", "replace": "if (pipe == null || pipe.isRemoved() || facing == null || !pipe.isConnected(facing) || pipe.isBlocked(facing)) return null;\n        net = pipe.resolveNet(net);\n        if (net == null) {"},
+        {"id": "f08.pipes.laser-handler.removed", "match": "pipe.isRemoved()", "replace": "pipe.self().isRemoved()"},
+        {"id": "f08.pipes.laser-handler.source-position", "match": "pipe.getBlockPos()", "replace": "pipe.self().getBlockPos()"}
+      ]
+    }
+  }
+}

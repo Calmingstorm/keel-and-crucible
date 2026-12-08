@@ -1,6 +1,6 @@
 # Keel & Crucible: Fabric 1.21.1
 
-This is the F05 build bootstrap, not a playable port or a publishable release. The root project remains the independent NeoForge build and canonical gameplay source. Build Fabric from a Git checkout with the reviewed native commit available (not from a source ZIP). JDK 21, Python 3.10+ and Git are required. The wrapper pins Gradle 8.14; Loom 1.10.5 uses official Mojang mappings, Loader 0.16.14 and Fabric API 0.116.19+1.21.1.
+This is an integration build, not a playable port or a publishable release. The root project remains the independent NeoForge build and canonical gameplay source. Build Fabric from a Git checkout with the reviewed native commit available (not from a source ZIP). JDK 21, Python 3.10+ and Git are required. The wrapper pins Gradle 8.14; Loom 1.10.5 uses official Mojang mappings, Loader 0.16.14 and Fabric API 0.116.19+1.21.1.
 
 ```sh
 cd fabric
@@ -22,7 +22,7 @@ On the campaign host, check for at least 8 GiB available and run the command und
 
 - **F06:** Add the chosen registry/config/UI dependencies here, not to the root build. Verify any Loader floor change (F01 used 0.20.1) against Minecraft 1.21.1, and update both Gradle pins and metadata. If nesting becomes necessary, replace the no-nesting check with an explicit mod-ID/artifact/hash inventory and update the notices before distribution.
 - **F07:** Start model loading, tint and render-data work in `src/client`. The client reload target is already wired. Exercise the actual reload and rendering in an isolated client; a remapped selector inspection is not a render test.
-- **F08:** Use `GTFabric.onInitialize` for ordered registry bootstrap; keep static supplier creation independent of premature holder lookup. Add reviewed native paths to the projection, then dedicated GameTests for registry names, tags, holder binding and reload. The resource hook does not register recipes or tags yet.
+- **F08:** `FabricRegistryBootstrap` registers the actual element and material-icon registries and a subset of vanilla-registry entries. It leaves unported registries absent. See [the reload and parity checks](tools/registry-snapshot-evidence.md) and [the admitted and deferred tags](tools/TAG-PROJECTION.md). Full parity is not met. Remaining content must supply real entries and preserve their order and holders before admitting its dependent tags; the F05 resource marker is not a recipe loader.
 
 ## Production dispatch check
 
