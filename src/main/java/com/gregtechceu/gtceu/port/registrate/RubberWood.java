@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.port.registrate;
 
+import com.gregtechceu.gtceu.client.model.machine.MachineModelLoader;
 import com.gregtechceu.gtceu.port.NeoForgePort;
 import com.mojang.logging.LogUtils;
 import com.tterrag.registrate.Registrate;
@@ -37,6 +38,7 @@ public final class RubberWood {
 
     private RubberWood(IEventBus bus) {
         var registrate = Registrate.create(NeoForgePort.MOD_ID);
+        registrate.addRawLang("block.gtceu.lv_electric_furnace", "Basic Electric Furnace");
         var rubberId = NeoForgePort.id("rubber").toString();
         var rubber = WoodType.register(new WoodType(rubberId, BlockSetType.register(new BlockSetType(rubberId))));
 
@@ -66,6 +68,7 @@ public final class RubberWood {
                 .properties(p -> p.cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE).stacksTo(16).signText())
                 .tag(ItemTags.SIGNS);
         if (FMLEnvironment.getDist().isClient() && DatagenModLoader.isRunningDataGen()) {
+            MachineModelLoader.configureDatagen(registrate);
             RubberWoodModels.configurePipeCores(registrate);
             RubberWoodModels.configureTransferTank(registrate);
             RubberWoodModels.configure(planks, wallSign, wall, standing, item);

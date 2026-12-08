@@ -85,3 +85,22 @@ not from discovered JSON files. No files are written by default.
 This is one generated shaped recipe and one default GT removal. It does not
 port GT machine serializers, addons, derived or proxy recipes, recipe viewer
 sync, or caches for unported machine consumers.
+
+## N03: LV electric furnace models
+
+`gtceu:lv_electric_furnace` uses the `gtceu:machine` geometry loader and the
+separate `gtceu:machine` blockstate codec. The geometry resolves GT casing and
+front assets during each resource reload. The blockstate model picks a rotated
+casing and a front part from the passed state and neighbor snapshot. It does
+not read a live block entity on chunk workers or cache positional selections.
+The block item uses the same geometry loader with an idle, north-facing preview.
+
+`kc263test:machine_model` checks all four facings and all four recipe display
+states. `working` and `waiting` show the active artwork; `idle` and `suspend`
+show the idle artwork. In this slice, a powered lever directly behind the
+furnace suppresses the active overlay without changing the furnace state.
+The client rebuilds the affected section via the ordinary neighbor block
+update, including across a section boundary. The lever is a presentation input,
+not a port of machine redstone control. The furnace has no recipe processing,
+machine block entity, cover, paint, or bloom here. The emissive artwork is
+fullbright geometry, not a bloom pass or an in-world light source.
