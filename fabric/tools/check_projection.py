@@ -17,6 +17,8 @@ BASE = FABRIC / 'profiles/baseline.json'
 ENGINE = FABRIC / 'tools/project.py'
 JAVA = 'src/main/java/com/gregtechceu/gtceu/'
 BLOCK = JAVA + 'api/block/property/GTBlockStateProperties.java'
+CONFIG = JAVA + 'config/ConfigHolder.java'
+BLOOM = JAVA + 'client/bloom/BloomType.java'
 TANK = JAVA + 'api/transfer/fluid/CustomFluidTank.java'
 FLUID = JAVA + 'api/capability/recipe/FluidRecipeCapability.java'
 LATHE = JAVA + 'common/machine/trait/LatheRecipeLogic.java'
@@ -131,6 +133,8 @@ def rule_controls(repo, pin, entries):
     rejects(LATHE, blob(repo, pin, LATHE).decode() + '\n', 'UNREVIEWED_OUTSIDE_SLICE')
     rejects(LOCALE, '{"numeric": 17}', 'RESOURCE_SHAPE')
     rejects(LOCALE, '{"duplicate": "a", "duplicate": "b"}', 'DUPLICATE_JSON_KEY')
+    for path in (CONFIG, BLOOM):
+        rejects(path, blob(repo, pin, path).decode() + '\n', 'TOUCHED_PINNED_SOURCE')
     print('F04 rule controls: loader, missing and ambiguous anchors, overrides, omissions and JSON', flush=True)
 
 
@@ -145,8 +149,9 @@ def baseline_checks(tmp):
     baseline = snapshot(a)
     require(baseline == snapshot(b), 'different output across checkout paths, hash seeds and time zones')
     require({p for p in baseline if not p.startswith('fixtureJava/')}
-            == {entries[BLOCK]['output'], entries[LOCALE]['output'], 'ledger.json'}, 'runtime projection escaped F05 scope')
-    require(len(entries) == 12 and len(baseline) == 8, 'F04 + F05 input or output inventory changed')
+            == {*(entries[p]['output'] for p in (BLOCK, LOCALE, CONFIG, BLOOM)), 'ledger.json'},
+            'runtime projection escaped reviewed scope')
+    require(len(entries) == 14 and len(baseline) == 10, 'reviewed input or output inventory changed')
     audit(REPO, BASE, a)
     print('deterministic output across two checkouts, hash seeds and time zones', flush=True)
 

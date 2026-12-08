@@ -1,0 +1,19 @@
+ModularUI Modern, brachy and contributors. LGPL version 3; see LICENSE and
+COPYING. The Fabric port is a modified version, not an upstream release.
+
+The checksummed corresponding upstream input is the 1.21.1 -8 sources jar:
+https://maven.gtceu.com/brachy/modularui/modularui-mc1.21.1/3.3.1-SNAPSHOT/modularui-mc1.21.1-3.3.1-20261114.051318-8-sources.jar
+SHA-256: 4ed1e3e34dfd658dc856c9d5110b28da3ffb720824333a6f4953df3adb90b116
+The input Java and assets match upstream Git 5436cc0012dae0aecca2fe216dc70906bd199e38:
+https://github.com/GregTechCEu/ModularUI-Modern/tree/5436cc0012dae0aecca2fe216dc70906bd199e38
+
+Keel & Crucible, 2026-12-07: ported the source snapshot to Fabric. The
+projection scripts and native adapters change registration, menu/network
+and client event handling, rendering, access rules, item/fluid abstractions,
+and use the snapshot's config defaults; they omit optional integrations and
+upstream test code. See tools/, src/ and build.gradle in fabric/modularui:
+https://github.com/Calmingstorm/keel-and-crucible/tree/fabric/1.21.1/fabric/modularui
+
+EvalEx 3.6.0 (com.ezylang:EvalEx), Apache-2.0, is nested in this library
+JAR with Loom-generated Fabric metadata. See licenses/EvalEx-Apache-2.0.txt.
+Sources and build files: https://github.com/ezylang/EvalEx/tree/3.6.0

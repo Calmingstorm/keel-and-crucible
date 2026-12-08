@@ -9,14 +9,36 @@ group = 'com.gregtechceu.gtceu'
 version = '8.0.0-kc.4'
 base.archivesName = 'keel-and-crucible-fabric-1.21.1'
 
-repositories { mavenCentral() }
+ext.fabricLoaderVersion = '0.16.14'
+ext.fabricApiVersion = '0.116.19+1.21.1'
+def configurationMod = 'dev.toma.configuration:configuration-1.21.1:3.1.1-fabric'
 
+repositories {
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://repo.repsy.io/mvn/toma/public' } }
+        filter { includeModule('dev.toma.configuration', 'configuration-1.21.1') }
+    }
+}
+
+configurations { pinnedConfiguration; pinnedFabricApi }
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.1'
     mappings loom.officialMojangMappings()
-    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
-    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+    modImplementation "net.fabricmc:fabric-loader:${fabricLoaderVersion}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+    pinnedFabricApi("net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}") { transitive = false }
+    modImplementation(configurationMod) { transitive = false } // No Mod Menu or second Fabric API.
+    pinnedConfiguration(configurationMod) { transitive = false }
+    implementation project(path: ':modularui', configuration: 'namedElements')
 }
+
+def verifyConfiguration = tasks.register('verifyPinnedConfiguration', Exec) {
+    doFirst {
+        commandLine 'python3', 'tools/pinned_inputs.py', 'verify', 'configuration-maven', configurations.pinnedConfiguration.singleFile
+    }
+}
+tasks.named('compileJava') { dependsOn verifyConfiguration }
 
 java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
 tasks.withType(JavaCompile).configureEach { options.release = 21 }
@@ -47,11 +69,14 @@ loom.runs.named('client') { runDir 'build/run/client' }
 loom.runs.named('server') { runDir 'build/run/server' }
 loom.runs.named('gameTest') {
     name 'Fabric dedicated GameTest'
+    runDir 'build/run/gameTest'
     vmArg '-Xmx2G'
     vmArg '-Dmixin.debug.countInjections=true'
     vmArg "-Dfabric-api.gametest.report-file=${gameTestReport.get().asFile}"
+    vmArg "-Dkc.f06.configTestRunDir=${file('build/run/gameTest').absolutePath}"
 }
 tasks.named('runGameTest') {
+    dependsOn verifyConfiguration
     doFirst { delete gameTestReport.get().asFile }
 }
 
@@ -70,6 +95,7 @@ tasks.named('processResources') {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand(version: project.version) }
     from('..') { include 'NOTICE', 'LICENSE', 'COPYING', 'licenses/**' }
+    from('NOTICE-FABRIC')
     from('../src/main/resources') {
         include 'assets/gtceu/textures/font/LICENSE.txt',
                 'assets/gtceu/textures/font/ascii_mono.png',
@@ -113,7 +139,18 @@ tasks.register('verifyFabricJar', Exec) {
     }
 }
 
-tasks.named('check') { dependsOn 'verifyProjection', 'verifyTools', 'verifyFabricJar' }
+tasks.register('verifyDependencyGraph', Exec) {
+    dependsOn remappedJar, ':modularui:remapJar', verifyConfiguration
+    environment 'PYTHONDONTWRITEBYTECODE', '1'
+    doFirst {
+        def muiJar = project(':modularui').tasks.named('remapJar').get().archiveFile.get().asFile
+        commandLine 'python3', 'tools/check_dependency_graph.py',
+                '--kc', remappedJar.get().archiveFile.get().asFile, '--mui', muiJar,
+                '--configuration', configurations.pinnedConfiguration.singleFile,
+                '--fabric-api', configurations.pinnedFabricApi.singleFile
+    }
+}
+tasks.named('check') { dependsOn 'verifyProjection', 'verifyTools', 'verifyFabricJar', 'verifyDependencyGraph' }
 tasks.register('verifyGameTests', Exec) {
     group = 'verification'
     description = 'Run dedicated Fabric GameTests and require the expected results in the XML report.'

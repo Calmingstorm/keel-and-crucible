@@ -9,6 +9,9 @@ EXPECTED = {
     'bootstrapgametest.commoninit',
     'bootstrapgametest.requiredresourceinjection',
     'bootstrapgametest.widenedcraftinginput',
+    'configurationgametest.configurationdefaultsandreload',
+    'registrationgametest.keyedvanillaentries',
+    'registrationgametest.rejectsinvalidplan',
 }
 
 
