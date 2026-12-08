@@ -10,7 +10,9 @@
       "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeBlockGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeNetGameTest",
-      "com.gregtechceu.gtceu.fabric.gametest.RegistrySnapshotEvidence"
+      "com.gregtechceu.gtceu.fabric.gametest.RegistrySnapshotEvidence",
+      "com.gregtechceu.gtceu.fabric.gametest.LookupFixtures",
+      "com.gregtechceu.gtceu.fabric.gametest.fluid.FluidTestFixtures"
     ],
     "fabric-gametest": [
       "com.gregtechceu.gtceu.fabric.gametest.BootstrapGameTest",
@@ -34,7 +36,11 @@
       "com.gregtechceu.gtceu.fabric.gametest.WorldgenRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.FluidAreaRotorProjectionGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MonitorFusionProjectionGameTest",
-      "com.gregtechceu.gtceu.fabric.gametest.TankBoilerProjectionGameTest"
+      "com.gregtechceu.gtceu.fabric.gametest.TankBoilerProjectionGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.TransferLookupsGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.ItemStorageGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.SpecialFluidTankGameTests",
+      "com.gregtechceu.gtceu.fabric.gametest.fluid.TransferGameTests"
     ]
   },
   "depends": {

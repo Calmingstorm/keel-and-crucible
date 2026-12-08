@@ -1,0 +1,52 @@
+{
+  "baseline": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
+  "native_commit": "d57b438ce119d802f69c3af4895a7d3d0fb80885",
+  "entries": {
+    "src/main/java/com/gregtechceu/gtceu/api/machine/trait/ICapabilityTrait.java": {
+      "kind": "fluid-storage",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/machine/trait/ICapabilityTrait.java",
+      "source_sha256": "3c032c9cdd9ae9fbb04cb29de12398d897da07ca2a4e3bf1d1951d6182a879cb"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/machine/trait/notifiable/NotifiableFluidTank.java": {
+      "kind": "fluid-storage",
+      "loader_imports": [
+        "net.neoforged.neoforge.fluids.FluidStack",
+        "net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient"
+      ],
+      "output": "java/com/gregtechceu/gtceu/api/machine/trait/notifiable/NotifiableFluidTank.java",
+      "source_sha256": "fb9257e92dc48b1e52040ac8ffcbc9d743fdb2dd4fd211d9b8baad7fcf60c5ab"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/machine/trait/notifiable/NotifiableRecipeHandlerTrait.java": {
+      "kind": "fluid-storage",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/machine/trait/notifiable/NotifiableRecipeHandlerTrait.java",
+      "source_sha256": "05ea33ec709f880cd52dd04dd1ccab2781d763e681ee677d05788ce5126a9207"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/transfer/fluid/CustomFluidTank.java": {
+      "kind": "fluid-storage",
+      "loader_imports": [
+        "net.neoforged.neoforge.common.util.INBTSerializable",
+        "net.neoforged.neoforge.fluids.FluidStack",
+        "net.neoforged.neoforge.fluids.capability.templates.FluidTank"
+      ],
+      "output": "java/com/gregtechceu/gtceu/api/transfer/fluid/CustomFluidTank.java",
+      "source_sha256": "073e133c391e635754e14ad339fa241963411d49ce57744978c58053e5901791"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/transfer/fluid/IFluidHandlerModifiable.java": {
+      "kind": "fluid-storage",
+      "loader_imports": [
+        "net.neoforged.neoforge.fluids.FluidStack",
+        "net.neoforged.neoforge.fluids.capability.IFluidHandler"
+      ],
+      "output": "java/com/gregtechceu/gtceu/api/transfer/fluid/IFluidHandlerModifiable.java",
+      "source_sha256": "a390873b80055123a22857b9011d93f4b145ad44500afdacc3c167f65e1810bd"
+    },
+    "src/main/java/com/gregtechceu/gtceu/utils/ISubscription.java": {
+      "kind": "fluid-storage",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/utils/ISubscription.java",
+      "source_sha256": "dd6ed8690ea4d64c3060c709d69c12c98f8fc0346c6e64b921cd3611c602856b"
+    }
+  }
+}
