@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "conditions": [{ "condition": "minecraft:survives_explosion" }],
+      "entries": [{ "type": "minecraft:item", "name": "gtceu:assembly_line" }],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "gtceu:blocks/assembly_line"
+}
