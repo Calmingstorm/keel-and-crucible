@@ -1,6 +1,10 @@
 package com.gregtechceu.gtceu.fabric.gametest;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.chemical.material.MaterialBuilder;
+import com.gregtechceu.gtceu.api.data.chemical.material.MaterialLifecycle;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
+import com.gregtechceu.gtceu.api.fluids.GTFluid;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.common.data.GTElements;
@@ -43,9 +47,9 @@ public final class MaterialRegistrationGameTest implements FabricGameTest {
     public void materialDeclarations(GameTestHelper helper) {
         var materials = FabricRegistryBootstrap.MATERIALS;
         var prefixes = FabricRegistryBootstrap.TAG_PREFIXES;
-        helper.assertTrue(materials.stream().filter(material -> material.getDustProperty() != null).count() == 19
-                && prefixes.size() == 3 && GTMaterialItems.entries().size() == 57,
-                "Unexpected material production inventory");
+        materials.forEach(Material::requireFinalized);
+        helper.assertTrue(materials.size() >= 295 && prefixes.size() >= 4 && GTMaterialItems.entries().size() >= 210,
+                "Expanded material catalog was not generated");
         var calcium = GTMaterials.Calcium.get();
         var compound = GTMaterials.CalciumPhosphide.get();
         var slag = GTMaterials.IlmeniteSlag.get();
@@ -63,6 +67,61 @@ public final class MaterialRegistrationGameTest implements FabricGameTest {
                 && slag.getDustProperty().harvestLevel() == 2 && slag.getMass() == 98
                 && slag.getLayerARGB(0) == slag.getLayerARGB(1) && slag.getLayerARGB(2) == -1,
                 "Explicit/default material flags, dust properties or colors differ");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void phasedMaterialGraph(GameTestHelper helper) {
+        var steam = GTMaterials.Steam.get();
+        helper.assertTrue(steam.getMaterialComponents().get(0).material() == GTMaterials.Hydrogen.get()
+                && steam.getMaterialComponents().get(1).material() == GTMaterials.Oxygen.get()
+                && steam.getChemicalFormula().equals("H₂O") && steam.hasFlag(Material.Flag.DISABLE_DECOMPOSITION)
+                && !steam.hasFlag(Material.Flag.DECOMPOSITION_BY_ELECTROLYZING), "Native Steam composition was truncated");
+        var scandium = GTMaterials.Scandium.get();
+        helper.assertTrue(scandium.hasProperty(PropertyKey.EMPTY) && scandium.getElement() == GTElements.Sc.get()
+                && scandium.getChemicalFormula().equals("Sc") && !scandium.hasFluid()
+                && GTMaterialItems.getItem(GTTagPrefixes.dust.get(), scandium).isEmpty(),
+                "Native intentionally empty element should have chemistry but no generated form");
+        var bismuth = GTMaterials.Bismuth.get();
+        helper.assertTrue(bismuth.hasIngotProperty() && bismuth.getDustProperty().harvestLevel() == 1
+                && ((GTFluid) bismuth.getFluid()).getTemperature() == 545
+                && GTMaterialItems.getItem(GTTagPrefixes.ingot.get(), bismuth).orElseThrow().key().location()
+                        .equals(FabricRegistryBootstrap.id("bismuth_ingot")), "Bismuth metal forms are not native");
+
+        var editable = new MaterialBuilder(FabricRegistryBootstrap.id("unregistered_lifecycle_probe")).createMaterial();
+        MaterialLifecycle.finalizeMaterials(List.of(editable), declarations -> {
+            helper.assertTrue(declarations.getFirst().hasProperty(PropertyKey.EMPTY), "Initial verification did not run");
+            editable.setProperty(PropertyKey.INGOT, new PropertyKey.IngotProperty());
+            editable.addFlags(Material.Flag.GENERATE_FINE_WIRE);
+            editable.setFormula("Probe2");
+        });
+        editable.requireFinalized();
+        helper.assertTrue(editable.hasProperty(PropertyKey.DUST) && !editable.hasProperty(PropertyKey.EMPTY)
+                && editable.hasFlag(Material.Flag.GENERATE_FOIL) && editable.hasFlag(Material.Flag.GENERATE_PLATE)
+                && editable.getChemicalFormula().equals("Probe₂"), "Final verification failed to close the edited graph");
+        try {
+            editable.addFlags(Material.Flag.FLAMMABLE);
+        } catch (IllegalStateException expected) {
+            helper.succeed();
+            return;
+        }
+        helper.fail("Finalized material allowed a flag modification");
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void vanillaDustReplacement(GameTestHelper helper) {
+        var dust = GTTagPrefixes.dust.get();
+        var smallDust = GTTagPrefixes.dustSmall.get();
+        var glowstone = GTMaterials.Glowstone.get();
+        var replacement = GTMaterialItems.getItem(dust, glowstone).orElseThrow();
+        helper.assertTrue(replacement.value() == Items.GLOWSTONE_DUST && dust.isIgnored(glowstone)
+                && !dust.doGenerateItem(glowstone) && smallDust.doGenerateItem(glowstone)
+                && !BuiltInRegistries.ITEM.containsKey(FabricRegistryBootstrap.id("glowstone_dust"))
+                && GTMaterialItems.getMaterialEntry(Items.GLOWSTONE_DUST).orElseThrow().material() == glowstone,
+                "Post-material edit generated a duplicate or lost the vanilla replacement");
+        helper.assertTrue(dust.getAllItemTags(glowstone).stream().allMatch(replacement::is)
+                && GTMaterialItems.getItem(dust, GTMaterials.Bone.get()).orElseThrow().value() == Items.BONE_MEAL,
+                "Vanilla replacement is missing its actual material tags or lookup");
         helper.succeed();
     }
 

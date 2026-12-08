@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.data.tag;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
 import com.mojang.serialization.Codec;
@@ -16,8 +17,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 
@@ -37,6 +42,8 @@ public final class TagPrefix {
     private final boolean generateRecycling;
     private final boolean generateItem;
     private final Predicate<Material> generationCondition;
+    private final Map<Material, List<Item>> ignoredMaterials = new LinkedHashMap<>();
+    private boolean frozen;
 
     private TagPrefix(Builder builder) {
         this.id = builder.id;
@@ -62,7 +69,23 @@ public final class TagPrefix {
     public boolean generateRecycling() { return generateRecycling; }
     public long getMaterialAmount(Material material) { return amount; }
     public boolean doGenerateItem() { return generateItem; }
-    public boolean doGenerateItem(Material material) { return generateItem && generationCondition.test(material); }
+    public boolean doGenerateItem(Material material) { return generateItem && !isIgnored(material) && generationCondition.test(material); }
+    public boolean isIgnored(Material material) { return ignoredMaterials.containsKey(material); }
+    public List<Item> getIgnoredItems(Material material) {
+        return List.copyOf(ignoredMaterials.getOrDefault(material, List.of()));
+    }
+    public void setIgnored(FabricRegistrations.Entry<Material, Material> material, ItemLike... replacements) {
+        setIgnored(material.get(), replacements);
+    }
+    public void setIgnored(Material material, ItemLike... replacements) {
+        if (frozen) throw new IllegalStateException("Prefix already finalized: " + id);
+        var items = ignoredMaterials.computeIfAbsent(material, ignored -> new ArrayList<>());
+        for (ItemLike replacement : replacements) {
+            Item item = replacement.asItem();
+            if (!items.contains(item)) items.add(item);
+        }
+    }
+    public void freezeDefinition() { frozen = true; }
     public List<TagKey<Item>> getItemParentTags() { return List.of(parentTag); }
     public List<TagKey<Item>> getItemTags(Material material) {
         return List.of(itemTag(materialTagPattern.formatted(material.getName())));
