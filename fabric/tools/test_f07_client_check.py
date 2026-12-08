@@ -84,7 +84,8 @@ class VisualCheckTest(unittest.TestCase):
     def test_wrong_color_does_not_satisfy_model_change(self):
         self.make_inputs()
         image = self.background.copy()
-        ImageDraw.Draw(image).rectangle((560, 450, 580, 470), fill=(220, 200, 180))
+        x, y, _, _ = check.REGIONS['ebf']
+        ImageDraw.Draw(image).rectangle((x, y, x + 15, y + 15), fill=(220, 200, 180))
         image.save(self.captures / 'ebf-model-override.png')
         report = check.run(self.captures, self.native, self.out, 'core')
         self.assertEqual('fail', report['status'])

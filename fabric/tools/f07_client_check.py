@@ -64,7 +64,7 @@ PAIRS = {
     'tank-shell': 'control-tank-empty',
 }
 REGIONS = {
-    'ebf': (545, 420, 680, 560),  # Controller at the base, not the coil wall.
+    'ebf': (650, 450, 722, 554),  # Controller only: exclude the neighboring animated hatch.
     'ctm': (570, 322, 625, 379),  # Already-present tile, not the added diagonal.
     'pipe': (320, 120, 960, 600),
 }
