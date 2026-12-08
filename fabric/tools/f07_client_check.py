@@ -199,7 +199,8 @@ def write_sheet(path, rows):
         for column, (label, image) in enumerate(row):
             x = column * width
             draw.text((x + 10, y + 6), label, fill='white')
-            sheet.paste(image.resize((width, height), Image.Resampling.LANCZOS), (x, y + label_height))
+            sheet.paste(image.resize((width, height), getattr(Image, 'Resampling', Image).LANCZOS),
+                        (x, y + label_height))
     sheet.save(path)
 
 

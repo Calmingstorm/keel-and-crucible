@@ -6,6 +6,9 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 EXPECTED = {
+    'blockdropgametest.canceledanddropdisabledbreaksdonotrelocate',
+    'blockdropgametest.partialandfullinventorykeepworldremainder',
+    'blockdropgametest.productionlootrelocatesonlyonbreak',
     'bootstrapgametest.commoninit',
     'bootstrapgametest.machinedetailsnapshotisolation',
     'bootstrapgametest.rendersnapshotisolation',
@@ -36,9 +39,13 @@ EXPECTED = {
     'energytransferrecipegametest.shapedenergytransferdispatch',
     'fluidcontainerrecipegametest.exacttransferamounts',
     'fluidcontainerrecipegametest.shapedfluidcontainerdispatch',
+    'gameplaylifecyclegametest.jointhenplayertickappliesandclearsblockspeed',
     'laserpipeblockgametest.automaticadjacencyandwaterlogging',
+    'laserpipeblockgametest.outputneighbordispatchinvalidatesonlyadjacentpipe',
     'laserpipeblockgametest.registryplacementdropandnativedata',
     'laserpipeblockgametest.sidedtransferactivationandsplit',
+    'laserpipegameplaygametest.approvedcutterharvestdropspipeonce',
+    'laserpipegameplaygametest.sneakingpipeusekeepsvanillaorder',
     'laserpipenetgametest.nativeworldsaveandtopology',
     'laserpipenetgametest.sidedtransferandrouteinvalidation',
     'materialfluidgametest.materialfluidbindings',
