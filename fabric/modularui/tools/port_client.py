@@ -76,13 +76,14 @@ def screens(p):
             OverlayStack.foreach(ms -> ms.onResize(width, height), false);
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scan, mods) -> !keyInput(s, key, scan, mods, true));
             ScreenKeyboardEvents.allowKeyRelease(screen).register((s, key, scan, mods) -> !keyInput(s, key, scan, mods, false));
-            ScreenMouseEvents.allowMouseClick(screen).register((s, x, y, button) -> !mouseButton(s, button, true));
-            ScreenMouseEvents.allowMouseRelease(screen).register((s, x, y, button) -> !mouseButton(s, button, false));
-            ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, wx, wy) -> !mouseScroll(s, wx, wy));
+            ScreenMouseEvents.allowMouseClick(screen).register((s, x, y, button) -> !mouseButton(s, x, y, button, true));
+            ScreenMouseEvents.allowMouseRelease(screen).register((s, x, y, button) -> !mouseButton(s, x, y, button, false));
+            ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, wx, wy) -> !mouseScroll(s, x, y, wx, wy));
         });
     }
 
     private static boolean keyInput(Screen screen, int key, int scan, int mods, boolean press) {
+        if (screen != Minecraft.getInstance().screen) return false;
         defaultContext.updateKey(key, scan, mods, press);
         if (validateGui(screen)) currentScreen.getContext().updateKey(key, scan, mods, press);
         return handleKeyboardInput(currentScreen, screen, press, InputPhase.EARLY, key, scan, mods)
@@ -90,15 +91,33 @@ def screens(p):
     }
 
     public static boolean charTyped(Screen screen, char character, int mods) {
+        if (screen != Minecraft.getInstance().screen) return false;
         defaultContext.updateTypedChar(character, mods);
         if (validateGui(screen)) currentScreen.getContext().updateTypedChar(character, mods);
         return doAction(currentScreen, ms -> ms.charTyped(character, mods));
     }
 
-    private static boolean mouseButton(Screen screen, int button, boolean press) {
+    // Input can be delivered between frames (including the first frame after a resize).
+    // Fabric supplies the current GUI-scaled coordinates; don't use the last rendered hover.
+    private static void updatePointer(GuiContext context, double x, double y) {
+        context.updateState((int) Math.floor(x), (int) Math.floor(y), context.getRenderPartialTicks());
+    }
+
+    private static boolean updatePointer(Screen screen, double x, double y) {
+        if (screen != Minecraft.getInstance().screen) return false;
+        updatePointer(defaultContext, x, y);
+        foreach(currentScreen, ms -> {
+            updatePointer(ms.getContext(), x, y);
+            ms.getPanelManager().getOpenPanels().forEach(ModularPanel::findHoveredWidgets);
+            ms.getContext().updateHoveredWidgets();
+        });
+        return true;
+    }
+
+    private static boolean mouseButton(Screen screen, double x, double y, int button, boolean press) {
+        if (button == -1 || !updatePointer(screen, x, y)) return false;
         defaultContext.updateMouseButton(button, press);
         if (validateGui(screen)) currentScreen.getContext().updateMouseButton(button, press);
-        if (button == -1) return false;
         if ((currentScreen != null && currentScreen.handleDraggableInput(button, press))
                 || doAction(currentScreen, ms -> press ? ms.mousePressed(button) : ms.mouseReleased(button))) {
             RecipeViewerHandler.getCurrent().setSearchFocused(false);
@@ -107,15 +126,15 @@ def screens(p):
         return false;
     }
 
-    private static boolean mouseScroll(Screen screen, double wx, double wy) {
-        if (wx == 0 && wy == 0) return false;
+    private static boolean mouseScroll(Screen screen, double x, double y, double wx, double wy) {
+        if ((wx == 0 && wy == 0) || !updatePointer(screen, x, y)) return false;
         defaultContext.updateMouseWheel(wx, wy);
         if (validateGui(screen)) currentScreen.getContext().updateMouseWheel(wx, wy);
         return doAction(currentScreen, ms -> ms.mouseScrolled(wx, wy));
     }
 
-    public static boolean mouseDragged(int button, double dx, double dy) {
-        return doAction(currentScreen, ms -> ms.mouseDragged(button, dx, dy));
+    public static boolean mouseDragged(Screen screen, double x, double y, int button, double dx, double dy) {
+        return updatePointer(screen, x, y) && doAction(currentScreen, ms -> ms.mouseDragged(button, dx, dy));
     }
 
     public static boolean render(Screen screen, GuiGraphics graphics, int mx, int my, float partialTick) {
@@ -143,6 +162,9 @@ def screens(p):
     p.replace(n, 'private static void onGuiChanged(Screen oldScreen, Screen newScreen) {\n        if (oldScreen == newScreen) return;',
               'public static void onGuiChanged(Screen oldScreen, Screen newScreen) {\n        if (oldScreen == newScreen) return;\n        AnimatorManager.onClose();')
     p.replace(n, '.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))', '.matches(keyCode, scanCode)')
+    p.replace(n, 'press && handleKeyboardInput(currentScreen, screen, true, InputPhase.LATE, key, scan, mods)',
+              'press && screen == Minecraft.getInstance().screen\n'
+              '                    && handleKeyboardInput(currentScreen, screen, true, InputPhase.LATE, key, scan, mods)')
     p.replace(n, '            // noinspection removal,UnstableApiUsage\n            NeoForge.EVENT_BUS.post(new ScreenEvent.BackgroundRendered(screen, guiGraphics));\n', '')
     p.replace(n, '        // noinspection UnstableApiUsage\n        NeoForge.EVENT_BUS.post(new ContainerScreenEvent.Render.Foreground(mcScreen, graphics, mouseX, mouseY));\n', '')
     p.replace(n, 'mcScreen.getGuiLeft()', 'acc.getLeftPos()')
@@ -150,6 +172,11 @@ def screens(p):
     p.replace(n, 'var font = IClientItemExtensions.of(stack).getFont(stack, IClientItemExtensions.FontContext.ITEM_COUNT);\n        if (font == null) font = ((ScreenAccessor) mcScreen).getFont();', 'var font = ((ScreenAccessor) mcScreen).getFont();')
     p.replace(n, 'mcScreen.renderables', '((ScreenAccessor) mcScreen).getRenderables()')
     p.replace(n, 'slot.getSlotIndex()', 'slot.getContainerSlot()')
+    # ItemSlot also calls these helpers with its widget viewport pushed. Vanilla's
+    # outside-panel, quick-craft and touchscreen tests all require screen coordinates.
+    for method in ('mouseClicked', 'mouseReleased', 'mouseDragged'):
+        p.replace(n, f'{method}(ctx.getMouseX(), ctx.getMouseY(),',
+                  f'{method}(ctx.getAbsMouseX(), ctx.getAbsMouseY(),')
     p.imports(n, ('brachy.modularui.api.widget.Interactable',))
     p.replace(n, '    private static boolean debugToggleActive = false;\n', '')
     p.span(n, '        // debug mode C + CTRL + SHIFT + ALT', '        boolean hasLevel', '')
@@ -162,6 +189,20 @@ def screens(p):
     p.replace('screen/ModularScreen', 'Minecraft.getInstance().popGuiLayer();', 'ClientScreenHandler.popGuiLayer();')
     p.imports('api/MCHelper', add=('brachy.modularui.screen.ClientScreenHandler',))
     p.replace('api/MCHelper', 'getMc().popGuiLayer();', 'ClientScreenHandler.popGuiLayer();')
+
+    n = 'screen/viewport/ModularGuiContext'
+    p.replace('screen/ModularPanel', '    private void findHoveredWidgets() {', '    void findHoveredWidgets() {')
+    p.replace(n, '        List<LocatedWidget> newBelowMouse = this.screen.getPanelManager().getAllHoveredWidgetsList(false);',
+              '''        updateHoveredWidgets();
+    }
+
+    @ApiStatus.Internal
+    public void updateHoveredWidgets() {
+        List<LocatedWidget> newBelowMouse = this.screen.getPanelManager().getAllHoveredWidgetsList(false);''')
+    p.replace(n, '            checkHoverEnd(newBelowMouse, oldBelowMouse, IWidget::onMouseLeaveArea);\n        } else {',
+              '''            checkHoverEnd(newBelowMouse, oldBelowMouse, IWidget::onMouseLeaveArea);
+        } else {
+            this.screen.getScreenWrapper().setHoveredSlot(null);''')
 
     n = 'animation/AnimatorManager'
     p.strip_neo(n)
@@ -262,7 +303,8 @@ public abstract class MouseInputMixin {
             target = "Lnet/minecraft/client/gui/screens/Screen;mouseDragged(DDIDD)Z"))
     private boolean modularui$drag(Screen screen, double x, double y, int button, double dx, double dy,
                                   Operation<Boolean> vanilla) {
-        return ClientScreenHandler.mouseDragged(button, dx, dy) || vanilla.call(screen, x, y, button, dx, dy);
+        return ClientScreenHandler.mouseDragged(screen, x, y, button, dx, dy)
+                || vanilla.call(screen, x, y, button, dx, dy);
     }
 }
 ''')
@@ -343,6 +385,19 @@ def widgets(p):
     event(p, 'screen/BuildPanelEvent', 'BuildPanelEvent')
     event(p, 'screen/event/OpenScreenEvent', 'OpenScreenEvent')
     event(p, 'theme/ReloadThemeEvent', 'ReloadThemeEvent')
+    p.replace('overlay/OverlayStack', '''        if (i >= 0 && i < overlay.size() - 1) {
+            overlay.remove(i);
+        }
+        overlay.add(screen);
+        screen.onOpen();''', '''        if (i >= 0) {
+            if (i < overlay.size() - 1) {
+                overlay.remove(i);
+                overlay.add(screen);
+            }
+            return;
+        }
+        overlay.add(screen);
+        screen.onOpen();''')
     p.replace('theme/ReloadThemeEvent', '{@link net.minecraftforge.fml.event.lifecycle.FMLConstructModEvent FMLConstructModEvent}', 'the client mod initializer')
     for name, old, new in (
         ('screen/ModularScreen', 'NeoForge.EVENT_BUS.post(new BuildPanelEvent.MainPanel(this))',

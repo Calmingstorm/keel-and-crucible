@@ -1,7 +1,7 @@
 package com.gregtechceu.gtceu.fabric.gametest;
 
-import com.gregtechceu.gtceu.common.blockentity.SteamCompressorBlockEntity;
 import com.gregtechceu.gtceu.common.block.SteamCompressorBlock;
+import com.gregtechceu.gtceu.common.blockentity.SteamCompressorBlockEntity;
 
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
@@ -12,6 +12,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -65,6 +67,17 @@ public final class F15CompressorMenuGameTest implements FabricGameTest {
             click(player, menu, exports, ClickType.PICKUP);
             test.assertTrue(compressor.heldItems().get(1).isEmpty(), "Compressor export accepted an item");
             stack(test, menu.getCarried(), Items.SAND, 4, "Compressor export changed the cursor");
+            // Vanilla left drag crosses both machine slot types and a player slot.
+            drag(menu, player, -999, 0);
+            drag(menu, player, exports, 1);
+            drag(menu, player, imports, 1);
+            drag(menu, player, hotbar, 1);
+            drag(menu, player, -999, 2);
+            test.assertTrue(compressor.heldItems().get(1).isEmpty(), "Drag inserted into compressor export");
+            stack(test, compressor.heldItems().get(0), Items.SAND, 2, "Drag did not split into compressor input");
+            stack(test, player.getInventory().getItem(0), Items.SAND, 2, "Drag did not split into player hotbar");
+            test.assertTrue(menu.getCarried().isEmpty(), "Left drag left items on the cursor");
+            click(player, menu, hotbar, ClickType.PICKUP);
             click(player, menu, imports, ClickType.PICKUP);
             stack(test, compressor.heldItems().get(0), Items.SAND, 4, "Menu did not write authoritative compressor input");
             // Same-item swap fills the hotbar first via in-place mutations and setChanged().
@@ -84,11 +97,11 @@ public final class F15CompressorMenuGameTest implements FabricGameTest {
             }
             menu.broadcastChanges();
             var steam = menu.getSyncManager().findSyncHandlerNullable("steamTank", 0);
-            test.assertTrue(steam instanceof IntSyncValue value && value.getIntValue() == 1_000,
-                    "Open menu did not publish the authoritative steam amount");
+            test.assertTrue(steam instanceof IntSyncValue value && value.getIntValue() == 1_000 && !value.isAllowC2S(),
+                    "Open menu did not publish the authoritative, read-only steam amount");
             var progressHandler = menu.getSyncManager().findSyncHandlerNullable("progress", 0);
-            test.assertTrue(progressHandler instanceof DoubleSyncValue value && value.getDoubleValue() == 0,
-                    "Open menu did not publish idle machine progress");
+            test.assertTrue(progressHandler instanceof DoubleSyncValue value && value.getDoubleValue() == 0 &&
+                    !value.isAllowC2S(), "Open menu did not publish read-only idle machine progress");
 
             click(player, menu, hotbar, ClickType.QUICK_MOVE);
             test.runAfterDelay(10, () -> {
@@ -108,6 +121,10 @@ public final class F15CompressorMenuGameTest implements FabricGameTest {
             client.close();
             throw ex;
         }
+    }
+
+    private static void drag(ModularContainerMenu menu, ServerPlayer player, int slot, int phase) {
+        click(player, menu, slot, AbstractContainerMenu.getQuickcraftMask(phase, 0), ClickType.QUICK_CRAFT);
     }
 
     private static int groupedSlot(ModularContainerMenu menu, String group) {
