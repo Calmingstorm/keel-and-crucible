@@ -87,8 +87,9 @@ record MachineModelGeometry(@Nullable JsonArray elements, BlendMode blend) {
                         new BlockFaceUV(face.uv().uvs.clone(), face.uv().rotation));
                 BakedQuad quad = FACE_BAKERY.bakeQuad(element.from, element.to, bakeFace, sprites.apply(texture),
                         direction, state, element.rotation, element.shade && !metadata.emissive());
-                offset(quad, metadata.depthRank());
-                BlendMode faceBlend = metadata.depthRank() > 0 && (blend == BlendMode.DEFAULT || blend == BlendMode.SOLID) ?
+                int rank = metadata.depthRank() == 0 && metadata.emissive() ? 4 : metadata.depthRank();
+                offset(quad, rank);
+                BlendMode faceBlend = rank > 0 && (blend == BlendMode.DEFAULT || blend == BlendMode.SOLID) ?
                         BlendMode.CUTOUT : blend;
                 RenderMaterial material = renderer == null ? null : renderer.materialFinder().blendMode(faceBlend)
                         .emissive(metadata.emissive())
@@ -99,6 +100,20 @@ record MachineModelGeometry(@Nullable JsonArray elements, BlendMode blend) {
             }
         }
         return List.copyOf(faces);
+    }
+
+    boolean needsFabricPass() {
+        if (blend != BlendMode.DEFAULT) return true;
+        if (elements == null) return false;
+        for (var value : elements) {
+            var element = value.getAsJsonObject();
+            if (element.has("neoforge_data") || element.has("gtceu:face_layer")) return true;
+            for (var face : GsonHelper.getAsJsonObject(element, "faces", new JsonObject()).entrySet()) {
+                var properties = face.getValue().getAsJsonObject();
+                if (properties.has("neoforge_data") || properties.has("gtceu:face_layer")) return true;
+            }
+        }
+        return false;
     }
 
     private static void offset(BakedQuad quad, int layer) {

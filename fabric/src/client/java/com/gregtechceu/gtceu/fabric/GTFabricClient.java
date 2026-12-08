@@ -1,6 +1,9 @@
 package com.gregtechceu.gtceu.fabric;
 
 import com.gregtechceu.gtceu.fabric.client.model.GTModelLoading;
+import com.gregtechceu.gtceu.fabric.client.render.ber.GTBlockEntityRenderers;
+import com.gregtechceu.gtceu.fabric.client.render.bloom.GTBloom;
+import com.gregtechceu.gtceu.fabric.client.render.item.GTItemModels;
 
 import net.fabricmc.api.ClientModInitializer;
 
@@ -13,6 +16,9 @@ public final class GTFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         GTModelLoading.register();
+        GTBlockEntityRenderers.install();
+        GTBloom.install();
+        GTItemModels.register();
         GTFabric.LOGGER.info("Keel & Crucible Fabric client bootstrap");
     }
 
