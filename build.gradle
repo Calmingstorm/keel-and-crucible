@@ -136,7 +136,7 @@ tasks.named('runGameTestServer') {
         def dir = gameTestDir.get().asFile
         dir.mkdirs()
         // Never let a previous invocation stand in for a completed test.
-        project.delete(new File(dir, 'gametest.xml'), new File(dir, 'world'))
+        project.delete(new File(dir, 'gametest.xml'), new File(dir, 'logs/latest.log'), new File(dir, 'world'))
         def configDir = new File(dir, 'config')
         project.delete(new File(configDir, 'gtceu.yaml'), new File(configDir, 'gtceu.yml'))
         if (selectedTest == 'kc263test:config_legacy') {
@@ -153,6 +153,19 @@ tasks.register('verifyGameTests', Exec) {
     dependsOn tasks.named('runGameTestServer')
     commandLine 'python3', 'tools/verify-263-gametest.py',
             gameTestDir.get().file('gametest.xml').asFile, selectedTest
+}
+
+tasks.register('verifyCoreMixinStartup', Exec) {
+    dependsOn tasks.named('verifyGameTests')
+    commandLine 'python3', 'tools/verify-263-core-mixins.py', 'startup',
+            gameTestDir.get().file('logs/latest.log').asFile
+}
+
+tasks.register('verifyCoreMixinArtifact', Exec) {
+    def artifact = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    dependsOn tasks.named('jar')
+    inputs.files(artifact, 'tools/verify-263-core-mixins.py')
+    commandLine 'python3', 'tools/verify-263-core-mixins.py', 'archive', artifact.get().asFile
 }
 
 tasks.register('verifyRegistrateArtifact', Exec) {

@@ -39,8 +39,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: true
-      - name: Build, verify runtime archives, and reproduce datagen
-        run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyRegistrateArtifact verifyRuntimeLibraries verifyRegistrateDatagen
+      - name: Build, verify core, Registrate, and runtime archives, and reproduce datagen
+        run: ./gradlew --no-daemon --max-workers=4 --no-build-cache clean build verifyCoreMixinArtifact verifyRegistrateArtifact verifyRuntimeLibraries verifyRegistrateDatagen
       - name: Verify the LV furnace model input contract
         run: |
           ./gradlew --no-daemon --max-workers=4 verifyGameTests -PgameTestId=kc263test:machine_model
@@ -54,6 +54,11 @@ jobs:
             cp build/run/gameTest/logs/latest.log "build/gametest-$id.log"
           done
           python3 tools/verify-263-fluid-batch.py build/libs/*-port.jar --gametest-log build/gametest-material_forms.log
+      - name: Verify core Mixin startup and native redstone wire connectivity
+        run: |
+          ./gradlew --no-daemon --max-workers=4 verifyCoreMixinStartup -PgameTestId=kc263test:redstone_extension_native
+          cp build/run/gameTest/gametest.xml build/gametest-redstone_extension_native.xml
+          cp build/run/gameTest/logs/latest.log build/gametest-redstone_extension_native.log
       - name: Verify the assembly-line block-entity lifecycle
         run: |
           ./gradlew --no-daemon --max-workers=4 verifyGameTests -PgameTestId=kc263test:assembly_line

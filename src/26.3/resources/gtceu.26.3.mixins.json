@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "com.gregtechceu.gtceu.core.mixins",
   "compatibilityLevel": "JAVA_25",
+  "plugin": "com.gregtechceu.gtceu.core.MixinStartupWitness",
   "mixins": ["BlockStateAccessor", "MappedRegistryAccessor", "ReloadableRecipeRegistryMixin", "neoforge.GameDataMixin"],
   "injectors": { "defaultRequire": 1 }
 }
