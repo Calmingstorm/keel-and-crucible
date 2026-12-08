@@ -15,6 +15,9 @@ concurrency:
 
 jobs:
   build:
+    # Pull requests from forks never run on this persistent self-hosted runner; pushes, manual runs and pull requests
+    # from this repository's own branches do. The runner also refuses fork pull requests itself, whatever this file says.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, server-2]
     steps:
       - uses: actions/checkout@v4
