@@ -62,6 +62,25 @@ The harness runs only the packaged mod, not the dev classpath or test mod.
 It creates a fresh world in a loopback-only network namespace, records the
 listener and bootstrap marker, shuts the server down, and removes its world.
 
+## N10b dependency: LV Electrolyzer and the Machines tab
+
+Pinned main `35b1af9b5` uses the LV Electrolyzer as the Machines tab icon.
+The 26.3 tab uses that same registered block item as its icon and current
+member. `gtceu:lv_electrolyzer` is registered as a GT machine definition,
+block, block item, and block entity type. Its native front is horizontal,
+and its `gtceu:electrolyzer` recipe type declares 2 item inputs, 6 item
+outputs, 1 fluid input, and 6 fluid outputs. The LV large-tank setting is
+32,000 mB per tank. The block and item use the original LV casing and
+Electrolyzer overlays; the working sound and its subtitle retain their
+original identities. The N15 preview ticks the battery-fed item recipe
+and updates the overlay, but does not expose tanks or play the working sound.
+
+`verifyGameTests -PgameTestId=kc263test:electrolyzer` checks the live bindings,
+rotation and block entity reload, exact creative membership and icon, and
+lookup of the native bone meal recipe through the placed machine's definition.
+The [N15 execution preview](neoforge-26.3-electrolyzer-execution.md) describes
+how to run it and the boundaries of this implementation.
+
 ## N10a: registry foundation slice
 
 The material registry closes to new entries, verifies the live declarations,

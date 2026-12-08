@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.common.data.item;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.item.datacomponents.SimpleEnergyContent;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.utils.ResearchManager;
 import net.minecraft.core.component.DataComponentType;
@@ -25,6 +26,11 @@ public final class GTDataComponents {
             .registerComponentType("research_item", builder -> builder
                     .persistent(ResearchManager.ResearchItem.CODEC)
                     .networkSynchronized(ResearchManager.ResearchItem.STREAM_CODEC));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<SimpleEnergyContent>> ENERGY_CONTENT = DATA_COMPONENTS
+            .registerComponentType("energy_content", builder -> builder
+                    .persistent(SimpleEnergyContent.CODEC)
+                    .networkSynchronized(SimpleEnergyContent.STREAM_CODEC));
 
     private GTDataComponents() {}
 

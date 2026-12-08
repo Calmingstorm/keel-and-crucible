@@ -1,15 +1,19 @@
 package com.gregtechceu.gtceu.client.model.machine;
 
 import com.gregtechceu.gtceu.common.block.ElectricFurnaceBlock;
+import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.port.NeoForgePort;
 import com.tterrag.registrate.AbstractRegistrate;
 import com.tterrag.registrate.providers.ProviderType;
 
+import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.MultiVariant;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -36,10 +40,15 @@ public final class MachineModelLoader {
     public static void configureDatagen(AbstractRegistrate<?> registrate) {
         registrate.addDataGenerator(ProviderType.BLOCKSTATE, generator -> {
             var block = BuiltInRegistries.BLOCK.getValueOrThrow(ResourceKey.create(Registries.BLOCK, ElectricFurnaceBlock.ID));
-            var geometry = NeoForgePort.id("block/machine/lv_electric_furnace");
-            var model = new CustomBlockStateModelBuilder.Simple(new MachineBlockStateModel.Unbaked(geometry));
-            generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, MultiVariant.of(model)));
-            generator.registerSimpleItemModel(block, geometry);
+            generateMachineModel(generator, block, NeoForgePort.id("block/machine/lv_electric_furnace"));
+            var electrolyzer = GTMachines.LV_ELECTROLYZER;
+            generateMachineModel(generator, electrolyzer.block().get(), electrolyzer.model());
         });
+    }
+
+    private static void generateMachineModel(BlockModelGenerators generator, Block block, Identifier geometry) {
+        var model = new CustomBlockStateModelBuilder.Simple(new MachineBlockStateModel.Unbaked(geometry));
+        generator.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, MultiVariant.of(model)));
+        generator.registerSimpleItemModel(block, geometry);
     }
 }
