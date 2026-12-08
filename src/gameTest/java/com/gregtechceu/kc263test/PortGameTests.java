@@ -23,6 +23,7 @@ public final class PortGameTests {
         RegistrateGameTests.register(bus);
         RecipeReloadGameTests.register(bus);
         PersistenceGameTests.register(bus);
+        TransferGameTests.register(bus);
         bus.addListener(PortGameTests::register);
     }
 

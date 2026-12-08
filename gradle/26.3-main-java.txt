@@ -14,3 +14,6 @@ com/gregtechceu/gtceu/port/registrate/RubberWoodModels.java
 26.3:com/gregtechceu/gtceu/port/persistence/ItemPipeNetworkSavedData.java
 26.3:com/gregtechceu/gtceu/port/persistence/ItemPipeRegistration.java
 26.3:com/gregtechceu/gtceu/port/persistence/LegacyItemPipeNetworkMigration.java
+26.3:com/gregtechceu/gtceu/port/transfer/TransferTankBlock.java
+26.3:com/gregtechceu/gtceu/port/transfer/TransferTankBlockEntity.java
+26.3:com/gregtechceu/gtceu/port/transfer/HeldBucket.java
