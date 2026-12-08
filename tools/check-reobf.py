@@ -17,8 +17,10 @@ development names, and from the release jar.
 A class can also implement an interface method with a method it inherits, such as a block entity whose interface
 declares getBlockPos(). The renamer renames the inherited Minecraft method (m_58899_) but not the interface's, so a call
 through the interface finds nothing: AbstractMethodError, and a server crash for long-distance pipeline endpoints. The
-same invariant holds for these, unless the interface's method is a default that forwards to the inherited method, which
-the check reads from its bytecode.
+same invariant holds for these, unless the interface's method is a default that forwards to the inherited method. The
+check reads that from its bytecode: the default must call the inherited method's production name with invokevirtual,
+and its cast (if any) and the call's class must each be the implementing class or one of its superclasses
+(tools/test-check-reobf.py).
 """
 
 import re
@@ -85,8 +87,9 @@ def parse_class(data):
 
 
 def forwarding_target(data, method_name, descriptor):
-    """(name, descriptor) of the method that a method forwards to on `this`, when its whole body is aload_0, an
-    optional checkcast, one invokevirtual, invokespecial or invokeinterface, and a value return; otherwise None."""
+    """(name, descriptor, owner, cast) when a method's whole body is aload_0, an optional checkcast, one
+    invokevirtual and a value return: the called method, the class its reference names, and the cast's class (None
+    without a cast). Otherwise None."""
     u2 = lambda p: struct.unpack_from(">H", data, p)[0]
     u4 = lambda p: struct.unpack_from(">I", data, p)[0]
     count, pos, pool, i = u2(8), 10, {}, 1
@@ -105,13 +108,17 @@ def forwarding_target(data, method_name, descriptor):
         elif tag in (5, 6):
             pos += 8
             i += 1
-        elif tag in (7, 8, 16, 19, 20):
+        elif tag == 7:
+            pool[i] = ("class", u2(pos))
+            pos += 2
+        elif tag in (8, 16, 19, 20):
             pos += 2
         elif tag == 15:
             pos += 3
         else:
             raise ValueError(f"unknown constant pool tag {tag}")
         i += 1
+    class_name = lambda index: pool[pool[index][1]]
     pos += 6
     pos += 2 + 2 * u2(pos)
     for member_kind in ("field", "method"):
@@ -127,21 +134,32 @@ def forwarding_target(data, method_name, descriptor):
                     p = 0
                     if code[:1] != b"\x2a":  # aload_0
                         return None
-                    p = 1
+                    p, cast = 1, None
                     if code[p:p + 1] == b"\xc0":  # checkcast
-                        p += 3
-                    if code[p:p + 1] in (b"\xb6", b"\xb7"):
-                        index, p = struct.unpack_from(">H", code, p + 1)[0], p + 3
-                    elif code[p:p + 1] == b"\xb9":
-                        index, p = struct.unpack_from(">H", code, p + 1)[0], p + 5
-                    else:
+                        cast, p = class_name(struct.unpack_from(">H", code, p + 1)[0]), p + 3
+                    if code[p:p + 1] != b"\xb6":  # invokevirtual: a class method on this object
                         return None
+                    index, p = struct.unpack_from(">H", code, p + 1)[0], p + 3
                     if p != len(code) - 1 or not 0xac <= code[p] <= 0xb0:
                         return None
-                    name_index, desc_index = pool[pool[index][1]]
-                    return pool[name_index], pool[desc_index]
+                    owner_index, name_and_type = pool[index]
+                    name_index, desc_index = pool[name_and_type]
+                    return pool[name_index], pool[desc_index], class_name(owner_index), cast
                 pos += 6 + length
     return None
+
+
+def accepts_forwarding(data, method_name, descriptor, inherited_name, class_chain):
+    """Whether the default method `method_name` forwards on `this` to the method the implementing class inherits as
+    `inherited_name`: the call's name and descriptor match, and the cast and the method reference each name the
+    implementing class or one of its superclasses (`class_chain`), so the cast can't fail for this class and the call
+    reaches the inherited method."""
+    target = forwarding_target(data, method_name, descriptor)
+    if target is None:
+        return False
+    name, desc, owner, cast = target
+    return (name, desc) == (inherited_name, descriptor) and owner in class_chain and (cast is None or
+                                                                                     cast in class_chain)
 
 
 def load_classes(jar_path, into, origin):
@@ -261,6 +279,14 @@ def check(release_jar, dev_jar, console_log, tsrg):
                 pending.append(current[1])
         return found
 
+    def class_chain(name):
+        chain = []
+        while name and name not in chain:
+            chain.append(name)
+            current = info(name)
+            name = current[1] if current else None
+        return chain
+
     inherited, forwarded = 0, 0
     release_bytes = zipfile.ZipFile(release_jar)
     for name in dev:
@@ -291,8 +317,8 @@ def check(release_jar, dev_jar, console_log, tsrg):
                 # name, so the default answers, and it reaches the inherited method.
                 if interface in dev:
                     flags = next(f for f, m, d in release[interface][3] if (m, d) == (expected, descriptor))
-                    if not flags & ACC_ABSTRACT and forwarding_target(
-                            release_bytes.read(interface + ".class"), expected, descriptor) == (theirs, descriptor):
+                    if not flags & ACC_ABSTRACT and accepts_forwarding(
+                            release_bytes.read(interface + ".class"), expected, descriptor, theirs, class_chain(name)):
                         forwarded += 1
                         continue
                 problems.append(f"{name} implements {interface}#{method}{descriptor} with {implementer}'s "
