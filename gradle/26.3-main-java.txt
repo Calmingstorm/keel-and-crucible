@@ -49,8 +49,11 @@
 26.3:com/gregtechceu/gtceu/api/item/component/IInteractionItem.java
 26.3:com/gregtechceu/gtceu/common/data/GTMaterialItems.java
 26.3:com/gregtechceu/gtceu/common/data/GTMaterialFluids.java
+26.3:com/gregtechceu/gtceu/api/fluids/FluidBuilder.java
+26.3:com/gregtechceu/gtceu/api/fluids/FluidState.java
 26.3:com/gregtechceu/gtceu/common/item/GTBucketItem.java
 26.3:com/gregtechceu/gtceu/common/data/materials/ElementMaterials.java
+26.3:com/gregtechceu/gtceu/common/data/materials/SimpleCompoundFluids.java
 26.3:com/gregtechceu/gtceu/api/data/chemical/material/registry/MaterialRegistry.java
 26.3:com/gregtechceu/gtceu/common/data/item/GTDataComponents.java
 26.3:com/gregtechceu/gtceu/core/mixins/neoforge/GameDataMixin.java
