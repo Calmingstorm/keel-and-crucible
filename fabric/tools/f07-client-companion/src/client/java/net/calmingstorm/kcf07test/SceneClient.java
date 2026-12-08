@@ -23,6 +23,9 @@ public final class SceneClient implements ClientModInitializer {
     private boolean verifiedItems;
 
     @Override public void onInitializeClient() {
+        BerFixtureClient.install();
+        K11ItemFixtureClient.register();
+        K11BloomFixture.install();
         MaterialTintRegistration.registerBlock(MaterialTintRegistration.pipeBlock(0xffffff, false,
                 (level, pos) -> RenderSnapshots.get(level, pos).paintColor()), Scene.PIPE);
         Scene.onClientSnapshot = entity -> {
