@@ -14,10 +14,10 @@ class SoundSubtitleTest(unittest.TestCase):
             subtitles = {event["subtitle"] for event in sounds.values() if "subtitle" in event}
             self.assertTrue(subtitles, "No sound events declare subtitles")
 
-            languages = sorted((p for p in (assets / "lang").iterdir() if p.suffix == ".json"), key=lambda p: p.name)
+            languages = sorted((p for p in (assets / "lang").iterdir() if p.name.endswith(".json")), key=lambda p: p.name)
             self.assertIn("en_us.json", [p.name for p in languages])
             for language in languages:
-                with self.subTest(language=language.stem):
+                with self.subTest(language=language.name[:-len(".json")]):
                     translations = json.loads(language.read_text(encoding="utf-8"))
                     missing = sorted(key for key in subtitles if not translations.get(key))
                     self.assertFalse(missing, "Missing subtitles: " + ", ".join(missing))

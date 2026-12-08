@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.fabric.render.ber.TankRenderState;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelModifier;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
+import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.minecraft.client.Minecraft;
@@ -187,19 +188,13 @@ public final class GTItemModels {
                     int packedLight, int packedOverlay);
     }
 
-    private static final class MachineItemModel extends ForwardingBakedModel {
+    private static final class MachineItemModel extends ForwardingBakedModel implements FabricBakedModel {
 
         private final BakedModel shell;
 
         private MachineItemModel(BakedModel base) {
             super(base);
-            shell = new ForwardingBakedModel(base) {
-
-                @Override
-                public ItemTransforms getTransforms() {
-                    return ItemTransforms.NO_TRANSFORMS;
-                }
-            };
+            shell = new MachineItemShell(base);
         }
 
         @Override
@@ -215,6 +210,18 @@ public final class GTItemModels {
         @Override
         public ItemOverrides getOverrides() {
             return ItemOverrides.EMPTY;
+        }
+    }
+
+    private static final class MachineItemShell extends ForwardingBakedModel implements FabricBakedModel {
+
+        private MachineItemShell(BakedModel base) {
+            super(base);
+        }
+
+        @Override
+        public ItemTransforms getTransforms() {
+            return ItemTransforms.NO_TRANSFORMS;
         }
     }
 }

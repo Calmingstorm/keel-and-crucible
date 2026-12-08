@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.fabric.client.model;
 
+import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.client.resources.model.BakedModel;
@@ -13,7 +14,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /** Stock ordinary block JSON can carry NeoForge face light and render-type metadata too. */
-final class LayeredBlockModel extends ForwardingBakedModel {
+final class LayeredBlockModel extends ForwardingBakedModel implements FabricBakedModel {
 
     private final List<MachineModelGeometry.Face> faces;
 

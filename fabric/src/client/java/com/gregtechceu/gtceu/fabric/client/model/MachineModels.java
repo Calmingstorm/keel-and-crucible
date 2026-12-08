@@ -33,6 +33,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import net.fabricmc.fabric.api.renderer.v1.Renderer;
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
+import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import org.jetbrains.annotations.Nullable;
@@ -252,7 +253,8 @@ final class MachineModels {
         }
     }
 
-    private static final class MachineBaked extends ForwardingBakedModel {
+    // Keep the Fabric renderer interface explicit in the production classfile.
+    private static final class MachineBaked extends ForwardingBakedModel implements FabricBakedModel {
 
         private static final List<Direction> ROLLED_UP = List.of(Direction.UP, Direction.EAST, Direction.DOWN, Direction.WEST);
 

@@ -24,3 +24,14 @@ On the campaign host, check for at least 8 GiB available and run the command und
 - **F07:** Start model loading, tint and render-data work in `src/client`. The client reload target is already wired. Exercise the actual reload and rendering in an isolated client; a remapped selector inspection is not a render test.
 - **F08:** `FabricRegistryBootstrap` registers the actual element and material-icon registries and a subset of vanilla-registry entries. It leaves unported registries absent. See [the reload and parity checks](tools/registry-snapshot-evidence.md) and [the admitted and deferred tags](tools/TAG-PROJECTION.md). Full parity is not met. Remaining content must supply real entries and preserve their order and holders before admitting its dependent tags; the F05 resource marker is not a recipe loader.
 - **F12:** [Gameplay hook scope and test coverage](tools/gameplay-hooks.md). Use ordinary block interaction for machine and menu bindings; the laser-pipe compatibility hooks do not take over general use or break dispatch.
+
+## Production dispatch check
+
+From `fabric/`, run `./gradlew verifyProductionRemap verifyRemapFixtures` with a full Java 21 JDK.
+The first task compares the named input and intermediary output of `remapJar` against Loom's
+classpath, checking declared overrides and interface methods implemented through a superclass.
+An inherited implementation with a different runtime name is accepted only when a default's
+bytecode demonstrably forwards to it. The checker reads classfiles, not arbitrary runtime Mixin
+effects: declare interfaces explicitly if the implementation otherwise depends on Loom's
+development-only interface injection. The second task runs isolated, test-only fixtures against
+named and intermediary Minecraft. None of the fixture classes are shipped.

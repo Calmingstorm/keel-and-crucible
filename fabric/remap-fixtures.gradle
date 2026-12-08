@@ -1,0 +1,64 @@
+// Test-only inputs and artifacts. Nothing here is in the project's mod or publication.
+// An applied script cannot import types from the applying project's plugins block.
+def loomClasses = plugins.getPlugin('fabric-loom').class.classLoader
+def namespaceType = loomClasses.loadClass('net.fabricmc.loom.api.mappings.layered.MappingsNamespace')
+def remapTaskType = loomClasses.loadClass('net.fabricmc.loom.task.RemapJarTask')
+def loomExtension = extensions.getByName('loom')
+// Loom initializes its Minecraft providers after project evaluation. Use its underlying
+// named jars, without mod-injected interfaces that exist only in the development jars.
+def namedMinecraft = files(providers.provider {
+    def named = loomExtension.namedMinecraftProvider
+    if (named.metaClass.respondsTo(named, 'getParentMinecraftProvider')) {
+        named = named.parentMinecraftProvider
+    }
+    named.minecraftJars.collect { it.toFile() }
+})
+def intermediaryMinecraft = files(providers.provider {
+    loomExtension.getMinecraftJars(Enum.valueOf(namespaceType, 'INTERMEDIARY')).collect { it.toFile() }
+})
+
+def fixtureDir = layout.buildDirectory.dir('remap-fixtures')
+def probe = { String taskName, String namespace, String probeClass, fixtureJar, minecraft ->
+    tasks.register(taskName, JavaExec) {
+        group = 'verification'
+        description = "Run the synthetic dispatch fixture directly against Loom's ${namespace} Minecraft."
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+        classpath = files(fixtureJar.flatMap { it.archiveFile }) + minecraft + configurations.minecraftRuntimeLibraries
+        mainClass = probeClass
+        workingDir = fixtureDir.get().asFile
+        args namespace
+    }
+}
+
+def fixtureProbes = { String stem, String archiveStem, String probeClass ->
+    def fixture = sourceSets.create("remap${stem}")
+    fixture.compileClasspath = namedMinecraft + configurations.minecraftLibraries
+    def namedFixture = tasks.register("namedRemap${stem}Jar", Jar) {
+        archiveFileName = "${archiveStem}-named.jar"
+        destinationDirectory = fixtureDir
+        from fixture.output
+    }
+    def remappedFixture = tasks.register("remap${stem}Jar", remapTaskType) {
+        archiveFileName = "${archiveStem}-intermediary.jar"
+        destinationDirectory = fixtureDir
+        inputFile = namedFixture.flatMap { it.archiveFile }
+        // Use the same Loom remapper as remapJar, without building or loading either mod.
+        classpath.setFrom(fixture.compileClasspath)
+        addNestedDependencies = false
+        nestedJars.setFrom([])
+        nestedJars.setBuiltBy([])
+    }
+    def namedProbe = probe("runNamedRemap${stem}", 'named', probeClass, namedFixture, namedMinecraft)
+    def intermediaryProbe = probe("runIntermediaryRemap${stem}", 'intermediary', probeClass,
+            remappedFixture, intermediaryMinecraft)
+    intermediaryProbe.configure { mustRunAfter(namedProbe) }
+    return [namedProbe, intermediaryProbe]
+}
+
+def dispatchProbes = fixtureProbes('Fixture', 'fixture', 'kc.remapfixture.DispatchProbe')
+def forwardingProbes = fixtureProbes('ForwardingFixture', 'forwarding', 'kc.remapfixture.ForwardingProbe')
+tasks.register('verifyRemapFixtures') {
+    group = 'verification'
+    description = 'Check both synthetic dispatch patterns before and after Loom remapping.'
+    dependsOn dispatchProbes, forwardingProbes
+}
