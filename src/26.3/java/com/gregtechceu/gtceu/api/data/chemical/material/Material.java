@@ -10,7 +10,9 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.IMaterialProp
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.MaterialProperties;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.DeferredMaterialStack;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
+import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.core.Holder;
@@ -20,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.material.Fluid;
 
 import com.google.common.collect.ImmutableList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -201,6 +204,20 @@ public final class Material {
             throw new IllegalStateException("Cannot add properties to a Material when registry is frozen!");
         }
         properties.setProperty(key, property);
+    }
+
+    public boolean hasFluid() {
+        return hasProperty(PropertyKey.FLUID);
+    }
+
+    public @Nullable Fluid getFluid() {
+        FluidProperty property = getProperty(PropertyKey.FLUID);
+        return property == null ? null : property.get(property.getPrimaryKey());
+    }
+
+    public @Nullable Fluid getFluid(FluidStorageKey key) {
+        FluidProperty property = getProperty(PropertyKey.FLUID);
+        return property == null ? null : property.get(key);
     }
 
     public boolean isSolid() {

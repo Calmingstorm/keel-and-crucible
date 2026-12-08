@@ -39,6 +39,7 @@ public final class ElementMaterials {
     public static MaterialRegistryEntry Mendelevium;
     public static MaterialRegistryEntry Meitnerium;
     public static MaterialRegistryEntry Moscovium;
+    public static MaterialRegistryEntry Neon;
     public static MaterialRegistryEntry Neptunium;
     public static MaterialRegistryEntry Nihonium;
     public static MaterialRegistryEntry Nobelium;
@@ -202,6 +203,11 @@ public final class ElementMaterials {
         Moscovium = REGISTRATE.material("moscovium", builder -> builder
                 .color(0x2a1b40).secondaryColor(0xbd91ff).iconSet(RADIOACTIVE)
                 .element(GTElements.Mc));
+
+        Neon = REGISTRATE.material("neon", builder -> builder
+                .gas()
+                .color(0xFAB4B4)
+                .element(GTElements.Ne));
 
         Neptunium = REGISTRATE.material("neptunium", builder -> builder
                 .color(0x284D7B).iconSet(RADIOACTIVE)

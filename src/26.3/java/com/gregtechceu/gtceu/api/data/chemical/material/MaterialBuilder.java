@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.*;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.DeferredMaterialStack;
+import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.registrate.builder.RegistrateMaterialBuilderWrapper;
 
 import net.minecraft.core.Holder;
@@ -68,6 +69,10 @@ public class MaterialBuilder {
     public <T extends IMaterialProperty> MaterialBuilder property(PropertyKey<T> key) {
         properties.ensureSet(key);
         return this;
+    }
+
+    public MaterialBuilder gas() {
+        return property(PropertyKey.FLUID, new FluidProperty(FluidStorageKeys.GAS));
     }
 
     public MaterialBuilder dust() {
