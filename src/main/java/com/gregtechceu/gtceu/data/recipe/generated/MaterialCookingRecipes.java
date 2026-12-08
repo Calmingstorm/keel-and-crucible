@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.data.recipe.generated;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
@@ -32,10 +33,18 @@ final class MaterialCookingRecipes {
                 .map(ItemProviderEntry::asItem).toArray(Item[]::new));
     }
 
+    // The recipe id is built from the material's name, and an addon material may share a GregTech material's name
+    // (red_alloy under another namespace). Put the addon's namespace in its ids; GregTech's own ids stay as they are.
+    private static String recipeName(String name, Material material) {
+        String namespace = material.getModid();
+        return GTCEu.MOD_ID.equals(namespace) ? name : namespace + "/" + name;
+    }
+
     static void addSmelting(Consumer<FinishedRecipe> provider, String name, TagPrefix prefix, Material material,
                             ItemStack result) {
         Ingredient input = ownInput(prefix, material);
-        if (!input.isEmpty()) VanillaRecipeHelper.addSmeltingRecipe(provider, name, input, result, 0.0f);
+        if (!input.isEmpty())
+            VanillaRecipeHelper.addSmeltingRecipe(provider, recipeName(name, material), input, result, 0.0f);
     }
 
     static void addSmeltingAndBlasting(Consumer<FinishedRecipe> provider, String name, TagPrefix prefix,
@@ -43,7 +52,7 @@ final class MaterialCookingRecipes {
                                        ItemStack result, float xp) {
         Ingredient input = ownInput(prefix, material);
         if (input.isEmpty()) return;
-        VanillaRecipeHelper.addSmeltingRecipe(provider, name, input, result, xp);
-        VanillaRecipeHelper.addBlastingRecipe(provider, name, input, result, xp);
+        VanillaRecipeHelper.addSmeltingRecipe(provider, recipeName(name, material), input, result, xp);
+        VanillaRecipeHelper.addBlastingRecipe(provider, recipeName(name, material), input, result, xp);
     }
 }

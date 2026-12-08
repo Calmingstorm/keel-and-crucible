@@ -17,6 +17,8 @@ public final class AddonMaterialFixture {
 
     public static final String NAMESPACE = "kc_gametest";
     public static Material ADDON_METAL;
+    // Shares GregTech's Red Alloy's name in another namespace.
+    public static Material RED_ALLOY_TWIN;
 
     private AddonMaterialFixture() {}
 
@@ -25,6 +27,10 @@ public final class AddonMaterialFixture {
         ADDON_METAL = new Material.Builder(ResourceLocation.fromNamespaceAndPath(NAMESPACE, "addon_metal"))
                 .ingot()
                 .color(0x8a5c2e)
+                .buildAndRegister();
+        RED_ALLOY_TWIN = new Material.Builder(ResourceLocation.fromNamespaceAndPath(NAMESPACE, "red_alloy"))
+                .ingot()
+                .color(0x5a1e1e)
                 .buildAndRegister();
     }
 }

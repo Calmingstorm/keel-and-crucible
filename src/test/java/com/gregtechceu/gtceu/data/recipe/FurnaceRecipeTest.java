@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.tag.TagUtil;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -146,6 +147,23 @@ public class FurnaceRecipeTest {
                 ItemStack.isSameItem(recipe.getResultItem(level.registryAccess()), ingot)),
                 "No GregTech smelting recipe turns " + dustId + " into its ingot; got " +
                         matches.stream().map(Recipe::getId).toList());
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void sameNamedAddonMaterialKeepsBothFurnaceRecipes(GameTestHelper helper) {
+        // Furnace recipe ids are built from the material's name: an addon's red_alloy must not replace GregTech's.
+        var level = helper.getLevel();
+        for (var material : List.of(GTMaterials.RedAlloy, AddonMaterialFixture.RED_ALLOY_TWIN)) {
+            var dust = ChemicalHelper.get(TagPrefix.dust, material);
+            var ingot = ChemicalHelper.get(TagPrefix.ingot, material);
+            var dustId = BuiltInRegistries.ITEM.getKey(dust.getItem());
+            var matches = level.getRecipeManager().getRecipesFor(RecipeType.SMELTING, new SimpleContainer(dust), level);
+            helper.assertTrue(matches.stream().anyMatch(recipe -> GTCEu.MOD_ID.equals(recipe.getId().getNamespace()) &&
+                    ItemStack.isSameItem(recipe.getResultItem(level.registryAccess()), ingot)),
+                    "No GregTech smelting recipe turns " + dustId + " into its own ingot; got " +
+                            matches.stream().map(Recipe::getId).toList());
+        }
         helper.succeed();
     }
 
