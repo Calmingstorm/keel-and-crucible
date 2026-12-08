@@ -23,6 +23,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.MaterialFluidGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MaterialRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.PotionFluidGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.RecipeConditionGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RecipeRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.ScopedTagGameTest",

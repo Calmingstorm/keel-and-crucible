@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.fabric.gametest;
 
+import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.StrictShapedRecipe;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
@@ -10,14 +11,19 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.ExDataComponentIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedItemIngredient;
 import com.gregtechceu.gtceu.common.data.GTRecipeSerializers;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.common.data.GTSoundEntries;
+import com.gregtechceu.gtceu.common.recipe.condition.DimensionCondition;
 import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 import com.gregtechceu.gtceu.fabric.registry.FabricRecipeRegistries;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
 import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.DecoderException;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
@@ -28,18 +34,229 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public final class RecipeRegistrationGameTest implements FabricGameTest {
+
+    private static final ResourceLocation SANDSTONE = FabricRegistryBootstrap.id("compressor/sandstone");
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void compressorDatapackLookupAndReload(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var live = assertSandstone(helper, level.getRecipeManager());
+
+        // Exercise the real resource reload listener without replacing the running test server's datapacks.
+        var reloaded = new RecipeManager(level.registryAccess());
+        var barrier = new PreparableReloadListener.PreparationBarrier() {
+            @Override
+            public <T> CompletableFuture<T> wait(T prepared) {
+                return CompletableFuture.completedFuture(prepared);
+            }
+        };
+        var profiler = InactiveProfiler.INSTANCE;
+        reloaded.reload(barrier, level.getServer().getResourceManager(), profiler, profiler,
+                Runnable::run, Runnable::run).join();
+        var fresh = assertSandstone(helper, reloaded);
+        helper.assertTrue(fresh.value() != live.value(), "RecipeManager reload reused the live sandstone recipe");
+        helper.succeed();
+    }
+
+    private static RecipeHolder<GTRecipe> assertSandstone(GameTestHelper helper, RecipeManager manager) {
+        var type = GTRecipeTypes.COMPRESSOR_RECIPES;
+        var serializer = GTRecipeSerializers.COMPRESSOR;
+        helper.assertTrue(BuiltInRegistries.RECIPE_TYPE.getHolderOrThrow(type.key()) == type.holder()
+                        && BuiltInRegistries.RECIPE_SERIALIZER.getHolderOrThrow(serializer.key()) == serializer.holder(),
+                "Compressor type and serializer must be registered with vanilla");
+        var category = type.get().getCategory();
+        helper.assertTrue(category.isDefault() && category.isXEIVisible()
+                        && FabricRecipeRegistries.RECIPE_CATEGORIES.getHolderOrThrow(
+                                net.minecraft.resources.ResourceKey.create(FabricRecipeRegistries.RECIPE_CATEGORY,
+                                        category.getId())).value() == category
+                        && type.get().group.equals("electric") && type.get().getDefaultDuration() == 200
+                        && type.get().getDefaultEUt().equals(new EnergyStack(2))
+                        && type.get().getMaxInputs(FabricRecipeRegistries.ITEM.get()) == 1
+                        && type.get().getMaxOutputs(FabricRecipeRegistries.ITEM.get()) == 1
+                        && type.get().getMaxInputs(FabricRecipeRegistries.EU.get()) == 1
+                        && type.get().getMaxOutputs(FabricRecipeRegistries.EU.get()) == 0
+                        && type.get().getSound() == GTSoundEntries.COMPRESSOR.holder(),
+                "Compressor lost its native category, slot limits, builder presets or sound");
+        var holder = manager.getAllRecipesFor(type.get()).stream().filter(recipe -> recipe.id().equals(SANDSTONE))
+                .findFirst().orElseThrow(() -> new AssertionError("Compressor index omitted " + SANDSTONE));
+        var recipe = holder.value();
+        helper.assertTrue(manager.byKey(SANDSTONE).orElseThrow() == holder && SANDSTONE.equals(recipe.getId())
+                        && recipe.getType() == type.get() && recipe.getSerializer() == serializer.get()
+                        && recipe.recipeCategory == type.get().getCategory()
+                        && recipe.recipeCategory.getRecipes(manager).stream().anyMatch(entry -> entry == holder),
+                "Compressor lookup by ID, type or category did not return the same registered recipe");
+        assertSandstoneItems(helper, recipe);
+        var tickInput = recipe.tickInputs.get(FabricRecipeRegistries.EU.get());
+        helper.assertTrue(recipe.duration == 300 && recipe.conditions.isEmpty()
+                        && recipe.tickInputs.size() == 1 && tickInput != null && tickInput.size() == 1
+                        && new EnergyStack(2).equals(tickInput.getFirst().content())
+                        && tickInput.getFirst().chance() == 10000 && tickInput.getFirst().maxChance() == 10000
+                        && recipe.getInputEUt().equals(new EnergyStack(2)) && recipe.tickOutputs.isEmpty()
+                        && recipe.getOutputEUt().isEmpty(),
+                "Production sandstone must take exactly 300 ticks at 2 EU/t");
+        var output = recipe.outputs.get(FabricRecipeRegistries.ITEM.get()).getFirst();
+        helper.assertTrue(recipe.inputChanceLogics.isEmpty() && recipe.outputChanceLogics.isEmpty()
+                        && recipe.tickInputChanceLogics.isEmpty() && recipe.tickOutputChanceLogics.isEmpty()
+                        && output.chance() == 10000 && output.maxChance() == 10000,
+                "Production sandstone must have guaranteed output and default chance logic");
+        return holder;
+    }
+
+    private static void assertSandstoneItems(GameTestHelper helper, GTRecipe recipe) {
+        var item = FabricRecipeRegistries.ITEM.get();
+        var inputs = recipe.inputs.get(item);
+        var outputs = recipe.outputs.get(item);
+        helper.assertTrue(recipe.inputs.size() == 1 && inputs != null && inputs.size() == 1
+                        && recipe.outputs.size() == 1 && outputs != null && outputs.size() == 1,
+                "Sandstone must use one input and one output in the registered item capability");
+        var sand = RecipeContentType.ITEM.of(inputs.getFirst().content());
+        var sandstone = RecipeContentType.ITEM.of(outputs.getFirst().content());
+        helper.assertTrue(sand.count() == 4 && sand.test(new ItemStack(Items.SAND, 4))
+                        && !sand.test(new ItemStack(Items.SAND, 3)) && !sand.test(new ItemStack(Items.RED_SAND, 4))
+                        && sandstone.count() == 1 && sandstone.test(new ItemStack(Items.SANDSTONE)),
+                "Sandstone payload must consume four sand and produce one sandstone");
+    }
+
+    private static JsonObject compressorCodecFixture() {
+        return JsonParser.parseString("""
+                {"type":"gtceu:compressor","duration":45,"category":"gtceu:compressor",
+                  "inputs":{"gtceu:item":[{"content":{"ingredient":{"item":"minecraft:sand"},"count":4}}]},
+                  "outputs":{"gtceu:item":[{"content":{"ingredient":{"item":"minecraft:sandstone"}},
+                                              "chance":250,"maxChance":500}]},
+                  "tickInputs":{"gtceu:eu":[{"content":{"voltage":16,"amperage":2}}]},
+                  "recipeConditions":[{"type":"gtceu:dimension","dimension":"minecraft:overworld"}],
+                  "outputChanceLogics":{"gtceu:item":"gtceu:and"},
+                  "data":{"test_marker":"retained"},"groupColor":123,"keepSpoilingProgress":false,
+                  "all_parallels":{"parallels":2,"subtickParallels":3,"batchParallels":4}}
+                """).getAsJsonObject();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void compressorJsonAndWireDispatch(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        var ops = access.createSerializationContext(JsonOps.INSTANCE);
+        var type = GTRecipeTypes.COMPRESSOR_RECIPES.get();
+        var serializer = GTRecipeSerializers.COMPRESSOR.get();
+        var json = compressorCodecFixture();
+        var id = FabricRegistryBootstrap.id("compressor/codec_fixture");
+        var recipe = (GTRecipe) Recipe.CODEC.parse(ops, json).getOrThrow();
+        var holder = new RecipeHolder<>(id, recipe);
+        var encoded = Recipe.CODEC.encodeStart(ops, recipe).getOrThrow().getAsJsonObject();
+        var fromJson = (GTRecipe) Recipe.CODEC.parse(ops, encoded).getOrThrow();
+        helper.assertTrue(id.equals(recipe.getId()) && encoded.get("type").equals(json.get("type"))
+                        && !encoded.has("id") && fromJson.getId() == null,
+                "Compressor JSON must retain the dispatch ID, not serialize the recipe holder ID");
+
+        var packet = new RegistryFriendlyByteBuf(Unpooled.buffer(), access);
+        try {
+            RecipeHolder.STREAM_CODEC.encode(packet, holder);
+            var fromWire = RecipeHolder.STREAM_CODEC.decode(packet);
+            var synced = (GTRecipe) fromWire.value();
+            helper.assertTrue(!packet.isReadable() && id.equals(fromWire.id()) && id.equals(synced.getId()),
+                    "Vanilla recipe-holder sync lost the compressor ID or left unread bytes");
+            for (var candidate : List.of(recipe, fromJson, synced)) {
+                assertSandstoneItems(helper, candidate);
+                var item = FabricRecipeRegistries.ITEM.get();
+                var output = candidate.outputs.get(item).getFirst();
+                helper.assertTrue(candidate.getType() == type && candidate.getSerializer() == serializer
+                                && candidate.recipeCategory == type.getCategory() && candidate.duration == 45
+                                && candidate.getInputEUt().equals(new EnergyStack(16, 2))
+                                && candidate.outputChanceLogics.get(item) == ChanceLogic.AND.get()
+                                && output.chance() == 250 && output.maxChance() == 500
+                                && candidate.conditions.size() == 1
+                                && candidate.conditions.getFirst() instanceof DimensionCondition dimension
+                                && dimension.getDimension() == helper.getLevel().dimension() && !dimension.isReverse()
+                                && candidate.data.getString("test_marker").equals("retained")
+                                && candidate.groupColor == 123 && !candidate.keepSpoilingProgress
+                                && candidate.parallels == 2 && candidate.subtickParallels == 3
+                                && candidate.batchParallels == 4,
+                        "Compressor recipe codec lost recipe metadata, energy or chance settings");
+                helper.assertTrue(Recipe.CODEC.encodeStart(ops, candidate).getOrThrow().equals(encoded),
+                        "Compressor JSON changed after decoding or syncing");
+            }
+
+            packet.clear();
+            serializer.streamCodec().encode(packet, recipe);
+            helper.assertTrue(packet.readResourceLocation().equals(type.getId()) && packet.readResourceLocation().equals(id),
+                    "Native recipe payload must start with the recipe type and recipe ID");
+        } finally {
+            packet.release();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void compressorRejectsInvalidPayloads(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        var ops = access.createSerializationContext(JsonOps.INSTANCE);
+        var serializer = GTRecipeSerializers.COMPRESSOR.get();
+        var json = compressorCodecFixture();
+        var unknownSerializer = json.deepCopy();
+        unknownSerializer.addProperty("type", "gtceu:missing_compressor");
+        var unknownCapability = json.deepCopy();
+        var inputs = unknownCapability.getAsJsonObject("inputs");
+        inputs.add("gtceu:missing_capability", inputs.remove("gtceu:item"));
+        var unknownLogic = json.deepCopy();
+        unknownLogic.getAsJsonObject("outputChanceLogics").addProperty("gtceu:item", "gtceu:missing_logic");
+        var zeroCount = json.deepCopy();
+        zeroCount.getAsJsonObject("inputs").getAsJsonArray("gtceu:item").get(0).getAsJsonObject()
+                .getAsJsonObject("content").addProperty("count", 0);
+        var negativeDuration = json.deepCopy();
+        negativeDuration.addProperty("duration", -1);
+        var unknownCategory = json.deepCopy();
+        unknownCategory.addProperty("category", "gtceu:missing_category");
+        var unknownCondition = json.deepCopy();
+        unknownCondition.getAsJsonArray("recipeConditions").get(0).getAsJsonObject()
+                .addProperty("type", "gtceu:missing_condition");
+        for (var invalid : List.of(unknownSerializer, unknownCapability, unknownLogic, zeroCount, negativeDuration,
+                unknownCategory, unknownCondition)) {
+            helper.assertTrue(Recipe.CODEC.parse(ops, invalid).error().isPresent(),
+                    "Compressor codec accepted invalid content: " + invalid);
+        }
+        var wrongType = json.deepCopy();
+        wrongType.addProperty("type", "minecraft:crafting");
+        helper.assertTrue(serializer.codec().codec().parse(ops, wrongType).error().isPresent(),
+                "Compressor serializer accepted a vanilla recipe type");
+
+        var recipe = (GTRecipe) Recipe.CODEC.parse(ops, json).getOrThrow();
+        var holder = new RecipeHolder<>(FabricRegistryBootstrap.id("compressor/invalid_wire_fixture"), recipe);
+        var validPacket = new RegistryFriendlyByteBuf(Unpooled.buffer(), access);
+        var invalidPacket = new RegistryFriendlyByteBuf(Unpooled.buffer(), access);
+        try {
+            serializer.streamCodec().encode(validPacket, holder.value());
+            validPacket.readResourceLocation();
+            invalidPacket.writeResourceLocation(ResourceLocation.withDefaultNamespace("crafting"));
+            invalidPacket.writeBytes(validPacket);
+            try {
+                serializer.streamCodec().decode(invalidPacket);
+                helper.fail("Compressor payload accepted a vanilla recipe type on wire");
+            } catch (DecoderException expected) {
+                helper.assertTrue(expected.getMessage().contains("minecraft:crafting"),
+                        "Compressor payload was rejected for a reason other than the substituted recipe type");
+            }
+        } finally {
+            invalidPacket.release();
+            validPacket.release();
+        }
+        helper.succeed();
+    }
 
     @GameTest(template = EMPTY_STRUCTURE)
     @SuppressWarnings("deprecation") // FIRST is deprecated but still a production registry entry.

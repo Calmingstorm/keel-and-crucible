@@ -78,8 +78,8 @@
       ],
       "output": "java/com/gregtechceu/gtceu/common/data/GTRecipeSerializers.java",
       "owned": "owned/recipes/GTRecipeSerializers.java",
-      "owned_sha256": "621ad6d9f44647a6d22b69dfd2041525273391e941e13d72693e7c555a783039",
-      "scope": "Bound shaped crafting serializer slice in native relative order",
+      "owned_sha256": "b8175dbd958923cfc44849c319f5238b9a2faf36b148552b93cbb391c77c35fd",
+      "scope": "Bound native crafting serializers and first native machine recipe serializer (compressor)",
       "source_sha256": "152f25c4276fa4cf8bd2f5ce987bfd7b39b4026913c5e8b7ceed75569d39a241"
     },
     "src/main/java/com/gregtechceu/gtceu/data/recipe/GTIngredientTypes.java": {
@@ -251,6 +251,90 @@
       "kind": "java", "loader_imports": [], "rules": [],
       "output": "java/com/gregtechceu/gtceu/common/valueprovider/ModifiedIntProvider.java",
       "source_sha256": "f295e7e77de4198a2a182b6ab282be32753e9af454f92247a5ac22af154cb5d4"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/capability/recipe/RecipeCapability.java": {
+      "id": "recipes.RecipeCapability",
+      "kind": "override",
+      "loader_imports": [
+        "net.neoforged.neoforge.network.connection.ConnectionType"
+      ],
+      "output": "java/com/gregtechceu/gtceu/api/capability/recipe/RecipeCapability.java",
+      "owned": "owned/recipes/RecipeCapability.java",
+      "owned_sha256": "0c0f524514bd156ed259856599ece3a9972c00d120ad81a0ec959f1a4d2d41c7",
+      "scope": "Registered heterogeneous content/ingredient dispatch using native item and EU payloads",
+      "source_sha256": "5fd8b3eda9ed9214df1645aa1d811e0dde5f1bd021b9607f376cb08ef8b723ff"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/GTRecipe.java": {
+      "id": "recipes.GTRecipe",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/GTRecipe.java",
+      "owned": "owned/recipes/GTRecipe.java",
+      "owned_sha256": "6e3478805092d659c830d998932034d67f5dd6cff967b84f07d3e82f5e6620a4",
+      "scope": "Native decoded machine recipe state and vanilla Recipe bridge; machine execution separate",
+      "source_sha256": "bfcd70a6b91fa9f1fabbb95e15d449b12cacdbc6a851d8e9cc8831bde7e72683"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/GTRecipeSerializer.java": {
+      "id": "recipes.GTRecipeSerializer",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/GTRecipeSerializer.java",
+      "owned": "owned/recipes/GTRecipeSerializer.java",
+      "owned_sha256": "9aa984c78291683822cf1cb097b41f1f09ce17c727aa226540ea1d945f6e3fa9",
+      "scope": "Native non-KubeJS recipe JSON and Fabric registry-aware stream codecs",
+      "source_sha256": "6618c209ef9ba4b1721e48173fad80d57028c74d7b550dc0e785d5b01853f2ae"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/GTRecipeType.java": {
+      "id": "recipes.GTRecipeType",
+      "kind": "override",
+      "loader_imports": [
+        "net.neoforged.neoforge.common.crafting.SizedIngredient"
+      ],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/GTRecipeType.java",
+      "owned": "owned/recipes/GTRecipeType.java",
+      "owned_sha256": "4b6c7334a422bc9ca1dadeffa59822f114347c11f3854d47a4678fdd97a5d149",
+      "scope": "Compressor metadata, serializer, and recipe manager lookup",
+      "source_sha256": "3dde061077d5ef5d1a769d2d29d5106f6bd12327d73209b9071e9d82753801b6"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/category/GTRecipeCategory.java": {
+      "id": "recipes.GTRecipeCategory",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/category/GTRecipeCategory.java",
+      "owned": "owned/recipes/GTRecipeCategory.java",
+      "owned_sha256": "83ab28a93c4803d7867a6c789a8362728c5d85b2ca321e775557bb2eac5f0749",
+      "scope": "Native category identity and current manager-backed membership",
+      "source_sha256": "6286723f6844363b662b102e2ccf72607b24fd892cda6432eeba1e3959635be6"
+    },
+    "src/main/java/com/gregtechceu/gtceu/common/data/GTRecipeTypes.java": {
+      "id": "recipes.GTRecipeTypes",
+      "kind": "override",
+      "loader_imports": [
+        "net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient"
+      ],
+      "output": "java/com/gregtechceu/gtceu/common/data/GTRecipeTypes.java",
+      "owned": "owned/recipes/GTRecipeTypes.java",
+      "owned_sha256": "8bbb816ace2b50424d438c6ea4c63d811af4bd67db2b7322a8acc2d613e682ec",
+      "scope": "Native compressor recipe type and default category declarations",
+      "source_sha256": "8c88c4db046b31f0f04d3f265a8131455c6e4cbbd75aadc34415f3a946914cdb"
+    },
+    "src/main/java/com/gregtechceu/gtceu/utils/codec/DispatchedMapCodec.java": {
+      "kind": "java",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/utils/codec/DispatchedMapCodec.java",
+      "rules": [
+        {
+          "id": "recipes.dispatch-log-import",
+          "match": "import com.gregtechceu.gtceu.GTCEu;",
+          "replace": "import com.gregtechceu.gtceu.fabric.GTFabric;"
+        },
+        {
+          "id": "recipes.dispatch-log-fabric",
+          "match": "GTCEu.LOGGER::error",
+          "replace": "GTFabric.LOGGER::error"
+        }
+      ],
+      "source_sha256": "e14adf11e24e75191dbf7b3e360c35308780866bff0add705aed3e70bbe9e3a3"
     }
   },
   "native_commit": "d57b438ce119d802f69c3af4895a7d3d0fb80885"

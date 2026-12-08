@@ -11,7 +11,9 @@ import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTParticleTypes;
+import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
 import com.gregtechceu.gtceu.common.data.GTRecipeSerializers;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.data.GTTagPrefixes;
 import com.gregtechceu.gtceu.common.data.GTValueProviderTypes;
@@ -68,6 +70,8 @@ public final class FabricRegistryBootstrap {
         GTPlacementModifiers.init();
         GTIngredientTypes.init();
         GTRecipeSerializers.init();
+        GTRecipeConditions.init();
+        GTRecipeTypes.init();
         REGISTRATIONS.registerAll();
         GTMaterialFluids.registerMaterialFluids();
         GTMaterialItems.generateMaterialItems();

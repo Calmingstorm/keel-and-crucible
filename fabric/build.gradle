@@ -118,6 +118,15 @@ def projectRecipes = tasks.register('projectRecipes', Exec) {
 }
 sourceSets.main.java.srcDir(projectRecipes.map { recipeProjection.get().dir('java') })
 
+def recipeConditionProjection = layout.buildDirectory.dir('generated/k10-recipe-conditions')
+def projectRecipeConditions = tasks.register('projectRecipeConditions', Exec) {
+    outputs.dir recipeConditionProjection
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/k10-recipe-conditions.json',
+            '--out', recipeConditionProjection.get().asFile
+}
+sourceSets.main.java.srcDir(projectRecipeConditions.map { recipeConditionProjection.get().dir('java') })
+
 def projectedStaticJava = layout.buildDirectory.dir('f08-static-java')
 def projectStaticJava = tasks.register('projectStaticJava', Exec) {
     outputs.dir projectedStaticJava
