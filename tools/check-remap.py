@@ -65,6 +65,19 @@ class Hierarchy:
             name = cls.super_name
         return None
 
+    def resolve_class_reference(self, owner, signature):
+        # JVMS 5.4.3.3: class-method lookup starts at the symbolic owner, not
+        # the runtime receiver. Do not skip a matching declaration because of
+        # access flags: resolution finds the declaration before checking access
+        # and the invoke opcode. We require a class declaration for this proof.
+        while owner:
+            cls = self.require(owner)
+            for method in cls.methods:
+                if slot(method) == signature:
+                    return owner, method
+            owner = cls.super_name
+        return None
+
     def interface_default(self, name, signature):
         declarations = [(p, method) for p in self.parents(name)
                         if self.require(p).access_flags & ACC_INTERFACE
@@ -160,9 +173,12 @@ class Audit:
             return False
         if ref.owner != cast and ref.owner not in p.parents(cast):
             return False
-        declaration = p.class_method(ref.owner, slot(expected[1]), public=True)
-        target = p.class_method(receiver, slot(expected[1]), public=True)
-        return declaration is not None and target == expected
+        signature = slot(expected[1])
+        resolved = p.resolve_class_reference(ref.owner, signature)
+        if not resolved or not virtual(resolved[1]) or not resolved[1].access_flags & ACC_PUBLIC:
+            return False
+        # Resolution succeeded; now check virtual selection for this receiver.
+        return p.class_method(receiver, signature, public=True) == expected
 
     def run(self):
         names = self.prepare()

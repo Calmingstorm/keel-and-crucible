@@ -4,11 +4,13 @@ import sys
 import unittest
 from unittest.mock import patch
 
+from test_remap_classfiles import ClassBytes, u2
+
 TOOLS = Path(__file__).resolve().parents[2] / 'tools'
 sys.path.insert(0, str(TOOLS))
 try:
     from remap_classfiles import ACC_ABSTRACT, ACC_INTERFACE, ACC_PUBLIC, ACC_STATIC
-    from remap_classfiles import ClassFile, Forwarder, Method, MethodRef, TinyMappings
+    from remap_classfiles import ClassFile, Forwarder, Method, MethodRef, TinyMappings, parse_class
 
     spec = importlib.util.spec_from_file_location('check_remap', TOOLS / 'check-remap.py')
     check_remap = importlib.util.module_from_spec(spec)
@@ -101,6 +103,35 @@ class AuditTests(unittest.TestCase):
         audit.run()
         self.assertEqual(audit.count['declared overrides'], 0)
         self.assertEqual(audit.count['inherited interface implementations'], 1)
+
+    def test_valid_cast_but_symbolic_owner_cannot_resolve_into_subclass(self):
+        # Both candidate owners are valid casts for Child. The production
+        # implementation is declared by game/A, which extends game/Base.
+        # Only game/A.m_2 resolves. game/Base.m_2 would fail at linkage.
+        flags = ACC_PUBLIC | ACC_ABSTRACT | ACC_INTERFACE
+        for symbolic_owner, accepted in [('game/Base', False), ('game/A', True)]:
+            with self.subTest(symbolic_owner=symbolic_owner):
+                audit = self.inherited(True)
+                audit.named.path['game/Entity'] = cls('game/Entity', 'game/Base', methods=(method('getPos', '()I'),))
+                audit.production.path['game/A'] = cls('game/A', 'game/Base', methods=(method('m_2', '()I'),))
+                for hierarchy in (audit.named, audit.production):
+                    hierarchy.path['game/Base'] = cls('game/Base')
+
+                fixture = ClassBytes()
+                # Actual classfile bytecode, not a mocked forwarder. The cast
+                # always succeeds; only the Methodref changes between cases.
+                cast = fixture.klass('game/A')
+                ref = fixture.method_ref(symbolic_owner, 'm_2', '()I')
+                body = b'\x2a\xc0' + u2(cast) + b'\xb6' + u2(ref) + b'\xac'
+                proxy = fixture.method('getPos', '()I', code=body)
+                declaration = parse_class(fixture.finish(name='mod/Pos', flags=flags, methods=[proxy]))
+                audit.output['mod/Pos'] = audit.production.path['mod/Pos'] = declaration
+
+                audit.run()
+                self.assertEqual(audit.count['proven forwarding defaults'], int(accepted))
+                self.assertEqual(len(audit.errors), int(not accepted))
+                if not accepted:
+                    self.assertIn('no verified forwarding default', audit.errors[0])
 
     def test_missing_supertype_is_not_silently_ignored(self):
         c = cls('mod/C', 'missing/Base')
