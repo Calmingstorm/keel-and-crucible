@@ -70,6 +70,7 @@ def gameTestReport = layout.buildDirectory.file('gametest.xml')
 def gameTestDiscovery = layout.buildDirectory.file('gametest-discovered.tsv')
 def nativeGameTestBaseline = file('gametest/neoforge-1.21.1.tsv')
 def canonicalGameTests = providers.gradleProperty('canonicalGameTests').map { it.toBoolean() }.getOrElse(false)
+def gameTestLowQualityGems = providers.gradleProperty('gameTestLowQualityGems').map { it.toBoolean() }.getOrElse(false)
 fabricApi.configureTests {
     createSourceSet = true
     modId = 'gtceu_fabric_gametest'
@@ -92,6 +93,7 @@ loom.runs.named('gameTest') {
     vmArg '-Dmixin.debug.countInjections=true'
     vmArg "-Dfabric-api.gametest.report-file=${gameTestReport.get().asFile}"
     vmArg "-Dkc.f06.configTestRunDir=${file(gameTestRunDir).absolutePath}"
+    if (gameTestLowQualityGems) vmArg '-Dkc.gametest.expectLowQualityGems=true'
     // Opt in only for a dedicated evidence run; ordinary GameTests never reload resources.
     def snapshotDir = providers.gradleProperty('f08SnapshotDir').orNull
     def tagScope = providers.gradleProperty('f08TagScope').orNull
@@ -108,9 +110,22 @@ loom.runs.named('gameTest') {
         vmArg "-D${snapshotProperty}=${file(recipeSnapshot).absolutePath}"
     }
 }
+def resetDedicatedGameTestDir = tasks.register('resetDedicatedGameTestDir', Delete) {
+    // Loom 1.10's clearRunDirectory only wires the client GameTest task.
+    delete layout.buildDirectory.dir('run/gameTest')
+}
 tasks.named('runGameTest') {
     dependsOn verifyConfiguration
-    doFirst { delete gameTestReport.get().asFile, gameTestDiscovery.get().asFile }
+    dependsOn resetDedicatedGameTestDir
+    doFirst {
+        delete gameTestReport.get().asFile, gameTestDiscovery.get().asFile
+        if (gameTestLowQualityGems) {
+            def config = file('build/run/gameTest/config/gtceu.yaml').toPath()
+            java.nio.file.Files.createDirectories(config.parent)
+            java.nio.file.Files.writeString(config, 'recipes:\n  generateLowQualityGems: true\n',
+                    java.nio.file.StandardOpenOption.CREATE_NEW)
+        }
+    }
 }
 
 def gameTestProjection = layout.buildDirectory.dir('gametest-projection')

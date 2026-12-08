@@ -41,6 +41,7 @@ public final class TagPrefix {
     private final String materialTagPattern;
     private final TagKey<Item> parentTag;
     private final long amount;
+    private final int maxStackSize;
     private final String iconType;
     private final boolean unificationEnabled;
     private final boolean generateRecycling;
@@ -58,6 +59,7 @@ public final class TagPrefix {
         this.materialTagPattern = Objects.requireNonNull(builder.materialTagPattern);
         this.parentTag = itemTag(Objects.requireNonNull(builder.parentTagPath));
         this.amount = builder.amount;
+        this.maxStackSize = builder.maxStackSize;
         this.iconType = Objects.requireNonNull(builder.iconType);
         this.unificationEnabled = builder.unificationEnabled;
         this.generateRecycling = builder.generateRecycling;
@@ -72,7 +74,7 @@ public final class TagPrefix {
         return FabricRegistryBootstrap.TAG_PREFIXES.getHolderOrThrow(getKey());
     }
     public String idPattern() { return idPattern; }
-    public int maxStackSize() { return Item.DEFAULT_MAX_STACK_SIZE; }
+    public int maxStackSize() { return maxStackSize; }
     public String materialIconType() { return iconType; }
     public boolean unificationEnabled() { return unificationEnabled; }
     public boolean generateRecycling() { return generateRecycling; }
@@ -145,6 +147,7 @@ public final class TagPrefix {
         private String parentTagPath;
         private String iconType;
         private long amount = -1;
+        private int maxStackSize = Item.DEFAULT_MAX_STACK_SIZE;
         private boolean unificationEnabled = true;
         private boolean generateRecycling;
         private boolean generateItem;
@@ -160,6 +163,7 @@ public final class TagPrefix {
         public Builder defaultTagPath(String value) { materialTagPattern = value; return this; }
         public Builder unformattedTagPath(String value) { parentTagPath = value; return this; }
         public Builder materialAmount(long value) { amount = value; return this; }
+        public Builder maxStackSize(int value) { maxStackSize = value; return this; }
         public Builder materialIconType(String value) { iconType = value; return this; }
         public Builder unificationEnabled(boolean value) { unificationEnabled = value; return this; }
         public Builder enableRecycling() { generateRecycling = true; return this; }

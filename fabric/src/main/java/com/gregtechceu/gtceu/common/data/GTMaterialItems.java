@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -55,6 +56,8 @@ public final class GTMaterialItems {
                 var entry = registration.defer(BuiltInRegistries.ITEM, prefix.idPattern().formatted(material.getName()),
                         () -> new TagPrefixItem(new Item.Properties().stacksTo(prefix.maxStackSize()), prefix, material));
                 registration.registerAll();
+                int burnTime = entry.get().getItemBurnTime();
+                if (burnTime > 0) FuelRegistry.INSTANCE.add(entry.get(), burnTime);
                 entries.add(entry);
                 bindings.put(key, entry.holder());
                 tags.add(Map.entry(key, entry.holder()));
