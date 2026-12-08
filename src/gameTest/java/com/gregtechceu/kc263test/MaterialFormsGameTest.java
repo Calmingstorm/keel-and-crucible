@@ -25,10 +25,12 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import java.util.List;
+import java.util.TreeSet;
 
 final class MaterialFormsGameTest {
 
     private static final Identifier TEST_ID = GTCEu.id("kc263test:material_forms");
+    private static final TagKey<Fluid> LIQUIDS = TagKey.create(Registries.FLUID, GTCEu.id("c:liquid"));
 
     private MaterialFormsGameTest() {}
 
@@ -48,9 +50,6 @@ final class MaterialFormsGameTest {
                 && material.getFluid(new FluidStorageKey(GTCEu.id("liquid"))) == null
                 && material.getFluid(new FluidStorageKey(GTCEu.id("plasma"))) == null, "Neon must be GAS-only");
 
-        var nativeFluidIds = BuiltInRegistries.FLUID.keySet().stream()
-                .filter(id -> GTCEu.MOD_ID.equals(id.getNamespace())).sorted().toList();
-        test.assertTrue(nativeFluidIds.equals(List.of(flowingId, neonId)), "unexpected GT fluid IDs: " + nativeFluidIds);
         var sourceHolder = BuiltInRegistries.FLUID.get(neonId).orElseThrow();
         var flowingHolder = BuiltInRegistries.FLUID.get(flowingId).orElseThrow();
         var source = sourceHolder.value();
@@ -64,9 +63,6 @@ final class MaterialFormsGameTest {
                 && source.defaultFluidState().isSource() && !flowing.defaultFluidState().isSource(),
                 "Neon source and flowing variants do not form one NeoForge fluid family");
 
-        var nativeTypeIds = NeoForgeRegistries.FLUID_TYPES.keySet().stream()
-                .filter(id -> GTCEu.MOD_ID.equals(id.getNamespace())).sorted().toList();
-        test.assertTrue(nativeTypeIds.equals(List.of(neonId)), "unexpected GT fluid type IDs: " + nativeTypeIds);
         var type = NeoForgeRegistries.FLUID_TYPES.get(neonId).orElseThrow().value();
         test.assertTrue(source.getFluidType() == type && flowing.getFluidType() == type,
                 "Neon variants must share the registered gtceu:neon fluid type");
@@ -92,6 +88,72 @@ final class MaterialFormsGameTest {
                 "c:neon must contain only the gtceu:neon source");
         test.assertTrue(sourceHolder.is(Tags.Fluids.GASEOUS) && !flowingHolder.is(Tags.Fluids.GASEOUS),
                 "c:gaseous must have the Neon source but not its flowing variant");
+        verifyBatch(test);
         test.succeed();
+    }
+
+    private static void verifyBatch(GameTestHelper test) {
+        var variants = new TreeSet<Identifier>();
+        var types = new TreeSet<Identifier>();
+        var buckets = new TreeSet<Identifier>();
+        var gases = new TreeSet<Identifier>();
+        for (var material : GTRegistries.MATERIALS) {
+            if (!GTCEu.MOD_ID.equals(material.getModid()) || !material.hasProperty(PropertyKey.FLUID)) continue;
+            var id = material.getResourceLocation();
+            var movingId = GTCEu.id("flowing_" + id.getPath());
+            var bucketId = GTCEu.id(id.getPath() + "_bucket");
+            var still = BuiltInRegistries.FLUID.get(id).orElseThrow();
+            var moving = BuiltInRegistries.FLUID.get(movingId).orElseThrow();
+            var bucket = BuiltInRegistries.ITEM.getValue(bucketId);
+            var type = NeoForgeRegistries.FLUID_TYPES.getValue(id);
+            var property = material.getPropertyOrThrow(PropertyKey.FLUID);
+            var key = property.getPrimaryKey();
+            boolean gas = key == FluidStorageKeys.GAS;
+            test.assertTrue(gas || key == FluidStorageKeys.LIQUID, "wrong phase for " + id);
+            test.assertTrue(still.value() instanceof GTFluid s && moving.value() instanceof GTFluid m
+                    && s.getStorageKey() == key && m.getStorageKey() == key
+                    && s == material.getFluid() && s == material.getFluid(key)
+                    && material.getFluid(gas ? FluidStorageKeys.LIQUID : FluidStorageKeys.GAS) == null
+                    && s.getSource() == s && s.getFlowing() == m && m.getSource() == s && m.getFlowing() == m
+                    && s.getFluidType() == type && m.getFluidType() == type
+                    && s.defaultFluidState().isSource() && !m.defaultFluidState().isSource()
+                    && s.defaultFluidState().createLegacyBlock().isAir() && m.defaultFluidState().createLegacyBlock().isAir()
+                    && s.getBucket() == bucket && m.getBucket() == bucket && type.getDensity() == (gas ? -100 : 1000),
+                    "wrong family, phase, type, placement or bucket for " + id);
+            var contained = FluidUtil.getFirstStackContained(new ItemStack(bucket));
+            test.assertTrue(bucket instanceof GTBucketItem b && b.getContent() == still.value()
+                    && contained.getFluid() == still.value() && contained.getAmount() == FluidType.BUCKET_VOLUME,
+                    "wrong bucket capability for " + id);
+            var common = TagKey.create(Registries.FLUID, GTCEu.id("c:" + id.getPath()));
+            var tagged = BuiltInRegistries.FLUID.get(common).orElseThrow();
+            test.assertTrue(tagged.size() == 1 && tagged.get(0).value() == still.value()
+                    && still.is(Tags.Fluids.GASEOUS) == gas && !moving.is(Tags.Fluids.GASEOUS)
+                    && still.is(LIQUIDS) != gas && !moving.is(LIQUIDS), "wrong tags for " + id);
+            variants.add(id);
+            variants.add(movingId);
+            buckets.add(bucketId);
+            types.add(id);
+            if (gas) gases.add(id);
+        }
+        test.assertTrue(gtIds(BuiltInRegistries.FLUID).equals(variants)
+                && gtIds(NeoForgeRegistries.FLUID_TYPES).equals(types), "unbound GT fluid or type");
+        var nativeBuckets = gtIds(BuiltInRegistries.ITEM);
+        nativeBuckets.removeIf(id -> !(BuiltInRegistries.ITEM.getValue(id) instanceof GTBucketItem));
+        test.assertTrue(nativeBuckets.equals(buckets), "unbound GT bucket");
+        var carbon = NeoForgeRegistries.FLUID_TYPES.getValue(GTCEu.id("carbon"));
+        test.assertTrue(carbon != null && carbon.getTemperature() == 4600 && carbon.getDensity() == 1000
+                && carbon.getLightLevel() == 10 && carbon.getViscosity() == 1000, "pinned Carbon liquid defaults");
+        var glue = NeoForgeRegistries.FLUID_TYPES.getValue(GTCEu.id("glue"));
+        test.assertTrue(glue != null && glue.getTemperature() == 293 && glue.getLightLevel() == 0
+                && glue.getViscosity() == 2000, "pinned Glue sticky liquid defaults");
+        GTCEu.LOGGER.info("KC263_FLUID_BATCH gas={} liquid={} variants={} types={} buckets={}", gases.size(),
+                types.size() - gases.size(), variants.size(), types.size(), buckets.size());
+        GTCEu.LOGGER.info("KC263_FLUID_BATCH_IDS sources={} gases={}", types, gases);
+    }
+
+    private static TreeSet<Identifier> gtIds(net.minecraft.core.Registry<?> registry) {
+        var ids = new TreeSet<>(registry.keySet());
+        ids.removeIf(id -> !GTCEu.MOD_ID.equals(id.getNamespace()));
+        return ids;
     }
 }

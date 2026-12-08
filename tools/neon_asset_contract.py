@@ -35,8 +35,10 @@ def check_neon_client(read, names):
 def check_neon_server(read):
     for name in ("neon", "gaseous"):
         tag = json.loads(read(f"data/c/tags/fluid/{name}.json"))
-        if tag.get("replace", False) is not False or tag.get("values") != ["gtceu:neon"]:
-            raise ValueError(f"c:{name} must append just the Neon source, not flowing Neon")
+        values = tag.get("values", [])
+        if tag.get("replace", False) is not False or "gtceu:neon" not in values or "gtceu:flowing_neon" in values \
+                or (name == "neon" and values != ["gtceu:neon"]):
+            raise ValueError(f"c:{name} must append the Neon source, not flowing Neon")
 
 
 def check_neon_packaged_texture(read):

@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.api.fluids;
 
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKey;
-import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.Fluid;
@@ -11,18 +10,21 @@ import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 /** Native GT source and flowing forms, backed by NeoForge's fluid family. */
 public abstract class GTFluid extends BaseFlowingFluid {
 
-    private GTFluid(Properties properties) {
+    private final FluidStorageKey storageKey;
+
+    private GTFluid(Properties properties, FluidStorageKey storageKey) {
         super(properties);
+        this.storageKey = storageKey;
     }
 
     public FluidStorageKey getStorageKey() {
-        return FluidStorageKeys.GAS;
+        return storageKey;
     }
 
     public static final class Source extends GTFluid {
 
-        public Source(Properties properties) {
-            super(properties);
+        public Source(Properties properties, FluidStorageKey storageKey) {
+            super(properties, storageKey);
         }
 
         @Override
@@ -38,8 +40,8 @@ public abstract class GTFluid extends BaseFlowingFluid {
 
     public static final class Flowing extends GTFluid {
 
-        public Flowing(Properties properties) {
-            super(properties);
+        public Flowing(Properties properties, FluidStorageKey storageKey) {
+            super(properties, storageKey);
             registerDefaultState(getStateDefinition().any().setValue(LEVEL, 7));
         }
 
