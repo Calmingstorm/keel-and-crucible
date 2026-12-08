@@ -27,6 +27,7 @@ import com.gregtechceu.gtceu.common.data.loot.GTLootConditions;
 import com.gregtechceu.gtceu.common.data.worldgen.GTFeatures;
 import com.gregtechceu.gtceu.common.data.worldgen.GTPlacementModifiers;
 import com.gregtechceu.gtceu.common.fluid.potion.PotionFluid;
+import com.gregtechceu.gtceu.common.item.ProgrammedCircuitItem;
 import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
 import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 import com.gregtechceu.gtceu.fabric.GTFabric;
@@ -86,6 +87,7 @@ public final class FabricRegistryBootstrap {
         GTMachines.init();
         FabricEnergyConverters.init();
         FabricEnergyRouting.init();
+        ProgrammedCircuitItem.init();
         REGISTRATIONS.registerAll();
         MaterialRegistration.registerAddons();
         var materialDeclarations = new ArrayList<Material>();

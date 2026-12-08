@@ -8,11 +8,14 @@ import com.gregtechceu.gtceu.api.recipe.content.ContentModifier;
 import com.gregtechceu.gtceu.api.recipe.content.RecipeContentType;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.api.recipe.ingredient.ExDataComponentIngredient;
+import com.gregtechceu.gtceu.api.recipe.ingredient.IntCircuitIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.IntProviderIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedItemIngredient;
 import com.gregtechceu.gtceu.common.data.GTRecipeSerializers;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
+import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
+import com.gregtechceu.gtceu.common.item.ProgrammedCircuitItem;
 import com.gregtechceu.gtceu.common.recipe.condition.DimensionCondition;
 import com.gregtechceu.gtceu.data.recipe.GTIngredientTypes;
 import com.gregtechceu.gtceu.fabric.registry.FabricRecipeRegistries;
@@ -29,12 +32,14 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.InactiveProfiler;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -46,6 +51,13 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.GameType;
+
+import brachy.modularui.factory.PlayerInventoryGuiData;
+import brachy.modularui.factory.inventory.InventoryTypes;
+import brachy.modularui.value.sync.IntSyncValue;
+import brachy.modularui.value.sync.ModularSyncManager;
+import brachy.modularui.value.sync.PanelSyncManager;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -542,6 +554,124 @@ public final class RecipeRegistrationGameTest implements FabricGameTest {
         helper.assertTrue(synced.getSampledCount() == -1 && ranged.getSampledCount() == roll,
                 "Resetting the decoded ingredient mutated the original");
         helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void programmedCircuitDispatchAndSize(GameTestHelper helper) {
+        var entry = ProgrammedCircuitItem.ENTRY;
+        var serializer = GTIngredientTypes.INT_CIRCUIT_INGREDIENT;
+        var zero = new ItemStack(entry.get());
+        var tuned = ProgrammedCircuitItem.stack(32);
+        tuned.set(DataComponents.CUSTOM_NAME, Component.literal("Marked"));
+        helper.assertTrue(BuiltInRegistries.ITEM.getHolderOrThrow(entry.key()) == entry.holder()
+                        && zero.is(TagKey.create(Registries.ITEM, ResourceLocation.parse("gtceu:skip_item_detector")))
+                        && CustomIngredientSerializer.get(ResourceLocation.parse("gtceu:circuit")) == serializer,
+                "Native circuit item, tag, or serializer is not live");
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        for (int configuration : List.of(0, 1, 32)) {
+            String json = """
+                    {"fabric:type":"gtceu:circuit","configuration":%d}
+                    """.formatted(configuration);
+            var input = decodeIngredient(helper, json);
+            var wrongItem = new ItemStack(Items.STICK);
+            wrongItem.set(GTDataComponents.CIRCUIT_CONFIG.get(), configuration);
+            for (var ingredient : List.of(input, syncIngredient(helper, input), IntCircuitIngredient.circuit(configuration))) {
+                helper.assertTrue(ingredient.requiresTesting() && ingredient.test(ProgrammedCircuitItem.stack(configuration))
+                                && !ingredient.test(ItemStack.EMPTY) && !ingredient.test(wrongItem)
+                                && ingredient.test(zero) == (configuration == 0)
+                                && ingredient.test(tuned) == (configuration == 32)
+                                && ingredient.getItems().length == 1
+                                && ProgrammedCircuitItem.configuration(ingredient.getItems()[0]) == configuration,
+                        "Circuit dispatch lost item/config matching, the zero default, or display stack");
+                helper.assertTrue(Ingredient.CODEC_NONEMPTY.encodeStart(ops, ingredient).getOrThrow().equals(JsonParser.parseString(json)),
+                        "Circuit JSON lost its configuration");
+            }
+        }
+        for (String invalid : List.of("-1", "33", "[]")) {
+            helper.assertTrue(Ingredient.CODEC_NONEMPTY.parse(ops, JsonParser.parseString("""
+                    {"fabric:type":"gtceu:circuit","configuration":%s}
+                    """.formatted(invalid))).error().isPresent(), "Invalid circuit JSON accepted: " + invalid);
+        }
+        var sized = SizedItemIngredient.NESTED_CODEC.parse(ops, JsonParser.parseString("""
+                {"ingredient":{"fabric:type":"gtceu:circuit","configuration":32},"count":2}
+                """)).getOrThrow();
+        var packet = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
+        try {
+            SizedItemIngredient.STREAM_CODEC.encode(packet, sized);
+            var synced = SizedItemIngredient.STREAM_CODEC.decode(packet);
+            helper.assertTrue(!packet.isReadable() && synced.count() == 2 && synced.test(tuned.copyWithCount(3))
+                            && !synced.test(tuned) && !synced.test(zero.copyWithCount(2))
+                            && synced.getItems()[0].getCount() == 2 && synced.ingredient().getItems()[0].getCount() == 1,
+                    "Sized circuit packet lost custom predicate, minimum count, or display isolation");
+        } finally {
+            packet.release();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void programmedCircuitMenuSync(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var data = PlayerInventoryGuiData.of(player, InventoryTypes.PLAYER, null, 0);
+        var initial = ProgrammedCircuitItem.stack(5).copyWithCount(3);
+        initial.set(DataComponents.CUSTOM_NAME, Component.literal("Keep me"));
+        data.setUsedItemStack(initial);
+        var sync = new PanelSyncManager(new ModularSyncManager(false), true);
+        ProgrammedCircuitItem.ENTRY.get().buildUI(data, sync, null);
+        var slot = (IntSyncValue) sync.findSyncHandlerNullable("circuit_slot", 0);
+        helper.assertTrue(slot != null && slot.getIntValue() == 5, "Native selector did not bind the original slot");
+        slot.setIntValue(32, true, false);
+        var adjusted = data.getUsedItemStack();
+        helper.assertTrue(ProgrammedCircuitItem.configuration(adjusted) == 32 && adjusted.getCount() == 3
+                        && adjusted.get(DataComponents.CUSTOM_NAME).equals(initial.get(DataComponents.CUSTOM_NAME))
+                        && ProgrammedCircuitItem.configuration(initial) == 5,
+                "Selector failed to update the inventory independently of name and count");
+        slot.setIntValue(33, true, false);
+        helper.assertTrue(data.getUsedItemStack() == adjusted, "Selector accepted an out-of-range setting");
+        var replacement = new ItemStack(Items.STICK);
+        data.setUsedItemStack(replacement);
+        slot.setIntValue(1, true, false);
+        helper.assertTrue(data.getUsedItemStack() == replacement, "Selector mutated a replacement item");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void craftingResourceConditionsAndReload(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var live = assertConditionalCircuitRecipe(helper, level.getRecipeManager());
+        // Re-run Fabric's actual RecipeManager reload without changing other GameTests' data.
+        var fresh = new RecipeManager(level.registryAccess());
+        var barrier = new PreparableReloadListener.PreparationBarrier() {
+            @Override
+            public <T> CompletableFuture<T> wait(T prepared) {
+                return CompletableFuture.completedFuture(prepared);
+            }
+        };
+        var profiler = InactiveProfiler.INSTANCE;
+        fresh.reload(barrier, level.getServer().getResourceManager(), profiler, profiler, Runnable::run, Runnable::run).join();
+        helper.assertTrue(live != assertConditionalCircuitRecipe(helper, fresh), "Resource reload did not re-decode the recipe");
+        helper.succeed();
+    }
+
+    private static StrictShapedRecipe assertConditionalCircuitRecipe(GameTestHelper helper, RecipeManager manager) {
+        var trueId = ResourceLocation.parse("gtceu_fabric_gametest:condition_circuit_true");
+        var falseId = ResourceLocation.parse("gtceu_fabric_gametest:condition_circuit_false");
+        var resourceManager = helper.getLevel().getServer().getResourceManager();
+        helper.assertTrue(resourceManager.getResource(falseId.withPath(path -> "recipe/" + path + ".json")).isPresent()
+                        && manager.byKey(falseId).isEmpty(), "False-conditioned file was missing or incorrectly loaded");
+        var recipe = (StrictShapedRecipe) manager.byKey(trueId).orElseThrow().value();
+        var first = ProgrammedCircuitItem.stack(32);
+        first.set(DataComponents.CUSTOM_NAME, Component.literal("Subset"));
+        var second = ProgrammedCircuitItem.stack(1);
+        var extra = second.copy();
+        extra.set(DataComponents.CUSTOM_NAME, Component.literal("Not exact"));
+        var input = CraftingInput.of(2, 1, List.of(first, second));
+        helper.assertTrue(recipe.matches(input, helper.getLevel())
+                        && !recipe.matches(CraftingInput.of(2, 1, List.of(second, first)), helper.getLevel())
+                        && !recipe.matches(CraftingInput.of(2, 1, List.of(first, extra)), helper.getLevel())
+                        && ProgrammedCircuitItem.configuration(recipe.assemble(input, helper.getLevel().registryAccess())) == 7,
+                "True-conditioned crafting did not preserve asymmetric, subset, exact, or result component semantics");
+        return recipe;
     }
 
     private static Ingredient decodeIngredient(GameTestHelper helper, String json) {

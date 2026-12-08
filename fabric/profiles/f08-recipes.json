@@ -95,7 +95,7 @@
       ],
       "output": "java/com/gregtechceu/gtceu/data/recipe/GTIngredientTypes.java",
       "owned": "owned/recipes/GTIngredientTypes.java",
-      "owned_sha256": "6067893124736e0c3b6ae8f4e79f89c32539ea0668c0c083de9cd04b0a883a49",
+      "owned_sha256": "efa8a0ed35a2c46efed6f09ed75b85356e45e93d1335fe5e1daa3af7104c889f",
       "scope": "Real Fabric item ingredient dispatch; no NeoForge-owned registry substitute",
       "source_sha256": "e8b2fead9c88f8c4749c626bda6076bb36c96746722cd45c719fa2a37df74087"
     },

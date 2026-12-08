@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.fabric;
 
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
+import com.gregtechceu.gtceu.common.item.ProgrammedCircuitItem;
 import com.gregtechceu.gtceu.fabric.client.gui.MachineGauge;
 import com.gregtechceu.gtceu.fabric.client.model.GTModelLoading;
 import com.gregtechceu.gtceu.fabric.client.model.StorageMaterialModels;
@@ -15,6 +16,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -40,6 +43,9 @@ public final class GTFabricClient implements ClientModInitializer {
         GTBlockEntityRenderers.install();
         GTBloom.install();
         GTItemModels.register();
+        ItemProperties.register(ProgrammedCircuitItem.ENTRY.get(),
+                ResourceLocation.fromNamespaceAndPath(GTFabric.MOD_ID, "circuit"),
+                (stack, level, entity, seed) -> ProgrammedCircuitItem.configuration(stack) / 100f);
         // The native MachineBuilder defaults its workable block, including the steam vent decal, to cutout.
         for (var definition : FabricRegistryBootstrap.MACHINES) {
             BlockRenderLayerMap.INSTANCE.putBlock(definition.getBlock(), RenderType.cutout());

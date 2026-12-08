@@ -1,0 +1,11 @@
+{
+  "fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": ["kc_f11_intentionally_absent"]}],
+  "type": "gtceu:crafting_shaped_strict",
+  "category": "misc",
+  "pattern": ["CS"],
+  "key": {
+    "C": {"fabric:type": "gtceu:circuit", "configuration": 32},
+    "S": {"fabric:type": "gtceu:components", "items": "gtceu:programmed_circuit", "components": {"gtceu:circuit_config": 1}, "strict": true}
+  },
+  "result": {"id": "gtceu:programmed_circuit", "components": {"gtceu:circuit_config": 7}}
+}

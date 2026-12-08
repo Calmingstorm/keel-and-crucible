@@ -295,10 +295,14 @@ tasks.named('processResources') {
                 'assets/gtceu/textures/block/pipe/pipe_laser_in.png',
                 'assets/gtceu/textures/block/pipe/pipe_laser_side.png',
                 'assets/gtceu/textures/block/pipe/pipe_laser_side_overlay.png',
-                'assets/gtceu/textures/block/pipe/pipe_laser_side_overlay_emissive.png'
+                'assets/gtceu/textures/block/pipe/pipe_laser_side_overlay_emissive.png',
+                'assets/gtceu/textures/item/programmed_circuit/*.png'
     }
     from('../src/generated/resources') {
-        include 'data/gtceu/loot_table/blocks/normal_laser_pipe.json'
+        include 'data/gtceu/loot_table/blocks/normal_laser_pipe.json',
+                'data/gtceu/tags/item/skip_item_detector.json',
+                'assets/gtceu/models/item/programmed_circuit.json',
+                'assets/gtceu/models/item/programmed_circuit/*.json'
     }
 }
 
