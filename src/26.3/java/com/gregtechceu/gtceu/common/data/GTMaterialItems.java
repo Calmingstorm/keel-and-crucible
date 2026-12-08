@@ -2,7 +2,6 @@ package com.gregtechceu.gtceu.common.data;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
-import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -51,6 +50,8 @@ public final class GTMaterialItems {
                 })
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 .model(() -> (context, generator) -> TagPrefixItemModelGenerator.generate(generator, context.get()));
+        // Dev datagen includes these forms; their common tags must also load on default production servers.
+        if (prefix == TagPrefix.gemChipped.value() || prefix == TagPrefix.gemFlawed.value()) builder.asOptional();
         for (TagKey<Item> tag : prefix.getAllItemTags(material)) {
             builder.tag(tag);
         }
@@ -58,10 +59,8 @@ public final class GTMaterialItems {
             builder.tag(tag);
         }
 
-        var dust = material.getProperty(PropertyKey.DUST);
-        if (dust != null && dust.getBurnTime() > 0) {
-            builder.burnTime(dust.getBurnTime());
-        }
+        int burnTime = prefix.getBurnTime(material);
+        if (burnTime > 0) builder.burnTime(burnTime);
         return builder.register();
     }
 }

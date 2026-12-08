@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "gtceu:block/material_sets/dull/block"
+      }
+    },
+    {
+      "apply": {
+        "model": "gtceu:block/material_sets/dull/block_secondary"
+      }
+    }
+  ]
+}

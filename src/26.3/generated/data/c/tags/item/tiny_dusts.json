@@ -1,18 +1,25 @@
 {
   "values": [
+    "gtceu:tiny_antimony_dust",
     "gtceu:tiny_barium_dust",
     "gtceu:tiny_bismuth_dust",
     "gtceu:tiny_boron_dust",
     "gtceu:tiny_caesium_dust",
     "gtceu:tiny_calcium_dust",
+    "gtceu:tiny_gallium_dust",
+    "gtceu:tiny_indium_dust",
     "gtceu:tiny_iodine_dust",
     "gtceu:tiny_phosphorus_dust",
     "gtceu:tiny_sodium_dust",
+    "gtceu:tiny_tantalum_dust",
+    "gtceu:tiny_zinc_dust",
     "gtceu:tiny_carbon_dust",
     "gtceu:tiny_cerium_dust",
     "gtceu:tiny_lanthanum_dust",
     "gtceu:tiny_lutetium_dust",
     "gtceu:tiny_magnesium_dust",
-    "gtceu:tiny_potassium_dust"
+    "gtceu:tiny_potassium_dust",
+    "gtceu:tiny_coke_dust",
+    "gtceu:tiny_indium_gallium_phosphide_dust"
   ]
 }

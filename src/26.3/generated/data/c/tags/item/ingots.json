@@ -1,5 +1,11 @@
 {
   "values": [
-    "gtceu:bismuth_ingot"
+    "gtceu:antimony_ingot",
+    "gtceu:bismuth_ingot",
+    "gtceu:gallium_ingot",
+    "gtceu:indium_ingot",
+    "gtceu:tantalum_ingot",
+    "gtceu:zinc_ingot",
+    "gtceu:indium_gallium_phosphide_ingot"
   ]
 }

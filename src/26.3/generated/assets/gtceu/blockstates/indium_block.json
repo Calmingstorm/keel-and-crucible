@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "gtceu:block/material_sets/shiny/block"
+      }
+    },
+    {
+      "apply": {
+        "model": "gtceu:block/material_sets/shiny/block_secondary"
+      }
+    }
+  ]
+}

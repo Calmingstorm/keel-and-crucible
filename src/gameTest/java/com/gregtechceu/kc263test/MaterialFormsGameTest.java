@@ -25,6 +25,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
 
 final class MaterialFormsGameTest {
@@ -150,6 +151,13 @@ final class MaterialFormsGameTest {
         test.assertTrue(types.contains(bismuth) && !gases.contains(bismuth)
                 && NeoForgeRegistries.FLUID_TYPES.getValue(bismuth).getTemperature() == 545,
                 "Bismuth storage addition must expose the pinned 545 K liquid family");
+        Map.of("antimony", 904, "gallium", 303, "indium", 430, "tantalum", 3290, "zinc", 693,
+                "indium_gallium_phosphide", 350).forEach((id, kelvin) -> {
+                    var key = GTCEu.id(id);
+                    test.assertTrue(types.contains(key) && !gases.contains(key)
+                            && NeoForgeRegistries.FLUID_TYPES.getValue(key).getTemperature() == kelvin,
+                            "Wrong liquid temperature for " + key);
+                });
         GTCEu.LOGGER.info("KC263_FLUID_BATCH gas={} liquid={} variants={} types={} buckets={}", gases.size(),
                 types.size() - gases.size(), variants.size(), types.size(), buckets.size());
         GTCEu.LOGGER.info("KC263_FLUID_BATCH_IDS sources={} gases={}", types, gases);

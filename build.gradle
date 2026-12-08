@@ -135,7 +135,8 @@ tasks.register('verifyGameTests', Exec) {
 tasks.register('verifyRegistrateArtifact', Exec) {
     def artifact = tasks.named('jar', Jar).flatMap { it.archiveFile }
     dependsOn tasks.named('jar')
-    inputs.files(artifact, 'tools/verify-263-registrate.py', 'tools/neon_asset_contract.py')
+    inputs.files(artifact, 'tools/verify-263-registrate.py', 'tools/neon_asset_contract.py',
+            'docs/neoforge-26.3-solid-catalog-textures.json')
     commandLine 'python3', 'tools/verify-263-registrate.py', artifact.get().asFile
 }
 

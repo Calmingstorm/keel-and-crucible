@@ -57,6 +57,7 @@
 26.3:com/gregtechceu/gtceu/api/fluids/FluidState.java
 26.3:com/gregtechceu/gtceu/common/item/GTBucketItem.java
 26.3:com/gregtechceu/gtceu/common/data/materials/ElementMaterials.java
+26.3:com/gregtechceu/gtceu/common/data/materials/FirstDegreeMaterials.java
 26.3:com/gregtechceu/gtceu/common/data/materials/SimpleCompoundFluids.java
 26.3:com/gregtechceu/gtceu/api/data/chemical/material/registry/MaterialRegistry.java
 26.3:com/gregtechceu/gtceu/common/data/item/GTDataComponents.java

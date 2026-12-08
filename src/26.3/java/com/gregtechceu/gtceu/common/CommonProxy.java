@@ -20,6 +20,7 @@ import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.materials.ElementMaterials;
+import com.gregtechceu.gtceu.common.data.materials.FirstDegreeMaterials;
 import com.gregtechceu.gtceu.port.persistence.ItemPipeRegistration;
 import com.gregtechceu.gtceu.port.recipe.GTRecipeSnapshot;
 import com.gregtechceu.gtceu.port.registrate.RubberWood;
@@ -57,6 +58,7 @@ public final class CommonProxy {
         MaterialIconSet.init();
         TagPrefix.init();
         ElementMaterials.register();
+        FirstDegreeMaterials.register();
         GTDataComponents.init(modBus);
         GTCreativeModeTabs.init();
         GTMachines.register(modBus);
@@ -68,7 +70,7 @@ public final class CommonProxy {
         TransferTankBlock.register(modBus);
         REGISTRATE.addDataGenerator(ProviderType.BLOCK_TAGS, provider -> provider.tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .add(ResourceKey.create(Registries.BLOCK, ElectricFurnaceBlock.ID))
-                .add(GTMachines.LV_ELECTROLYZER_BLOCK.getKey()));
+                .add(ResourceKey.create(Registries.BLOCK, GTMachines.LV_ELECTROLYZER.id())));
         GTRecipeSnapshot.register(NeoForge.EVENT_BUS);
         modBus.addListener(CommonProxy::commonSetup);
     }

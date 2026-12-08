@@ -3,7 +3,6 @@ package com.gregtechceu.gtceu.common.data;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.block.MaterialBlock;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
-import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
@@ -67,11 +66,8 @@ public final class GTMaterialBlocks {
         var item = block.item(MaterialBlockItem::new)
                 .model(() -> (context, provider) -> MaterialBlockModelGenerator.generateItem(provider, context.get()));
         for (var tag : prefix.getAllItemTags(material)) item.tag(tag);
-        var dust = material.getProperty(PropertyKey.DUST);
-        if (dust != null && dust.getBurnTime() > 0) {
-            item.burnTime((int) (dust.getBurnTime() * prefix.getMaterialAmount(material) /
-                    TagPrefix.dust.value().getMaterialAmount(material)));
-        }
+        int burnTime = prefix.getBurnTime(material);
+        if (burnTime > 0) item.burnTime(burnTime);
         return item.build().register();
     }
 

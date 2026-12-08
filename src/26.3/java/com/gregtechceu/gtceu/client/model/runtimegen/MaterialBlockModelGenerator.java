@@ -1,6 +1,5 @@
 package com.gregtechceu.gtceu.client.model.runtimegen;
 
-import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.block.MaterialBlock;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
@@ -47,9 +46,9 @@ public final class MaterialBlockModelGenerator {
     private static Identifier model(Material material, String path) {
         // Follow the native icon-set inheritance to the nearest ported storage model.
         var icon = material.getMaterialIconSet();
-        while (icon.parentIconset != null && icon != MaterialIconSet.SHINY.value()) {
+        while (icon.parentIconset != null && icon != MaterialIconSet.SHINY.value() && icon != MaterialIconSet.LIGNITE.value()) {
             icon = icon.parentIconset.value();
         }
-        return GTCEu.id("block/material_sets/" + (icon == MaterialIconSet.SHINY.value() ? "shiny" : "dull") + "/" + path);
+        return icon.id.withPath("block/material_sets/" + icon.name + "/" + path);
     }
 }

@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.client.model.runtimegen;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.item.MaterialBlockItem;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.mojang.serialization.MapCodec;
@@ -25,7 +26,15 @@ public final class TagPrefixItemModelGenerator {
 
     public static void generate(RegistrateItemModelGenerator generator, TagPrefixItem item) {
         var iconSet = item.material.getMaterialIconSet();
-        var model = iconSet.id.withPath("item/material_sets/" + iconSet.name + "/" + item.tagPrefix.materialIconType());
+        var type = item.tagPrefix.materialIconType();
+        // Resolve the pinned inherited models at datagen, where no client resource manager is loaded.
+        if (iconSet == MaterialIconSet.LIGNITE.value()) {
+            if (type.startsWith("dust")) iconSet = MaterialIconSet.ROUGH.value();
+            else if (!type.equals("gem")) iconSet = MaterialIconSet.DULL.value();
+        } else if (iconSet == MaterialIconSet.METALLIC.value() && (type.equals("foil") || type.equals("wire_fine"))) {
+            iconSet = MaterialIconSet.DULL.value();
+        }
+        var model = iconSet.id.withPath("item/material_sets/" + iconSet.name + "/" + type);
         generator.itemModelOutput.accept(item, ItemModelUtils.tintedModel(model, new MaterialTint(0), new MaterialTint(1)));
     }
 
