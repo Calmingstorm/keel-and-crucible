@@ -74,9 +74,11 @@ public final class FabricRegistryBootstrap {
         GTRecipeTypes.init();
         FabricLaserPipes.init();
         FabricSteamCompressor.init();
+        FabricEnergyConverters.init();
         REGISTRATIONS.registerAll();
         FabricLaserPipes.bindLookup();
         FabricSteamCompressor.bindLookups();
+        FabricEnergyConverters.bindLookup();
         GTMaterialFluids.registerMaterialFluids();
         GTMaterialItems.generateMaterialItems();
         PotionFluid.registerTransfer();

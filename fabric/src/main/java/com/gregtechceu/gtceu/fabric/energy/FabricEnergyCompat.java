@@ -33,16 +33,21 @@ public final class FabricEnergyCompat {
         if (side == null || !level.hasChunkAt(pos)) return null;
         var nativePort = FabricEuStorage.SIDED.find(level, pos, side);
         if (nativePort != null) return nativePort;
-        if (!nativeBridgeEnabled()) return null;
+        // Do not bypass the explicit converter mode or the native side policy.
+        if (!nativeBridgeEnabled() || level.getBlockEntity(pos) instanceof EnergyConverterBlockEntity) return null;
         var storage = EnergyStorage.SIDED.find(level, pos, side);
         if (storage == null || !storage.supportsInsertion()) return null;
         var at = pos.immutable();
+        var block = level.getBlockState(at).getBlock();
+        var entity = level.getBlockEntity(at);
         return (voltage, amps, tx) -> {
             // This object can outlive the setting or block it was looked up for.
             if (!nativeBridgeEnabled() || voltage <= 0 || amps <= 0 || !level.hasChunkAt(at) ||
+                    level.getBlockState(at).getBlock() != block || level.getBlockEntity(at) != entity ||
+                    (entity != null && entity.isRemoved()) ||
                     FabricEuStorage.SIDED.find(level, at, side) != null) return 0;
             var current = EnergyStorage.SIDED.find(level, at, side);
-            if (current != storage) return 0;
+            if (current == null) return 0;
             int ratio = ratio(false);
             if (voltage > Long.MAX_VALUE / ratio) return 0;
             return insertQuanta(current, voltage * ratio, amps, tx);
