@@ -16,7 +16,7 @@ class MaterialProjectionTest(unittest.TestCase):
 
     def test_projection_has_closed_assets_and_order(self):
         ledger = json.loads(self.result['ledger.json'])
-        self.assertEqual(len(ledger['materials']), 92)
+        self.assertEqual(len(ledger['materials']), 93)
         self.assertEqual(ledger['prefixes'], ['gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust'])
         self.assertEqual(len(set(ledger['items'])), 57)
         self.assertEqual(len(set(ledger['member_tags'])), 57)
@@ -30,12 +30,13 @@ class MaterialProjectionTest(unittest.TestCase):
     def test_native_fluid_declarations_and_assets(self):
         ledger = json.loads(self.result['ledger.json'])
         specs = ledger['fluid_specs']
-        self.assertEqual(len(specs), 73)
-        self.assertEqual([specs[0]['id'], specs[-1]['id']], ['gtceu:wood_gas', 'gtceu:coal_tar'])
+        self.assertEqual(len(specs), 74)
+        self.assertEqual([specs[0]['id'], specs[1]['id'], specs[-1]['id']],
+                         ['gtceu:steam', 'gtceu:wood_gas', 'gtceu:coal_tar'])
         self.assertEqual([spec['id'] for spec in specs], ledger['fluid_materials'])
         self.assertEqual([spec['id'] for spec in specs if spec['block']],
                          ['gtceu:' + name for name in ('creosote', 'oil', 'heavy_oil', 'raw_oil', 'light_oil', 'natural_gas')])
-        self.assertEqual(sum(spec['phase'] == 'gas' for spec in specs), 23)
+        self.assertEqual(sum(spec['phase'] == 'gas' for spec in specs), 24)
         self.assertEqual(len(set(ledger['fluid_materials'])), len(specs))
         self.assertEqual([name for name in ledger['materials'] if name in ledger['fluid_materials']],
                          ledger['fluid_materials'])
