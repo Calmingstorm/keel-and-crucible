@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.common.data.materials;
 
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
+import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTElements;
 
@@ -69,6 +70,19 @@ public final class ElementMaterials {
     public static MaterialRegistryEntry Thulium;
     public static MaterialRegistryEntry Ytterbium;
     public static MaterialRegistryEntry Zirconium;
+
+    public static MaterialRegistryEntry Carbon;
+    public static MaterialRegistryEntry Cerium;
+    public static MaterialRegistryEntry Chlorine;
+    public static MaterialRegistryEntry Deuterium;
+    public static MaterialRegistryEntry Hydrogen;
+    public static MaterialRegistryEntry Helium3;
+    public static MaterialRegistryEntry Krypton;
+    public static MaterialRegistryEntry Lanthanum;
+    public static MaterialRegistryEntry Lutetium;
+    public static MaterialRegistryEntry Magnesium;
+    public static MaterialRegistryEntry Potassium;
+    public static MaterialRegistryEntry Xenon;
 
     private ElementMaterials() {}
 
@@ -347,5 +361,76 @@ public final class ElementMaterials {
         Zirconium = REGISTRATE.material("zirconium", builder -> builder
                 .color(0xb99b7e).secondaryColor(0x271813).iconSet(METALLIC)
                 .element(GTElements.Zr));
+
+        Carbon = REGISTRATE.material("carbon", builder -> builder
+                .dust()
+                .liquid(new FluidBuilder().temperature(4600))
+                .color(0x333030).secondaryColor(0x221c1c)
+                .element(GTElements.C));
+
+        Cerium = REGISTRATE.material("cerium", builder -> builder
+                .dust()
+                .liquid(new FluidBuilder().temperature(1068))
+                .color(0x87917D).secondaryColor(0x5e6458).iconSet(METALLIC)
+                .element(GTElements.Ce));
+
+        Chlorine = REGISTRATE.material("chlorine", builder -> builder
+                .gas(new FluidBuilder().state(FluidState.GAS).customStill())
+                .element(GTElements.Cl)
+        // TODO hazard
+        );
+
+        Deuterium = REGISTRATE.material("deuterium", builder -> builder
+                .gas(new FluidBuilder().state(FluidState.GAS).customStill())
+                .element(GTElements.D));
+
+        Hydrogen = REGISTRATE.material("hydrogen", builder -> builder
+                .gas()
+                .color(0x0000B5)
+                .element(GTElements.H));
+
+        Helium3 = REGISTRATE.material("helium_3", builder -> builder
+                .gas(new FluidBuilder()
+                        .customStill()
+                        .translation("gtceu.fluid.generic"))
+                .element(GTElements.He3));
+
+        Krypton = REGISTRATE.material("krypton", builder -> builder
+                .gas(new FluidBuilder()
+                        .customStill()
+                        .translation("gtceu.fluid.generic"))
+                .color(0x80FF80)
+                .element(GTElements.Kr));
+
+        Lanthanum = REGISTRATE.material("lanthanum", builder -> builder
+                .dust()
+                .liquid(new FluidBuilder().temperature(1193))
+                .color(0xd17d50).secondaryColor(0x4a3560).iconSet(METALLIC)
+                .element(GTElements.La));
+
+        Lutetium = REGISTRATE.material("lutetium", builder -> builder
+                .dust()
+                .liquid(new FluidBuilder().temperature(1925))
+                .color(0x00ccff).secondaryColor(0x4c687a).iconSet(METALLIC)
+                .element(GTElements.Lu));
+
+        Magnesium = REGISTRATE.material("magnesium", builder -> builder
+                .dust()
+                .liquid(new FluidBuilder().temperature(923))
+                .color(0xd6e3ff).secondaryColor(0x594d19).iconSet(FINE)
+                .element(GTElements.Mg));
+
+        Potassium = REGISTRATE.material("potassium", builder -> builder
+                .dust(1)
+                .liquid(new FluidBuilder().temperature(337))
+                .color(0xd2e1f2).secondaryColor(0x6189b8).iconSet(METALLIC)
+                .element(GTElements.K));
+
+        Xenon = REGISTRATE.material("xenon", builder -> builder
+                .gas()
+                .color(0x00FFFF)
+                .element(GTElements.Xe));
+
+        SimpleCompoundFluids.register();
     }
 }

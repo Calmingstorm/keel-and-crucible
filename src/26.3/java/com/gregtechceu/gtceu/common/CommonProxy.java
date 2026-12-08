@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.event.PostMaterialEvent;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.block.ElectricFurnaceBlock;
 import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
@@ -13,6 +14,9 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
+import com.gregtechceu.gtceu.common.data.GTRecipeCapabilities;
+import com.gregtechceu.gtceu.common.data.GTRecipeConditions;
+import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.materials.ElementMaterials;
 import com.gregtechceu.gtceu.port.persistence.ItemPipeRegistration;
@@ -39,6 +43,10 @@ public final class CommonProxy {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(CommonProxy::registerRegistries);
+        modBus.addListener(ChanceLogic::register);
+        modBus.addListener(GTRecipeCapabilities::register);
+        modBus.addListener(GTRecipeConditions::register);
+        modBus.addListener(GTRecipeTypes::register);
         modBus.addListener(EventPriority.LOW, CommonProxy::registerMaterialContent);
         modBus.addListener(EventPriority.LOWEST, CommonProxy::closeMaterials);
         modBus.addListener(GTMaterialFluids::registerCapabilities);

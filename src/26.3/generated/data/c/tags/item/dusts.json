@@ -7,6 +7,12 @@
     "gtceu:calcium_dust",
     "gtceu:iodine_dust",
     "gtceu:phosphorus_dust",
-    "gtceu:sodium_dust"
+    "gtceu:sodium_dust",
+    "gtceu:carbon_dust",
+    "gtceu:cerium_dust",
+    "gtceu:lanthanum_dust",
+    "gtceu:lutetium_dust",
+    "gtceu:magnesium_dust",
+    "gtceu:potassium_dust"
   ]
 }
