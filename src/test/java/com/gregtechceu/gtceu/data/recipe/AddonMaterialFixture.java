@@ -18,6 +18,8 @@ public final class AddonMaterialFixture {
 
     public static final String NAMESPACE = "kc_gametest";
     public static final MaterialRegistryEntry ADDON_METAL;
+    // Shares GregTech's Red Alloy's name in another namespace.
+    public static final MaterialRegistryEntry RED_ALLOY_TWIN;
 
     static {
         // Created when this subscriber class loads during mod construction, before the material registry fills.
@@ -26,6 +28,7 @@ public final class AddonMaterialFixture {
         var registrate = GTRegistrate.create(NAMESPACE, false);
         registrate.registerEventListeners(ModList.get().getModContainerById(GTCEu.MOD_ID).orElseThrow().getEventBus());
         ADDON_METAL = registrate.material("addon_metal", builder -> builder.ingot().color(0x8a5c2e));
+        RED_ALLOY_TWIN = registrate.material("red_alloy", builder -> builder.ingot().color(0x5a1e1e));
     }
 
     private AddonMaterialFixture() {}
