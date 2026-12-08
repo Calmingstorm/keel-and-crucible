@@ -40,7 +40,10 @@ public final class GTToolDamage {
         }
         stack.setDamageValue(storedDamage);
         if (newDamage > stack.getMaxDamage()) {
-            if (user instanceof Player player) player.awardStat(Stats.ITEM_BROKEN.get(stack.getItem()));
+            // Vanilla ServerPlayer awards ITEM_BROKEN from onEquippedItemBroken; NeoForge removes that award.
+            if (user instanceof Player player && !(player instanceof ServerPlayer)) {
+                player.awardStat(Stats.ITEM_BROKEN.get(stack.getItem()));
+            }
             if (user != null) {
                 ((LivingToolBreakInvoker) user).gtceu$breakTool(stack);
                 var hand = user.isUsingItem() ? user.getUsedItemHand() : InteractionHand.MAIN_HAND;
