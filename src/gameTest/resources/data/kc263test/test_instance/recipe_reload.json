@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "kc263test:recipe_reload",
+  "max_ticks": 100,
+  "structure": "minecraft:empty"
+}
