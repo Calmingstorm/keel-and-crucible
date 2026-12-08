@@ -1,6 +1,6 @@
 package com.gregtechceu.gtceu.common.item;
 
-import com.gregtechceu.gtceu.api.data.chemical.material.properties.FluidProperty.Phase;
+import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.GTFluid;
 
 import net.minecraft.core.BlockPos;
@@ -40,7 +40,8 @@ public final class GTBucketItem extends BucketItem {
 
     @Override
     public boolean emptyContents(@Nullable Player player, Level level, BlockPos pos, @Nullable BlockHitResult hit) {
-        if (source.getPhase() != Phase.GAS || !source.hasBlock()) return super.emptyContents(player, level, pos, hit);
+        if (!source.hasBlock()) return false;
+        if (source.getState() == FluidState.LIQUID) return super.emptyContents(player, level, pos, hit);
         var state = level.getBlockState(pos);
         boolean canEmpty = state.isAir() || state.canBeReplaced(source)
                 || state.getBlock() instanceof LiquidBlockContainer container
@@ -49,7 +50,7 @@ public final class GTBucketItem extends BucketItem {
             return hit != null && emptyContents(player, level, hit.getBlockPos().relative(hit.getDirection()), null);
         }
 
-        // Native GTFluidType vaporizes a placeable gas when emptied out of its bucket.
+        // Native GTFluidType vaporizes a placeable gas or plasma when emptied out of its bucket.
         level.playSound(player, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F,
                 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F);
         for (int i = 0; i < 8; i++) {

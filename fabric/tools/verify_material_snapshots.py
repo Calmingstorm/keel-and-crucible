@@ -12,12 +12,15 @@ from project_materials import derive
 
 def verify(fabric, native, ledger):
     issues, parent_order = [], []
-    fluid_materials = ledger['fluid_materials']
+    fluid_materials = [spec['id'] for spec in ledger['fluid_specs']]
+    aliases = [(spec['id'], spec['id'].replace(':', ':flowing_', 1)) for spec in ledger['fluid_aliases']]
     fluid_ids = [key for source in fluid_materials for key in (source, source.replace(':', ':flowing_', 1))]
     buckets = [source + '_bucket' for source in fluid_materials]
     blocks = [spec['id'] for spec in ledger['fluid_specs'] if spec['block']]
     gases = [spec['id'] for spec in ledger['fluid_specs'] if spec['phase'] == 'gas']
     liquids = [spec['id'] for spec in ledger['fluid_specs'] if spec['phase'] == 'liquid']
+    plasmas = [spec['id'] for spec in ledger['fluid_specs'] if spec['phase'] == 'plasma']
+    member_items = ledger['member_items']
     scopes = {'gtceu:material': ledger['materials'], 'gtceu:tag_prefix': ledger['prefixes'],
               'minecraft:data_component_type': ['gtceu:item_material'], 'minecraft:fluid': fluid_ids,
               'minecraft:block': blocks}
@@ -36,10 +39,23 @@ def verify(fabric, native, ledger):
             tag = 'c:' + source.split(':')[1]
             if any(tags.get(tag) != [source] for tags in fluid_tags):
                 issues.append(f'{phase}/minecraft:fluid/{tag}: expected exact singleton {source}')
-        for tag, expected in (('c:liquid', liquids), ('c:molten', liquids), ('c:gaseous', gases)):
+        for tag, expected in (('c:liquid', liquids), ('c:molten', liquids), ('c:gaseous', gases),
+                              ('c:plasmatic', plasmas)):
             if any([key for key in tags.get(tag, []) if key in fluid_ids] != expected for tags in fluid_tags):
                 issues.append(f'{phase}/minecraft:fluid/{tag}: wrong admitted members or order')
         for loader, view in (('Fabric', fabric_view), ('NeoForge', native_view)):
+            fluid_state = view.get('minecraft:fluid', {})
+            bound_fluids = {row['id'] for row in fluid_state.get('entries', []) if row['bound']}
+            tags = fluid_state.get('tags', {})
+            for source, flowing in aliases:
+                path = source.split(':')[1]
+                tag = 'c:' + path
+                if not {source, flowing} <= bound_fluids or tags.get(tag) != [source, flowing]:
+                    issues.append(f'{phase}/minecraft:fluid/{tag}: {loader} lacks the vanilla alias pair or exact tag')
+                if any(source not in tags.get(group, []) for group in ('c:liquid', 'c:molten')):
+                    issues.append(f'{phase}/minecraft:fluid/{tag}: {loader} lacks alias in phase tags')
+                if {'gtceu:' + path, 'gtceu:flowing_' + path} & bound_fluids:
+                    issues.append(f'{phase}/minecraft:fluid/{tag}: {loader} minted a fluid for a vanilla alias')
             block_entries = {row['id'] for row in view.get('minecraft:block', {}).get('entries', [])}
             if block_entries.intersection(fluid_materials) != set(blocks):
                 issues.append(f'{phase}/minecraft:block: {loader} has an unexpected fluid block')
@@ -50,12 +66,16 @@ def verify(fabric, native, ledger):
                 issues.append(f'{phase}/minecraft:block/{tag}: wrong admitted members or order')
         fabric_tags, native_tags = [view.get('minecraft:item', {}).get('tags', {})
                                    for view in (fabric_view, native_view)]
-        for tag, item in zip(ledger['member_tags'], ledger['items'], strict=True):
+        for tag, item in member_items.items():
             if fabric_tags.get(tag) != [item] or native_tags.get(tag) != [item]:
                 issues.append(f'{phase}/minecraft:item/{tag}: expected exact singleton {item}')
+        for loader, view in (('Fabric', fabric_view), ('NeoForge', native_view)):
+            bound_items = {row['id'] for row in view.get('minecraft:item', {}).get('entries', []) if row['bound']}
+            for replacement in ledger['prefix_replacements']:
+                if replacement['item'] not in bound_items:
+                    issues.append(f"{phase}/minecraft:item/{replacement['item']}: {loader} lacks bound replacement")
         for parent in ledger['parent_tags']:
-            items = {item for tag, item in zip(ledger['member_tags'], ledger['items'], strict=True)
-                     if tag.startswith(parent + '/')}
+            items = {item for tag, item in member_items.items() if tag.startswith(parent + '/')}
             left, right = [tag.get(parent) for tag in (fabric_tags, native_tags)]
             if left is None or right is None or (set(left) & items) != items or (set(right) & items) != items:
                 issues.append(f'{phase}/minecraft:item/{parent}: missing admitted entries')
@@ -72,10 +92,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fabric', type=Path, required=True)
     parser.add_argument('--native', type=Path, required=True)
+    parser.add_argument('--native-full', action='store_true', help='read archived PHASE-full.json input directly')
     args = parser.parse_args()
     try:
         fabric = {phase: read_snapshot(args.fabric / f'{phase}.json', 'fabric', phase) for phase in PHASES}
-        native = {phase: read_snapshot(args.native / f'{phase}.json', 'neoforge', phase) for phase in PHASES}
+        native = {phase: read_snapshot(args.native / (phase + ('-full.json' if args.native_full else '.json')),
+                                       'neoforge', phase) for phase in PHASES}
         ledger = json.loads(derive(REPO)['ledger.json'])
         issues, parent_order = verify(fabric, native, ledger)
     except (OSError, ValueError, KeyError, Reject) as exc:
@@ -84,10 +106,11 @@ if __name__ == '__main__':
         parser.exit(1, 'Material subset verification failed:\n' + '\n'.join(issues) + '\n')
     print(f"Bound keys and relative order match for {len(ledger['materials'])} materials, {len(ledger['prefixes'])} "
           f"prefixes, {len(ledger['items'])} items and the item_material component in all three phases.")
-    print('Exact per-material and skin-contact tags and admitted parent membership match.')
+    print(f"Exact per-material tags ({len(ledger['prefix_replacements'])} vanilla replacements), skin-contact tags "
+          'and admitted parent membership match.')
     print(f"{len(ledger['fluid_specs'])} material-fluid pairs and buckets, "
           f"{sum(spec['block'] for spec in ledger['fluid_specs'])} fluid blocks, "
-          'exact per-fluid tags and ordered admitted group tags match.')
+          f"{len(ledger['fluid_aliases'])} vanilla fluid aliases, exact per-fluid tags and ordered admitted group tags match.")
     if parent_order:
         print('Parent order still differs within the admitted subset (not a parity pass for those tags):\n' +
               '\n'.join(parent_order))
