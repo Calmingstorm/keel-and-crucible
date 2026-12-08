@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** The real generated item for the supported plain-dust prefixes. */
+/** A generated item for a supported material prefix. */
 public final class TagPrefixItem extends Item {
     public final TagPrefix tagPrefix;
     public final Material material;

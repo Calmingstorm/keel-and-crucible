@@ -25,7 +25,7 @@ class MaterialProjectionTest(unittest.TestCase):
                 native['gtceu:' + name] = (field, name, body)
         materials, exclusions = self.ledger['materials'], self.ledger['excluded_materials']
         self.assertEqual(len(native), 657)
-        self.assertEqual(len(materials), 302)
+        self.assertEqual(len(materials), 306)
         self.assertEqual(materials, [key for key in native if key not in exclusions])
         self.assertEqual(set(native), set(materials) | exclusions.keys())
         for key in materials:
@@ -46,9 +46,10 @@ class MaterialProjectionTest(unittest.TestCase):
 
     def test_projection_has_closed_assets_and_order(self):
         ledger = self.ledger
-        self.assertEqual(ledger['prefixes'], ['gtceu:raw', 'gtceu:ingot', 'gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust', 'gtceu:block'])
-        self.assertEqual(len(set(ledger['items'])), 225)
-        self.assertEqual(len(set(ledger['member_tags'])), 227)
+        self.assertEqual(ledger['prefixes'], ['gtceu:' + p for p in ('raw', 'ingot', 'gem', 'chipped_gem', 'flawed_gem',
+                         'flawless_gem', 'exquisite_gem', 'small_dust', 'tiny_dust', 'dust', 'block')])
+        self.assertEqual(len(set(ledger['items'])), 244)
+        self.assertEqual(len(set(ledger['member_tags'])), 249)
         self.assertEqual(ledger['items'][:3], ['gtceu:raw_lead', 'gtceu:antimony_ingot', 'gtceu:bismuth_ingot'])
         self.assertIn('gtceu:lead_ingot', ledger['items'])
         masks = json.loads(self.result['resources/data/gtceu/tags/gtceu/tag_prefix/skin_contact_trigger.json'])
@@ -81,7 +82,7 @@ class MaterialProjectionTest(unittest.TestCase):
     def test_native_fluid_declarations_and_assets(self):
         ledger = self.ledger
         specs = ledger['fluid_specs']
-        self.assertEqual(len(specs), 203)
+        self.assertEqual(len(specs), 204)
         self.assertEqual(len({spec['id'] for spec in specs}), len(specs))
         for name in ('oxygen', 'helium'):
             rows = [spec for spec in specs if spec['material'] == 'gtceu:' + name]
@@ -94,8 +95,8 @@ class MaterialProjectionTest(unittest.TestCase):
         self.assertEqual([spec['id'] for spec in specs if spec['block']],
                          ['gtceu:' + name for name in ('creosote', 'oil', 'heavy_oil', 'raw_oil', 'light_oil', 'natural_gas')])
         self.assertEqual({phase: sum(s['phase'] == phase for s in specs) for phase in ('gas', 'liquid', 'plasma')},
-                         {'gas': 52, 'liquid': 147, 'plasma': 4})
-        self.assertEqual(len(ledger['fluid_materials']), 199)
+                         {'gas': 52, 'liquid': 148, 'plasma': 4})
+        self.assertEqual(len(ledger['fluid_materials']), 200)
         self.assertEqual({spec['material'] for spec in specs + ledger['fluid_aliases']}, set(ledger['fluid_materials']))
         self.assertEqual([spec['id'] for spec in ledger['fluid_aliases']], ['minecraft:water', 'minecraft:lava'])
         assets = 'resources/assets/gtceu/'
@@ -115,6 +116,25 @@ class MaterialProjectionTest(unittest.TestCase):
             bucket = json.loads(self.result[assets + f'models/item/{name}_bucket.json'])
             overlay = bucket['textures']['layer1'].split(':')[1]
             self.assertTrue((REPO / f'fabric/src/main/resources/assets/gtceu/textures/{overlay}.png').is_file())
+
+    def test_gem_scope_and_ordered_post_edits(self):
+        ledger = self.ledger
+        self.assertEqual({material for material, props in ledger['material_properties'].items() if 'gem' in props},
+                         {'gtceu:coke', 'gtceu:sugar', 'gtceu:wax', 'gtceu:charcoal'})
+        self.assertEqual(ledger['optional_low_quality_gem_items'], ['gtceu:' + name for name in
+                         ('chipped_coke_gem', 'chipped_sugar_gem', 'flawed_coke_gem', 'flawed_sugar_gem')])
+        gem_tags = {tag: item for tag, item in ledger['member_items'].items() if 'gems/' in tag}
+        self.assertEqual(len(gem_tags), 10)
+        self.assertEqual(gem_tags['c:gems/charcoal'], 'minecraft:charcoal')
+        self.assertEqual(gem_tags['c:gems/wax'], 'minecraft:honeycomb')
+        self.assertEqual(gem_tags['c:gems/sugar'], 'gtceu:sugar_gem')
+        self.assertEqual(ledger['member_items']['c:dusts/sugar'], 'minecraft:sugar')
+        for material, alias in [('Wax', 'HONEYCOMB'), ('Charcoal', 'CHARCOAL')]:
+            calls = [f'gem.get().setIgnored({material}, Items.{alias})'] + [
+                f'{p}.get().setIgnored({material})' for p in ('gemChipped', 'gemFlawed', 'gemFlawless', 'gemExquisite')]
+            offsets = [self.java.index('GTTagPrefixes.' + call + ';') for call in calls]
+            self.assertEqual(offsets, sorted(offsets))
+        self.assertEqual(len(ledger['prefix_suppressions']), 10)
 
     def test_unsupported_builder_forms_fail_closed(self):
         for body in ('.liquid().fluid()', '.gas().primaryFluidKey(FluidStorageKeys.PLASMA)',

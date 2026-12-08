@@ -21,8 +21,11 @@ GENERATED = 'src/generated/resources/'
 FAMILIES = ('ElementMaterials', 'FirstDegreeMaterials', 'OrganicChemistryMaterials',
             'UnknownCompositionMaterials', 'SecondDegreeMaterials', 'HigherDegreeMaterials', 'GCYMMaterials')
 DUST_PREFIXES = {'small_dust', 'tiny_dust', 'dust'}
-PREFIXES = DUST_PREFIXES | {'ingot', 'raw', 'block'}
-SOLID_PROPERTIES = {'dust', 'ingot'}
+LOW_QUALITY_GEMS = {'chipped_gem', 'flawed_gem'}
+GEM_PREFIXES = LOW_QUALITY_GEMS | {'gem', 'flawless_gem', 'exquisite_gem'}
+GEM_MATERIALS = {'Charcoal', 'Coke', 'Sugar', 'Wax'}
+PREFIXES = DUST_PREFIXES | GEM_PREFIXES | {'ingot', 'raw', 'block'}
+SOLID_PROPERTIES = {'dust', 'ingot', 'gem'}
 LEAD_BODY = '''
                 .ingot(1)
                 .liquid(new FluidBuilder().temperature(600))
@@ -102,7 +105,7 @@ def phase_options(method, args):
     return result
 
 
-def material_spec(body, flag_names, icon_names, element_names):
+def material_spec(body, flag_names, icon_names, element_names, *, allow_gem=False):
     result = {'phases': [], 'components': [], 'properties': set(), 'icon': 'dull'}
     seen = set()
     primary = None
@@ -118,7 +121,8 @@ def material_spec(body, flag_names, icon_names, element_names):
             primary = arg.split('.')[1].lower()
             if primary not in {entry['phase'] for entry in result['phases']}:
                 raise Unsupported(f'primary key {primary} is not yet registered')
-        elif method in SOLID_PROPERTIES and re.fullmatch(rf'(?:{INTEGER}(?:,{INTEGER})?)?', arg):
+        elif (method in SOLID_PROPERTIES and (method != 'gem' or allow_gem)
+              and re.fullmatch(rf'(?:{INTEGER}(?:,{INTEGER})?)?', arg)):
             result['properties'].update((method, 'dust'))
         elif method == 'element' and re.fullmatch(r'GTElements\.' + NAME, arg) and arg.split('.')[1] in element_names:
             result['element'] = arg.split('.')[1]
@@ -198,7 +202,7 @@ def select_materials(family_sources, flag_names, icon_names, element_names):
         try:
             if field == 'Concrete':
                 raise Unsupported('ordered storage replacements require unbound GT concrete blocks')
-            spec = material_spec(body, flag_names, icon_names, element_names)
+            spec = material_spec(body, flag_names, icon_names, element_names, allow_gem=field in GEM_MATERIALS)
             refs = {ref for ref, _ in spec['components']}
             if refs - all_fields:
                 raise Reject(f'Unknown native component of {field}: {sorted(refs - all_fields)}')
@@ -254,7 +258,29 @@ def native_fluid_aliases(text, admitted, excluded):
 
 def prefix_edits(registrations, admitted, prefix_fields, prefix_specs):
     prefix_replacements, edits, outside_prefix_scope, outside_post_scope = [], [], [], []
+    suppressions = set()
     storage_edits = []
+    # Expand the native helpers in place, preserving replacement/suppression order.
+    normal = re.search(r'void excludeAllGems\(Holder<Material> material, ItemLike\.\.\. items\) \{(.*?)\}',
+                       registrations, re.S)
+    grades = re.search(r'void excludeAllGemsButNormal\(Holder<Material> material\) \{(.*?)\}', registrations, re.S)
+    if not normal or not grades or ''.join(java_tokens(normal[1])) != (
+            'gem.setIgnored(material,items);excludeAllGemsButNormal(material);'):
+        raise Reject('Unsupported native excludeAllGems helper')
+    grade_body = ''.join(java_tokens(grades[1]))
+    grade_fields = re.findall(rf'({NAME})\.setIgnored\(material\);', grade_body)
+    if (grade_body != ''.join(f'{field}.setIgnored(material);' for field in grade_fields)
+            or {prefix_fields.get(field) for field in grade_fields} != GEM_PREFIXES - {'gem'}
+            or len(grade_fields) != len(GEM_PREFIXES) - 1):
+        raise Reject('Unsupported native gem grade suppression helper')
+
+    def suppress(prefix_field, field):
+        key = ('gtceu:' + prefix_fields[prefix_field], 'gtceu:' + admitted[field][0])
+        if key in suppressions:
+            raise Reject(f'Repeated material/prefix suppression: {key}')
+        suppressions.add(key)
+        edits.append(f'        GTTagPrefixes.{prefix_field}.get().setIgnored({field});')
+
     match = re.search(r'void modifyMaterials\(PostMaterialEvent event\) \{(.*?)^    \}', registrations, re.M | re.S)
     if not match:
         raise Reject('Missing native post-material method')
@@ -285,6 +311,16 @@ def prefix_edits(registrations, admitted, prefix_fields, prefix_specs):
                                         'item': 'minecraft:' + call[3].lower(),
                                         'tag': 'c:' + prefix_specs[prefix][2] % name})
             edits.append('        GTTagPrefixes.' + pretty.replace(call[1] + '.', call[1] + '.get().', 1))
+        elif (suppressed := re.fullmatch(rf'({NAME})\.setIgnored\(({NAME})\);', statement)) and suppressed[1] in prefix_fields:
+            suppress(suppressed[1], suppressed[2])
+        elif (gems := re.fullmatch(rf'excludeAllGems\(({NAME}),Items\.([A-Z_0-9]+)\);', statement)) and gems[1] in GEM_MATERIALS:
+            field, item = gems.groups()
+            prefix_replacements.append({'prefix': 'gtceu:gem', 'material': 'gtceu:' + admitted[field][0],
+                                         'item': 'minecraft:' + item.lower(),
+                                         'tag': 'c:' + prefix_specs['gem'][2] % admitted[field][0]})
+            edits.append(f'        GTTagPrefixes.gem.get().setIgnored({field}, Items.{item});')
+            for prefix_field in grade_fields:
+                suppress(prefix_field, field)
         elif re.match(rf'(?:{NAME}\.(?:setIgnored|modifyMaterialAmount|addSecondaryMaterial)\(|excludeAllGems(?:ButNormal)?\()', statement):
             if any(re.match(re.escape(prefix) + r'\.', statement) for prefix in prefix_fields):
                 raise Reject(f'Unsupported post edit for admitted prefix: {pretty}')
@@ -293,9 +329,10 @@ def prefix_edits(registrations, admitted, prefix_fields, prefix_specs):
             outside_post_scope.append(pretty)
         else:
             raise Reject(f'Unsupported post edit affecting admitted material: {pretty}')
-    if len({(r['prefix'], r['material']) for r in prefix_replacements}) != len(prefix_replacements):
-        raise Reject('Repeated material/prefix replacement')
-    return prefix_replacements, edits, outside_prefix_scope, outside_post_scope, storage_edits
+    replacements = {(r['prefix'], r['material']) for r in prefix_replacements}
+    if len(replacements) != len(prefix_replacements) or replacements & suppressions:
+        raise Reject('Repeated or conflicting material/prefix replacement')
+    return prefix_replacements, suppressions, edits, outside_prefix_scope, outside_post_scope, storage_edits
 
 
 HEADER = '''// Projected from pinned K&C definitions; LGPL-3.0, see LICENSE.
@@ -348,6 +385,7 @@ def derive(repo):
     # Guard the native implementation contracts the loader-owned port adapts.
     for name in ('api/data/chemical/material/Material.java', 'api/data/chemical/material/MaterialBuilder.java',
                  'api/data/chemical/material/properties/DustProperty.java', 'api/data/chemical/material/registry/MaterialRegistry.java',
+                 'api/data/chemical/material/properties/GemProperty.java', 'config/ConfigHolder.java',
                  'api/data/chemical/material/stack/MaterialStack.java', 'api/data/chemical/material/stack/MaterialEntry.java',
                  'api/data/chemical/material/ItemMaterialData.java', 'api/data/chemical/material/info/MaterialFlags.java',
                  'api/data/tag/TagType.java', 'api/item/TagPrefixItem.java', 'api/registry/GTRegistries.java',
@@ -389,6 +427,8 @@ def derive(repo):
     element_names = set(re.findall(r'\b(\w+) = REGISTRATE\.element\(', source('common/data/GTElements.java')))
     admitted, excluded = select_materials(((family, source(f'common/data/materials/{family}.java'))
                                           for family in families), native_flags, icon_names, element_names)
+    if {field for field, (_, _, spec) in admitted.items() if 'gem' in spec['properties']} != GEM_MATERIALS:
+        raise Reject('Native four-material gem slice could not be projected')
     aliases = native_fluid_aliases(source('common/data/GTFluids.java'), admitted, excluded)
     alias_fields = {a['field'] for a in aliases}
     material_ids = [name for name, _, _ in admitted.values()]
@@ -428,7 +468,7 @@ def derive(repo):
         prefix_declarations.append(f'    public static final Entry<TagPrefix, TagPrefix> {field} = prefix("{name}", builder -> builder{body});')
     if set(prefix_specs) != PREFIXES:
         raise Reject('Missing native material prefixes')
-    replacements, edits, outside_prefix_scope, outside_post_scope, storage_edits = prefix_edits(
+    replacements, suppressions, edits, outside_prefix_scope, outside_post_scope, storage_edits = prefix_edits(
         registrations, admitted, prefix_fields, prefix_specs)
     write(f'java/{PACKAGE}/common/data/GTMaterials.java', HEADER + '''import com.gregtechceu.gtceu.api.data.chemical.material.MaterialBuilder;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
@@ -459,6 +499,7 @@ public final class GTMaterials {
     write(f'java/{PACKAGE}/common/data/GTTagPrefixes.java', HEADER + '''import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material.Flag;
+import com.gregtechceu.gtceu.config.ConfigHolder;
 import net.minecraft.tags.BlockTags;
 import java.util.function.Predicate;
 
@@ -468,6 +509,7 @@ public final class GTTagPrefixes {
     private static final Predicate<Material> hasDustProperty = material -> material.getDustProperty() != null;
     private static final Predicate<Material> hasOreProperty = Material::hasRawOreProperty;
     private static final Predicate<Material> hasIngotProperty = Material::hasIngotProperty;
+    private static final Predicate<Material> hasGemProperty = Material::hasGemProperty;
 
 ''' + '\n\n'.join(prefix_declarations) + '''
 
@@ -485,7 +527,7 @@ public final class GTTagPrefixes {
     for key, expected in expected_lang.items():
         if lang.get(key) != expected:
             raise Reject(f'Native prefix lang differs from declaration: {key}')
-    items, member_tags = [], []
+    items, member_tags, optional_low_quality_gem_items = [], [], []
     bucket_directory = 'fabric/src/main/resources/' + ASSETS + 'textures/item/material_bucket/'
     bucket_directory_files = {'biomass', 'creosote', 'diesel', 'glue', 'heavy_fuel', 'light_fuel',
                               'lightly_hydro_cracked_heavy_fuel', 'lightly_hydro_cracked_light_fuel',
@@ -549,11 +591,13 @@ public final class GTTagPrefixes {
         if prefix == 'block':
             continue
         for name, _, spec in admitted.values():
-            if ('dust' if prefix in DUST_PREFIXES else prefix) not in spec['properties']:
+            property_name = 'dust' if prefix in DUST_PREFIXES else 'gem' if prefix in GEM_PREFIXES else prefix
+            key = ('gtceu:' + prefix, 'gtceu:' + name)
+            if property_name not in spec['properties'] or key in suppressions:
                 continue
             tag = 'c:' + tag_pattern % name
             member_tags.append(tag)
-            swap = replaced.get(('gtceu:' + prefix, 'gtceu:' + name))
+            swap = replaced.get(key)
             if swap:
                 member_items[tag] = swap['item']
                 continue
@@ -562,6 +606,8 @@ public final class GTTagPrefixes {
             parent = parent_model.removeprefix('models/').removesuffix('.json')
             copy_item_model(parent)
             items.append('gtceu:' + item)
+            if prefix in LOW_QUALITY_GEMS:
+                optional_low_quality_gem_items.append('gtceu:' + item)
             member_items[tag] = 'gtceu:' + item
     def storage_resource(path, data):
         # The compressor projection already owns this shared, byte-identical parent.
@@ -593,6 +639,9 @@ public final class GTTagPrefixes {
               'excluded_materials': excluded, 'out_of_scope_prefix_edits': outside_prefix_scope,
               'out_of_scope_post_edits': outside_post_scope,
               'prefix_replacements': replacements,
+              'prefix_suppressions': [{'prefix': prefix, 'material': material}
+                                      for prefix, material in sorted(suppressions)],
+              'optional_low_quality_gem_items': optional_low_quality_gem_items,
               'storage_modifications': storage_edits, 'storage_icon_models': storage_models,
               'material_properties': {'gtceu:' + name: sorted(spec['properties']) for name, _, spec in admitted.values()},
               'parent_tags': ['c:' + tag.rsplit('/', 1)[0]
