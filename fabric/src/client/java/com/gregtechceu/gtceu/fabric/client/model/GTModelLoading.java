@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.fabric.client.model;
 
+import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.fabric.client.render.bloom.BloomGeometry;
 import com.gregtechceu.gtceu.fabric.client.render.item.FluidCellModels;
 
@@ -39,6 +40,7 @@ public final class GTModelLoading {
     private static final Set<ResourceLocation> COVER_MODELS = ConcurrentHashMap.newKeySet();
     private static final Map<ResourceLocation, JsonObject> GENERATED_MODELS = new ConcurrentHashMap<>();
     private static final Map<ResourceLocation, GeneratedBlock> GENERATED_BLOCKS = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, MaterialModel> MATERIAL_ITEM_MODELS = new ConcurrentHashMap<>();
 
     private GTModelLoading() {}
 
@@ -60,10 +62,31 @@ public final class GTModelLoading {
 
     /** Bind an already registered block with one generated model; don't override authored blockstate JSON. */
     public static void addGeneratedBlock(ResourceLocation blockId, Block block, ResourceLocation modelId) {
+        Objects.requireNonNull(modelId);
         if (GENERATED_BLOCKS.putIfAbsent(blockId,
-                new GeneratedBlock(Objects.requireNonNull(block), Objects.requireNonNull(modelId))) != null) {
+                new GeneratedBlock(Objects.requireNonNull(block), ignored -> modelId)) != null) {
             throw new IllegalArgumentException("Duplicate generated K&C block model: " + blockId);
         }
+    }
+
+    /** Register the model source for an already-bound tag-prefix item, including namespaced addon items. */
+    public static void addGeneratedMaterialItem(ResourceLocation itemId, MaterialIconSet iconSet, String iconType) {
+        var id = itemId.withPrefix("item/");
+        if (MATERIAL_ITEM_MODELS.putIfAbsent(id, new MaterialModel("item", iconSet, iconType)) != null) {
+            throw new IllegalArgumentException("Duplicate generated material item model: " + itemId);
+        }
+    }
+
+    /** The placed block and its inventory model both use the same material icon hierarchy. */
+    public static void addGeneratedMaterialBlock(ResourceLocation blockId, Block block,
+                                                 MaterialIconSet iconSet, String iconType) {
+        var model = new MaterialModel("block", iconSet, iconType);
+        var itemModelId = blockId.withPrefix("item/");
+        if (GENERATED_BLOCKS.containsKey(blockId) || MATERIAL_ITEM_MODELS.containsKey(itemModelId)) {
+            throw new IllegalArgumentException("Duplicate generated material block model: " + blockId);
+        }
+        GENERATED_BLOCKS.put(blockId, new GeneratedBlock(Objects.requireNonNull(block), model::resolve));
+        MATERIAL_ITEM_MODELS.put(itemModelId, model);
     }
 
     public static void register() {
@@ -75,7 +98,7 @@ public final class GTModelLoading {
                             .forEach(entry -> {
                                 var binding = entry.getValue();
                                 plugin.registerBlockStateResolver(binding.block(), context -> {
-                                    var model = new DelegatingUnbakedModel(binding.model());
+                                    var model = new DelegatingUnbakedModel(binding.model().apply(reload.resources));
                                     for (var state : binding.block().getStateDefinition().getPossibleStates()) {
                                         context.setModel(state, model);
                                     }
@@ -106,7 +129,25 @@ public final class GTModelLoading {
                 });
     }
 
-    private record GeneratedBlock(Block block, ResourceLocation model) {}
+    private record GeneratedBlock(Block block, Function<ResourceManager, ResourceLocation> model) {}
+
+    private record MaterialModel(String directory, MaterialIconSet iconSet, String iconType) {
+
+        private MaterialModel {
+            Objects.requireNonNull(iconSet);
+            Objects.requireNonNull(iconType);
+        }
+
+        private ResourceLocation resolve(ResourceManager resources) {
+            var current = iconSet;
+            // Consult the current pack stack on each reload, not the source tree's available assets.
+            while (true) {
+                var model = current.id.withPath(directory + "/material_sets/" + current.getName() + "/" + iconType);
+                if (current.isRootIconset || resources.getResource(MODELS.idToFile(model)).isPresent()) return model;
+                current = Objects.requireNonNull(current.parentIconset, "Material icon set missing its parent").value();
+            }
+        }
+    }
 
     private static final class Reload {
 
@@ -143,6 +184,10 @@ public final class GTModelLoading {
             // Vanilla models do not opt into the K&C JSON loaders. Their parents can still be
             // read when a K&C model explicitly inherits their geometry.
             if (id.getNamespace().equals(ResourceLocation.DEFAULT_NAMESPACE)) return null;
+            var material = MATERIAL_ITEM_MODELS.get(id);
+            if (material != null && resources.getResource(MODELS.idToFile(id)).isEmpty()) {
+                return new DelegatingUnbakedModel(material.resolve(resources));
+            }
             JsonObject model = rawModel(id);
             if (model == null) return null;
             try {
@@ -150,6 +195,7 @@ public final class GTModelLoading {
                     case MACHINE -> MachineModels.read(model, this::rawModel);
                     case PIPE -> PipeModels.read(model, this::rawModel);
                     case FACADE -> PipeModels.readFacade(model);
+                    case StorageMaterialModels.LOADER -> StorageMaterialModels.read(model, this::rawModel);
                     case "neoforge:fluid_container" -> FluidCellModels.read(model);
                     case "" -> {
                         UnbakedModel alias = pureAlias(id, model, dependency);
@@ -175,7 +221,7 @@ public final class GTModelLoading {
             JsonObject target = rawModel(parent);
             if (target == null) return null;
             return switch (GsonHelper.getAsString(target, "loader", "")) {
-                case MACHINE, PIPE, FACADE -> dependency.apply(parent);
+                case MACHINE, PIPE, FACADE, StorageMaterialModels.LOADER -> dependency.apply(parent);
                 default -> null;
             };
         }
