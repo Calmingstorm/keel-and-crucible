@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.event.PostMaterialEvent;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.common.block.ElectricFurnaceBlock;
 import com.gregtechceu.gtceu.common.data.GTCreativeModeTabs;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTItems;
@@ -18,7 +19,10 @@ import com.gregtechceu.gtceu.port.persistence.ItemPipeRegistration;
 import com.gregtechceu.gtceu.port.recipe.GTRecipeSnapshot;
 import com.gregtechceu.gtceu.port.registrate.RubberWood;
 import com.gregtechceu.gtceu.port.transfer.TransferTankBlock;
+import com.tterrag.registrate.providers.ProviderType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoader;
@@ -52,6 +56,8 @@ public final class CommonProxy {
         RubberWood.register(modBus);
         ItemPipeRegistration.register(modBus);
         TransferTankBlock.register(modBus);
+        REGISTRATE.addDataGenerator(ProviderType.BLOCK_TAGS, provider -> provider.tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .add(ResourceKey.create(Registries.BLOCK, ElectricFurnaceBlock.ID)));
         GTRecipeSnapshot.register(NeoForge.EVENT_BUS);
         modBus.addListener(CommonProxy::commonSetup);
     }
