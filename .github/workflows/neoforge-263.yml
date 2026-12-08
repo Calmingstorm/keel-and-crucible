@@ -59,6 +59,13 @@ jobs:
           ./gradlew --no-daemon --max-workers=4 verifyGameTests -PgameTestId=kc263test:assembly_line
           cp build/run/gameTest/gametest.xml build/gametest-assembly_line.xml
           cp build/run/gameTest/logs/latest.log build/gametest-assembly_line.log
+      - name: Verify native boiler fuels and reload behavior
+        run: |
+          for id in boiler_recipes boiler_fuel_proxy; do
+            ./gradlew --no-daemon --max-workers=4 verifyGameTests "-PgameTestId=kc263test:$id"
+            cp build/run/gameTest/gametest.xml "build/gametest-$id.xml"
+            cp build/run/gameTest/logs/latest.log "build/gametest-$id.log"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
