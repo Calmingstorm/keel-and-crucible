@@ -1,0 +1,15 @@
+{
+  "type": "gtceu:steam_boiler",
+  "category": "gtceu:steam_boiler",
+  "duration": 900,
+  "inputs": {
+    "gtceu:fluid": [
+      {
+        "content": {
+          "amount": 100,
+          "ingredient": "#c:lava"
+        }
+      }
+    ]
+  }
+}

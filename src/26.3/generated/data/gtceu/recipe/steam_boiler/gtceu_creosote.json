@@ -1,0 +1,15 @@
+{
+  "type": "gtceu:steam_boiler",
+  "category": "gtceu:steam_boiler",
+  "duration": 350,
+  "inputs": {
+    "gtceu:fluid": [
+      {
+        "content": {
+          "amount": 250,
+          "ingredient": "#c:creosote"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "gtceu:large_boiler",
+  "category": "gtceu:large_boiler",
+  "duration": 85,
+  "inputs": {
+    "gtceu:fluid": [
+      {
+        "content": {
+          "amount": 40,
+          "ingredient": "#c:biomass"
+        }
+      }
+    ]
+  }
+}

@@ -1,6 +1,8 @@
 package com.gregtechceu.kc263test;
 
 import com.gregtechceu.gtceu.GTCEu;
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.fluids.GTFluid;
 import com.gregtechceu.gtceu.api.fluids.FluidState;
@@ -9,6 +11,7 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.block.MaterialFluidBlock;
+import com.gregtechceu.gtceu.common.data.materials.SimpleCompoundFluids;
 import com.gregtechceu.gtceu.common.item.GTBucketItem;
 
 import net.minecraft.core.component.DataComponents;
@@ -97,6 +100,8 @@ final class MaterialFormsGameTest {
                 "c:gaseous must have the Neon source but not its flowing variant");
         verifyBatch(test);
         verifyCreosote(test);
+        verifyOil(test, "oil", SimpleCompoundFluids.Oil.value());
+        verifyOil(test, "heavy_oil", SimpleCompoundFluids.HeavyOil.value());
         test.succeed();
     }
 
@@ -187,6 +192,36 @@ final class MaterialFormsGameTest {
         test.assertTrue(test.getBlockState(pos).is(block) && test.getBlockState(pos).getFluidState().getType() == source
                 && test.getBlockState(pos).getMapColor(test.getLevel(), test.absolutePos(pos)) == MapColor.TERRACOTTA_ORANGE,
                 "Creosote did not place its source block with the pinned map color");
+    }
+
+    private static void verifyOil(GameTestHelper test, String name, Material material) {
+        var id = GTCEu.id(name);
+        var source = (GTFluid) BuiltInRegistries.FLUID.get(id).orElseThrow().value();
+        var flowing = (GTFluid) BuiltInRegistries.FLUID.get(GTCEu.id("flowing_" + name)).orElseThrow().value();
+        var bucket = (GTBucketItem) source.getBucket();
+        var type = source.getFluidType();
+        var settings = material.getPropertyOrThrow(PropertyKey.FLUID).settings();
+        test.assertTrue(material.getFluid(FluidStorageKeys.LIQUID) == source && material.getMaterialRGB() == 0x0A0A0A
+                && material.hasFlag(MaterialFlags.STICKY) && material.hasFlag(MaterialFlags.FLAMMABLE)
+                && settings.customStill() && !settings.colorEnabled()
+                && source.getState() == FluidState.LIQUID && flowing.getState() == FluidState.LIQUID
+                && type.getTemperature() == 293 && type.getViscosity() == 2000 && type.getLightLevel() == 0
+                && source.getBurnTime() == 0 && flowing.getBurnTime() == 0
+                && bucket.getDefaultInstance().get(DataComponents.COOKING_FUEL) == null,
+                "wrong pinned oil material, fluid or fuel properties for " + id);
+        var block = BuiltInRegistries.BLOCK.getValue(id);
+        test.assertTrue(block instanceof MaterialFluidBlock && block.asItem() == Items.AIR
+                && source.defaultFluidState().createLegacyBlock().is(block)
+                && flowing.defaultFluidState().createLegacyBlock().is(block)
+                && flowing.defaultFluidState().createLegacyBlock().getFluidState().getType() == flowing,
+                "wrong shared oil block for " + id);
+        // Reuse the Creosote placement cell; this test never ticks between the placements.
+        var pos = new net.minecraft.core.BlockPos(2, 2, 2);
+        test.setBlock(pos, Blocks.AIR);
+        test.assertTrue(bucket.emptyContents(null, test.getLevel(), test.absolutePos(pos), null, bucket.getDefaultInstance())
+                && test.getBlockState(pos).is(block) && test.getBlockState(pos).getFluidState().getType() == source
+                && test.getBlockState(pos).getMapColor(test.getLevel(), test.absolutePos(pos)) == MapColor.COLOR_BLACK,
+                "bucket did not place the pinned oil source block for " + id);
     }
 
     private static TreeSet<Identifier> gtIds(net.minecraft.core.Registry<?> registry) {
