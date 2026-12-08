@@ -93,7 +93,10 @@ awk '$4 == "127.0.0.1:25656" || $4 == "[::ffff:127.0.0.1]:25656" {found++} END {
 grep -Fq 'K&C 26.3 port bootstrap: gtceu:bootstrap' "$evidence/server.log"
 if [[ -n "$extra_marker" ]]; then
     grep -Fq -- "$extra_marker" "$evidence/server.log"
-    grep -Fq 'Found 1 dependencies adding them to mods collection' "$evidence/server.log"
+    # NeoForge also supplies its own nested libraries. Check the precise
+    # dependency and parent rather than assuming an aggregate loader count.
+    grep -Eq '^ - com\.tterrag\.registrate \(jar\(mods/[^ ]+\.jar > registrate-26\.3-[^ ]+\.jar\)\)$' "$evidence/server.log"
+    [[ $(grep -c '^ - com\.tterrag\.registrate ' "$evidence/server.log") -eq 1 ]]
 fi
 printf 'stop\n' >&8
 deadline=$((SECONDS+45))
