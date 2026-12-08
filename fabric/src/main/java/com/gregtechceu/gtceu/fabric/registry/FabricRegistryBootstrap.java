@@ -2,6 +2,8 @@ package com.gregtechceu.gtceu.fabric.registry;
 
 import com.gregtechceu.gtceu.api.data.chemical.Element;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.chemical.material.MaterialLifecycle;
+import com.gregtechceu.gtceu.api.data.chemical.material.MaterialRegistration;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTCasingBlocks;
@@ -33,6 +35,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
 
 /** Owns the registration lifecycle for the projected production slice. Called before registry freeze. */
 public final class FabricRegistryBootstrap {
@@ -78,6 +82,11 @@ public final class FabricRegistryBootstrap {
         FabricElectricCompressor.init();
         FabricEnergyRouting.init();
         REGISTRATIONS.registerAll();
+        MaterialRegistration.registerAddons();
+        var materialDeclarations = new ArrayList<Material>();
+        MATERIALS.forEach(materialDeclarations::add);
+        MaterialLifecycle.finalizeMaterials(materialDeclarations, ignored -> GTMaterials.modifyMaterials());
+        TAG_PREFIXES.forEach(TagPrefix::freezeDefinition);
         FabricLaserPipes.bindLookup();
         FabricSteamCompressor.bindLookups();
         FabricEnergyConverters.bindLookup();

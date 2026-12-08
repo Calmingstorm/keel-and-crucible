@@ -6,46 +6,91 @@ import unittest
 from pathlib import Path
 
 from project import REPO, Reject
-from project_materials import JAVA, PIN, derive, fluid_spec
+from project_materials import DECLARATION, FAMILIES, JAVA, PIN, Unsupported, derive, material_spec, select_materials
 
 
 class MaterialProjectionTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.result = derive(REPO)
+        cls.ledger = json.loads(cls.result['ledger.json'])
+        cls.java = cls.result['java/' + JAVA.removeprefix('src/main/java/') + 'common/data/GTMaterials.java'].decode()
+
+    def test_pinned_declarations_are_unmodified_and_accounted_for(self):
+        native = {}
+        for family in FAMILIES:
+            source = subprocess.check_output(['git', '-C', REPO, 'show',
+                                              f'{PIN}:{JAVA}common/data/materials/{family}.java'], text=True)
+            for field, name, body in DECLARATION.findall(source):
+                native['gtceu:' + name] = (field, name, body)
+        materials, exclusions = self.ledger['materials'], self.ledger['excluded_materials']
+        self.assertEqual(len(native), 657)
+        self.assertEqual(len(materials), 300)
+        self.assertEqual(materials, [key for key in native if key not in exclusions])
+        self.assertEqual(set(native), set(materials) | exclusions.keys())
+        for key in materials:
+            field, name, body = native[key]
+            with self.subTest(key=key):
+                self.assertIn(f' {field} = material("{name}", builder -> builder{body});', self.java)
+        self.assertIn('.components(Hydrogen, 2, Oxygen, 1)', native['gtceu:steam'][2])
+        self.assertIn('unsupported .ore(', exclusions['gtceu:lead']['reason'])
+        self.assertIn('unsupported .hazard(', exclusions['gtceu:arsenic']['reason'])
+        self.assertIn('milk fluid binding unavailable', exclusions['gtceu:milk']['reason'])
+        self.assertEqual(self.ledger['material_properties']['gtceu:actinium'], ['empty'])
+        self.assertEqual(sum(props == ['empty'] for props in self.ledger['material_properties'].values()), 49)
 
     def test_projection_has_closed_assets_and_order(self):
-        ledger = json.loads(self.result['ledger.json'])
-        self.assertEqual(len(ledger['materials']), 93)
-        self.assertEqual(ledger['prefixes'], ['gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust'])
-        self.assertEqual(len(set(ledger['items'])), 57)
-        self.assertEqual(len(set(ledger['member_tags'])), 57)
-        self.assertEqual(ledger['items'][::19], ['gtceu:small_barium_dust', 'gtceu:tiny_barium_dust', 'gtceu:barium_dust'])
+        ledger = self.ledger
+        self.assertEqual(ledger['prefixes'], ['gtceu:ingot', 'gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust'])
+        self.assertEqual(len(set(ledger['items'])), 216)
+        self.assertEqual(len(set(ledger['member_tags'])), 218)
+        self.assertEqual(ledger['items'][:2], ['gtceu:antimony_ingot', 'gtceu:bismuth_ingot'])
+        self.assertNotIn('gtceu:lead_ingot', ledger['items'])
+        masks = json.loads(self.result['resources/data/gtceu/tags/gtceu/tag_prefix/skin_contact_trigger.json'])
+        self.assertEqual(set(masks['values']), {'gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust'})
         for item in ledger['items']:
             parent = json.loads(self.result['resources/assets/gtceu/models/item/' + item.split(':')[1] + '.json'])['parent']
             model = json.loads(self.result['resources/assets/gtceu/models/' + parent.split(':')[1] + '.json'])
             for texture in model['textures'].values():
                 self.assertIn('resources/assets/gtceu/textures/' + texture.split(':')[1] + '.png', self.result)
+            if model['parent'].startswith('gtceu:'):
+                self.assertIn('resources/assets/gtceu/models/' + model['parent'].split(':')[1] + '.json', self.result)
+
+    def test_prefix_replacement_changes_tag_not_other_prefix_assets(self):
+        for field, name, item in (('Glowstone', 'glowstone', 'glowstone_dust'), ('Bone', 'bone', 'bone_meal')):
+            with self.subTest(name=name):
+                self.assertIn(f'GTTagPrefixes.dust.get().setIgnored({field}, Items.{item.upper()});', self.java)
+                self.assertEqual(self.ledger['member_items']['c:dusts/' + name], 'minecraft:' + item)
+                self.assertNotIn('gtceu:' + name + '_dust', self.ledger['items'])
+                self.assertIn('gtceu:small_' + name + '_dust', self.ledger['items'])
+                self.assertIn('gtceu:tiny_' + name + '_dust', self.ledger['items'])
+        self.assertIn('block.setIgnored(Glowstone, Blocks.GLOWSTONE);', self.ledger['out_of_scope_prefix_edits'])
 
     def test_native_fluid_declarations_and_assets(self):
-        ledger = json.loads(self.result['ledger.json'])
+        ledger = self.ledger
         specs = ledger['fluid_specs']
-        self.assertEqual(len(specs), 74)
-        self.assertEqual([specs[0]['id'], specs[1]['id'], specs[-1]['id']],
-                         ['gtceu:steam', 'gtceu:wood_gas', 'gtceu:coal_tar'])
-        self.assertEqual([spec['id'] for spec in specs], ledger['fluid_materials'])
+        self.assertEqual(len(specs), 202)
+        self.assertEqual(len({spec['id'] for spec in specs}), len(specs))
+        for name in ('oxygen', 'helium'):
+            rows = [spec for spec in specs if spec['material'] == 'gtceu:' + name]
+            self.assertEqual([row['id'] for row in rows], [f'gtceu:{name}', f'gtceu:liquid_{name}', f'gtceu:{name}_plasma'])
+            self.assertEqual([row['phase'] for row in rows], ['gas', 'liquid', 'plasma'])
+            self.assertEqual([row['primary'] for row in rows], [True, False, False])
+            self.assertEqual(rows[1]['translation'], 'gtceu.fluid.liquid_generic')
+        self.assertEqual(next(spec for spec in specs if spec['id'] == 'gtceu:liquid_oxygen')['color'], 0x6688DD)
+        self.assertEqual(next(spec for spec in specs if spec['id'] == 'gtceu:cracked_bauxite_slurry')['temperature'], 775)
         self.assertEqual([spec['id'] for spec in specs if spec['block']],
                          ['gtceu:' + name for name in ('creosote', 'oil', 'heavy_oil', 'raw_oil', 'light_oil', 'natural_gas')])
-        self.assertEqual(sum(spec['phase'] == 'gas' for spec in specs), 24)
-        self.assertEqual(len(set(ledger['fluid_materials'])), len(specs))
-        self.assertEqual([name for name in ledger['materials'] if name in ledger['fluid_materials']],
-                         ledger['fluid_materials'])
+        self.assertEqual({phase: sum(s['phase'] == phase for s in specs) for phase in ('gas', 'liquid', 'plasma')},
+                         {'gas': 52, 'liquid': 146, 'plasma': 4})
+        self.assertEqual(len(ledger['fluid_materials']), 198)
+        self.assertEqual({spec['material'] for spec in specs + ledger['fluid_aliases']}, set(ledger['fluid_materials']))
+        self.assertEqual([spec['id'] for spec in ledger['fluid_aliases']], ['minecraft:water', 'minecraft:lava'])
         assets = 'resources/assets/gtceu/'
-        generated_java = self.result['java/' + JAVA.removeprefix('src/main/java/') + 'common/data/GTMaterials.java']
-        self.assertIn(b'.gas(new FluidBuilder().block().customStill())', generated_java)
-        self.assertEqual(generated_java.count(b'.liquid(new FluidBuilder().block().customStill())'), 4)
-        self.assertIn(b'.customStill().burnTime(6400)', generated_java)
-        self.assertIn(b'.attribute(FluidAttributes.ACID)', generated_java)
+        self.assertIn('.gas(new FluidBuilder().block().customStill())', self.java)
+        self.assertEqual(self.java.count('.liquid(new FluidBuilder().block().customStill())'), 4)
+        self.assertIn('.customStill().burnTime(6400)', self.java)
+        self.assertIn('.attribute(FluidAttributes.ACID)', self.java)
         for spec in specs:
             name = spec['id'].split(':')[1]
             texture = spec['sprite'].split(':')[1]
@@ -59,12 +104,30 @@ class MaterialProjectionTest(unittest.TestCase):
             overlay = bucket['textures']['layer1'].split(':')[1]
             self.assertTrue((REPO / f'fabric/src/main/resources/assets/gtceu/textures/{overlay}.png').is_file())
 
-    def test_unsupported_fluid_forms_fail_closed(self):
-        for body in ('.fluid().dust()', '.gas().liquid(new FluidBuilder())', '.plasma()',
-                     '.liquid(new FluidBuilder().disableBucket())', '.fluid().components(A, 1, B, 2)',
-                     '.gas(new FluidBuilder().temperature(0))', '.gas(new FluidBuilder().block().block())'):
-            with self.subTest(body=body), self.assertRaises(Reject):
-                fluid_spec('not_admitted', body)
+    def test_unsupported_builder_forms_fail_closed(self):
+        for body in ('.liquid().fluid()', '.gas().primaryFluidKey(FluidStorageKeys.PLASMA)',
+                     '.liquid(new FluidBuilder().disableBucket())', '.gas(new FluidBuilder().temperature(0))',
+                     '.gas(new FluidBuilder().block().block())', '.fluid().flags(NOT_SUPPORTED)',
+                     '.liquid(new FluidBuilder().state(FluidState.GAS))'):
+            with self.subTest(body=body), self.assertRaises(Unsupported):
+                material_spec(body, set(), {}, set())
+
+    def test_dependency_and_parse_failures_are_distinct(self):
+        native = [('Family', '''
+        A = REGISTRATE.material("a", builder -> builder.gem());
+        B = REGISTRATE.material("b", builder -> builder.fluid().components(A, 1));
+        C = REGISTRATE.material("c", builder -> builder.dust());
+        ''')]
+        admitted, excluded = select_materials(native, set(), {}, set())
+        self.assertEqual(list(admitted), ['C'])
+        self.assertEqual({k: v['reason'] for k, v in excluded.items()},
+                         {'gtceu:a': 'unsupported .gem()', 'gtceu:b': 'unbound components: A'})
+        bad = [('Family', native[0][1].replace('components(A, 1)', 'components(Unknown, 1)'))]
+        with self.assertRaisesRegex(Reject, 'Unknown native component'):
+            select_materials(bad, set(), {}, set())
+        bad = [('Family', native[0][1].replace('builder -> builder.gem()', 'Other::build'))]
+        with self.assertRaisesRegex(Reject, 'scan disagrees'):
+            select_materials(bad, set(), {}, set())
 
     def test_native_head_index_and_worktree_are_guarded(self):
         path = JAVA + 'common/data/GTMaterials.java'
