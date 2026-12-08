@@ -164,6 +164,12 @@ def main():
     if hashes['fabric_api'] != PINS['fabric-api']['sha256'] or hashes['configuration'] not in {
             PINS[key]['sha256'] for key in ('configuration-maven', 'configuration-modrinth')}:
         raise ValueError('Fabric API or Configuration differs from its repository pin')
+    if 'team-reborn-energy' in PINS:
+        energy = cached_module(args.gradle_cache, 'teamreborn', 'energy', '4.1.0').resolve(strict=True)
+        if sha256(energy) != PINS['team-reborn-energy']['sha256']:
+            raise ValueError('Team Reborn Energy differs from its repository pin')
+        mods['energy'] = energy
+        hashes['energy'] = PINS['team-reborn-energy']['sha256']
     options = assets_and_classpath(args.profile.resolve(strict=True), args.gradle_cache.resolve(strict=True))
     template = args.flat_level_dat.resolve(strict=True)
     manifest = {'minecraft': MC, 'loader': LOADER, 'java': str(JAVA), 'cases': cases, 'expected_version': args.expected_version,
