@@ -95,4 +95,7 @@ com/gregtechceu/gtceu/port/registrate/RubberWoodModels.java
 26.3:com/gregtechceu/gtceu/api/recipe/GTRecipeSerializer.java
 26.3:com/gregtechceu/gtceu/api/recipe/category/GTRecipeCategory.java
 26.3:com/gregtechceu/gtceu/common/data/GTRecipeTypes.java
+26.3:com/gregtechceu/gtceu/port/recipe/GTRecipeViewerSync.java
+26.3:com/gregtechceu/gtceu/port/recipe/GTRecipeViewerSnapshot.java
+26.3:com/gregtechceu/gtceu/client/recipe/ClientGTRecipeViewer.java
 26.3:com/gregtechceu/gtceu/utils/ResearchManager.java

@@ -83,6 +83,14 @@ neoForge {
             programArguments.addAll '--mod', 'gtceu', '--server', '--flat', '--uncached', '--output', serverDataOutput.get().asFile.absolutePath
             jvmArguments.add '-Xmx1536m'
         }
+        recipeViewerClient {
+            type = 'client'
+            sourceSet = sourceSets.gameTest
+            loadedMods = [mods.gtceu, mods.kc263test]
+            gameDirectory = layout.buildDirectory.dir('run/recipeViewerClient')
+            programArguments.addAll '--username', 'N16Probe', '--width', '800', '--height', '480'
+            jvmArguments.addAll '-Xmx2048m', '-Dkc263test.recipeViewerClient=true'
+        }
         gameTestServer {
             type = 'gameTestServer'
             sourceSet = sourceSets.gameTest
