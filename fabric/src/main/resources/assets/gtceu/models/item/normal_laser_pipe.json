@@ -1,0 +1,27 @@
+{
+  "parent": "gtceu:block/pipe/normal_laser_pipe/arm",
+  "elements": [
+    {
+      "from": [5, 5, 0],
+      "to": [11, 11, 16],
+      "faces": {
+        "down": { "texture": "#side" },
+        "up": { "texture": "#side" },
+        "north": { "texture": "#end" },
+        "south": { "texture": "#end" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" }
+      }
+    },
+    {
+      "from": [4.968, 4.968, -0.032],
+      "to": [11.032, 11.032, 16.032],
+      "faces": {
+        "down": { "texture": "#side_overlay" },
+        "up": { "texture": "#side_overlay" },
+        "west": { "texture": "#side_overlay" },
+        "east": { "texture": "#side_overlay" }
+      }
+    }
+  ]
+}

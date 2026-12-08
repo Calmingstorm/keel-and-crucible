@@ -19,6 +19,7 @@ public final class GTFabricClient implements ClientModInitializer {
         }
         PotionFluidRendering.register();
         MaterialFluidRendering.register();
+        LaserPipeRendering.register();
         GTFabric.LOGGER.info("Keel & Crucible Fabric client bootstrap");
     }
 

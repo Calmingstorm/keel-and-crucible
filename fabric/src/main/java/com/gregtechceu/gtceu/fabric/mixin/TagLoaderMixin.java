@@ -54,11 +54,13 @@ abstract class TagLoaderMixin<T> {
         if ("tags/fluid".equals(directory)) GTMaterialFluids.appendFluidTags(callback.getReturnValue());
         if (!"tags/block".equals(directory) || ConfigHolder.INSTANCE.machines.requireGTToolsForBlocks) return;
         var tags = callback.getReturnValue();
-        var wrench = FabricRegistryBootstrap.id("mineable/pickaxe_or_wrench");
-        // Do not create a required reference in a pack stack that doesn't contain the casing tag.
-        if (tags.containsKey(wrench)) {
-            tags.computeIfAbsent(BlockTags.MINEABLE_WITH_PICKAXE.location(), ignored -> new ArrayList<>())
-                    .add(new TagLoader.EntryWithSource(TagEntry.tag(wrench), "GTCEu Custom Tags"));
+        for (String tool : List.of("wrench", "wire_cutter")) {
+            var fallback = FabricRegistryBootstrap.id("mineable/pickaxe_or_" + tool);
+            // Do not create a required reference when the underlying content isn't in the pack stack.
+            if (tags.containsKey(fallback)) {
+                tags.computeIfAbsent(BlockTags.MINEABLE_WITH_PICKAXE.location(), ignored -> new ArrayList<>())
+                        .add(new TagLoader.EntryWithSource(TagEntry.tag(fallback), "GTCEu Custom Tags"));
+            }
         }
     }
 

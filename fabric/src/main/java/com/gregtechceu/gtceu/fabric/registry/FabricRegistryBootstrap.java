@@ -72,7 +72,9 @@ public final class FabricRegistryBootstrap {
         GTRecipeSerializers.init();
         GTRecipeConditions.init();
         GTRecipeTypes.init();
+        FabricLaserPipes.init();
         REGISTRATIONS.registerAll();
+        FabricLaserPipes.bindLookup();
         GTMaterialFluids.registerMaterialFluids();
         GTMaterialItems.generateMaterialItems();
         PotionFluid.registerTransfer();

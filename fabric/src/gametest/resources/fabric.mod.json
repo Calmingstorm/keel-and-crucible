@@ -8,6 +8,7 @@
     "main": [
       "com.gregtechceu.gtceu.fabric.gametest.RegistrationFixtures",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.LaserPipeBlockGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeNetGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrySnapshotEvidence"
     ],
@@ -19,6 +20,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.DataComponentGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.FluidContainerRecipeGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.LaserPipeBlockGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeNetGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MaterialFluidGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MaterialRegistrationGameTest",

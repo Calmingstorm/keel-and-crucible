@@ -1,0 +1,4 @@
+{
+  "parent": "gtceu:block/pipe/normal_laser_pipe/arm",
+  "textures": { "side_overlay": "gtceu:block/pipe/pipe_laser_side_overlay_emissive" }
+}

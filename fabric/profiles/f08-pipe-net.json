@@ -41,6 +41,7 @@
         {"id": "f08.pipes.walker.same-direction-order", "match": "GTUtil.DIRECTIONS", "replace": "Direction.values()"},
         {"id": "f08.pipes.walker.narrow-node", "match": "IPipeNode<?, ?>", "count": 2, "replace": "PipeTraversalNode"},
         {"id": "f08.pipes.walker.require-loaded-source", "match": "BlockEntity thisPipe = getLevel().getBlockEntity(currentPos);", "replace": "if (!getLevel().isLoaded(currentPos)) return false;\n            BlockEntity thisPipe = getLevel().getBlockEntity(currentPos);"},
+        {"id": "f08.pipes.walker.respect-source-face-block", "match": "if (accessSide == from || !pipeTile.isConnected(accessSide))", "replace": "if (accessSide == from || !pipeTile.isConnected(accessSide) || pipeTile.isBlocked(accessSide))"},
         {"id": "f08.pipes.walker.manual-getter-import", "match": "import lombok.Getter;", "replace": ""},
         {"id": "f08.pipes.walker.manual-getter-annotations", "match": "@Getter", "count": 3, "replace": ""},
         {"id": "f08.pipes.walker.manual-getters", "match": "private boolean failed = false;", "replace": "private boolean failed = false;\n\n    public int getWalkedBlocks() { return walkedBlocks; }\n    public boolean isInvalid() { return invalid; }\n    public boolean isFailed() { return failed; }"}
@@ -136,6 +137,7 @@
         {"id": "f08.pipes.laser-handler.narrow-node", "match": "LaserPipeBlockEntity", "count": 3, "replace": "LaserPipeAccess"},
         {"id": "f08.pipes.laser-handler.level", "match": "this.world = pipe.getLevel();", "replace": "this.world = pipe.self().getLevel();"},
         {"id": "f08.pipes.laser-handler.loaded-activation", "match": "if (world.getBlockEntity(pos) instanceof LaserPipeAccess laserPipe)", "replace": "if (world.isLoaded(pos) && world.getBlockEntity(pos) instanceof LaserPipeAccess laserPipe)"},
+        {"id": "f08.pipes.laser-handler.live-network", "match": "if (net == null || pipe == null || pipe.isRemoved() || (facing == null || pipe.isBlocked(facing))) {", "replace": "if (pipe == null || pipe.isRemoved() || facing == null || !pipe.isConnected(facing) || pipe.isBlocked(facing)) return null;\n        net = pipe.resolveNet(net);\n        if (net == null) {"},
         {"id": "f08.pipes.laser-handler.removed", "match": "pipe.isRemoved()", "replace": "pipe.self().isRemoved()"},
         {"id": "f08.pipes.laser-handler.source-position", "match": "pipe.getBlockPos()", "replace": "pipe.self().getBlockPos()"}
       ]
