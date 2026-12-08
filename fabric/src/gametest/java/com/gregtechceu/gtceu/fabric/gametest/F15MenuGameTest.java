@@ -276,9 +276,13 @@ public final class F15MenuGameTest implements FabricGameTest {
     }
 
     static void click(ServerPlayer player, ModularContainerMenu menu, int slot, ClickType type) {
+        click(player, menu, slot, 0, type);
+    }
+
+    static void click(ServerPlayer player, ModularContainerMenu menu, int slot, int button, ClickType type) {
         // Empty client-side predictions cannot update the authoritative inventory or cursor.
         player.connection.handleContainerClick(new ServerboundContainerClickPacket(menu.containerId, menu.getStateId(),
-                slot, 0, type, ItemStack.EMPTY, Int2ObjectMaps.emptyMap()));
+                slot, button, type, ItemStack.EMPTY, Int2ObjectMaps.emptyMap()));
     }
 
     static void stack(GameTestHelper test, ItemStack stack, Item item, int count, String failure) {

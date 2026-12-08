@@ -1,12 +1,14 @@
 package com.gregtechceu.gtceu.fabric;
 
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
+import com.gregtechceu.gtceu.fabric.client.gui.MachineGauge;
 import com.gregtechceu.gtceu.fabric.client.model.GTModelLoading;
 import com.gregtechceu.gtceu.fabric.client.model.StorageMaterialModels;
 import com.gregtechceu.gtceu.fabric.client.network.GTClientNetwork;
 import com.gregtechceu.gtceu.fabric.client.render.ber.GTBlockEntityRenderers;
 import com.gregtechceu.gtceu.fabric.client.render.bloom.GTBloom;
 import com.gregtechceu.gtceu.fabric.client.render.item.GTItemModels;
+import com.gregtechceu.gtceu.fabric.menu.SteamCompressorPanel;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -22,6 +24,7 @@ public final class GTFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        SteamCompressorPanel.registerClientNeedle(MachineGauge::new);
         GTClientNetwork.register();
         GTModelLoading.register();
         StorageMaterialModels.register();
