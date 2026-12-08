@@ -5,6 +5,9 @@
   "block.gtceu.rubber_sign": "ubıS ɹǝqqnᴚ",
   "block.gtceu.rubber_wall_sign": "ubıS ןןɐM ɹǝqqnᴚ",
   "gtceu.fluid.gas_generic": "sɐ⅁ %1$s",
+  "gtceu.fluid.gas_vapor": "ɹodɐΛ %1$s",
+  "gtceu.fluid.generic": "%1$s",
+  "gtceu.fluid.liquid_generic": "%1$s pınbıꞀ",
   "item.gtceu.basic_tape": "ǝdɐ⟘",
   "item.gtceu.bucket": "ʇǝʞɔnᗺ %1$s",
   "itemGroup.gtceu.item": "sɯǝʇI nƎƆ⟘⅁",
@@ -12,6 +15,7 @@
   "material.gtceu.astatine": "ǝuıʇɐʇsⱯ",
   "material.gtceu.barium": "ɯnıɹɐᗺ",
   "material.gtceu.berkelium": "ɯnıןǝʞɹǝᗺ",
+  "material.gtceu.bismuth": "ɥʇnɯsıᗺ",
   "material.gtceu.bohrium": "ɯnıɹɥoᗺ",
   "material.gtceu.boron": "uoɹoᗺ",
   "material.gtceu.caesium": "ɯnısǝɐƆ",
@@ -65,7 +69,9 @@
   "material.gtceu.thulium": "ɯnıןnɥ⟘",
   "material.gtceu.ytterbium": "ɯnıqɹǝʇʇʎ",
   "material.gtceu.zirconium": "ɯnıuoɔɹıZ",
+  "tag_prefix.gtceu.block": "%1$s ɟo ʞɔoןᗺ",
   "tag_prefix.gtceu.dust": "ʇsnᗡ %1$s",
+  "tag_prefix.gtceu.ingot": "ʇobuI %1$s",
   "tag_prefix.gtceu.small_dust": "ʇsnᗡ %1$s ɟo ǝןıԀ ןןɐɯS",
   "tag_prefix.gtceu.tiny_dust": "ʇsnᗡ %1$s ɟo ǝןıԀ ʎuı⟘"
 }

@@ -5,6 +5,9 @@
   "block.gtceu.rubber_sign": "Rubber Sign",
   "block.gtceu.rubber_wall_sign": "Rubber Wall Sign",
   "gtceu.fluid.gas_generic": "%s Gas",
+  "gtceu.fluid.gas_vapor": "%s Vapor",
+  "gtceu.fluid.generic": "%s",
+  "gtceu.fluid.liquid_generic": "Liquid %s",
   "item.gtceu.basic_tape": "Tape",
   "item.gtceu.bucket": "%s Bucket",
   "itemGroup.gtceu.item": "GTCEu Items",
@@ -12,6 +15,7 @@
   "material.gtceu.astatine": "Astatine",
   "material.gtceu.barium": "Barium",
   "material.gtceu.berkelium": "Berkelium",
+  "material.gtceu.bismuth": "Bismuth",
   "material.gtceu.bohrium": "Bohrium",
   "material.gtceu.boron": "Boron",
   "material.gtceu.caesium": "Caesium",
@@ -65,7 +69,9 @@
   "material.gtceu.thulium": "Thulium",
   "material.gtceu.ytterbium": "Ytterbium",
   "material.gtceu.zirconium": "Zirconium",
+  "tag_prefix.gtceu.block": "Block of %s",
   "tag_prefix.gtceu.dust": "%s Dust",
+  "tag_prefix.gtceu.ingot": "%s Ingot",
   "tag_prefix.gtceu.small_dust": "Small Pile of %s Dust",
   "tag_prefix.gtceu.tiny_dust": "Tiny Pile of %s Dust"
 }
