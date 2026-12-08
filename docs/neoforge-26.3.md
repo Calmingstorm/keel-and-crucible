@@ -78,8 +78,8 @@ does not tick recipes, expose tanks, or start the working sound.
 `verifyGameTests -PgameTestId=kc263test:electrolyzer` checks the live bindings,
 rotation and block entity reload, exact creative membership and icon, and
 lookup of the native bone meal recipe through the placed machine's definition.
-The [N15 execution gate](neoforge-26.3-electrolyzer-execution.md) explains
-why the recipe is registered but the machine still cannot execute it.
+The [N15 execution gate](neoforge-26.3-electrolyzer-execution.md) describes
+the native Small Sodium Battery supply and what still gates recipe execution.
 
 ## N10a: registry foundation slice
 

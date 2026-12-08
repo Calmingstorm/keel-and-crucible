@@ -1,11 +1,10 @@
 # N15 LV Electrolyzer execution gate
 
-**Decision: recipe admitted; execution deferred.** PR #60's `33dcfe1af`
-registers the LV Electrolyzer definition, block, item and block entity. Its
-block entity has neither a server recipe ticker nor machine I/O traits.
-PR #56's lookup gives it candidates from the native manager, not a supply of
-items, a place to put outputs, or a supply of EU. This patch does not add a
-ticker, handlers or any new machine identity.
+**Decision: recipe and bounded battery supply admitted; recipe execution is
+separate.** PR #60's `33dcfe1af` registers the LV Electrolyzer definition,
+block, item and block entity. PR #56's lookup gives it candidates from the
+native manager. The existing block entity now ticks the battery slot and
+holds recipe EU, but it does not consume ingredients or publish outputs.
 
 ## Admitted recipe
 
@@ -21,15 +20,20 @@ It does not exercise execution.
 
 ## EU source decision
 
-- **Small Sodium Battery** (`gtceu:lv_sodium_battery`) is the smallest real
-  candidate for a creative-mode witness. Main's `GTItems` gives it 80,000 EU
-  at LV and `ElectricStats.fillItemCategory` provides a genuinely charged
-  stack. The 26.3 allowlist does not include the battery, its persistent GT
-  charge component and item capability, or `BatterySlotTrait`. Port those
-  together with the receiver. Main's receiver is 2,048 EU (64 packets at
-  32 EU), so even a full receiver is not enough for one run: the battery
-  slot must transfer while working. The charged creative variant would
-  not by itself prove survival acquisition or recharging.
+- **Small Sodium Battery** (`gtceu:lv_sodium_battery`) is the bounded native
+  EU source. Like pinned main, it is non-stackable, holds up to 80,000 EU at
+  LV and has empty and full variants in the Items creative tab. Charge is
+  carried by the stack using `gtceu:energy_content`. Nothing charges a newly
+  placed machine or a default item.
+- Use the battery on the real LV Electrolyzer to install it. Sneak-use with
+  both hands empty to take it back. This moves the actual stack, even in
+  creative; breaking the machine also drops the installed stack. The server
+  transfers at most 32 EU from it each tick while the buffer is at or below
+  main's 33% discharge threshold. Battery and buffer persist with the block
+  entity. The LV buffer is 2,048 EU (64 x 32 EU), so the recipe must draw
+  from it while the slot is replenishing it. The slot is draw-only; this
+  port provides no survival acquisition, external EU routing, FE bridge,
+  battery recharging or general electric-item capability.
 - **Basic Combustion Generator** (`gtceu:lv_combustion`) is a candidate for a
   fueled witness. Main's Diesel fuel consumes one mB for 15 ticks at
   32 EU/t, and the fluid is registered in 26.3. The generator, fuel
@@ -41,11 +45,19 @@ It does not exercise execution.
   by default. Direct FE, a hard-coded charge, or a test-only injection would
   not establish a native gameplay path.
 
+`verifyGameTests -PgameTestId=kc263test:sodium_battery` uses the actual
+charged creative variant and the placed machine. It checks item and block
+entity serialization, player insertion/ejection and a charged drop on break.
+The normal server ticker supplies the buffer while the test debits all 96
+ticks at the registered recipe's rate and checks conservation. The test
+stands in for recipe demand only; it does not execute the recipe.
+
 ## Execution acceptance criteria
 
-With a real power route available, wire the existing BE into the logical
-server tick and expose player or automation item access. For the bounded
-item recipe, follow main `RecipeLogic`'s ordering and transitions:
+Use the existing BE's server-side, all-or-nothing `consumeEu` debit for the
+work tick, and add separate ingredient/result storage and access. Do not
+use the battery slot as a recipe inventory. For the bounded item recipe,
+follow main `RecipeLogic`'s ordering and transitions:
 
 1. Try the previous valid recipe when main would reuse it; otherwise visit
    supported candidates in committed manager order. Revalidate cached
