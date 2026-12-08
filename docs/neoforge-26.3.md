@@ -114,6 +114,12 @@ tags, and positive and negative form eligibility. The artifact verifier checks
 packaged translations, item definitions, textures and tags; the separate
 client/server datagen gate checks that the generated resources reproduce.
 
+## N11: machine recipe codecs
+
+`kc263test:recipe_codecs` verifies the first native GT machine recipe types,
+their registered serializers and recipe payloads. See [the N11 codec notes](neoforge-26.3-recipe-codecs.md)
+for the exact datapack rows, transport boundaries, and test scope.
+
 ## N02: recipe loading
 
 `kc263test:recipe_reload` exercises the pre-freeze recipe registry and the
