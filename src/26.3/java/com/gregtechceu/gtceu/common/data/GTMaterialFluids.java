@@ -33,6 +33,8 @@ import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
 public final class GTMaterialFluids {
 
+    private static final TagKey<Fluid> LIQUIDS = TagKey.create(Registries.FLUID, Identifier.fromNamespaceAndPath("c", "liquid"));
+
     private GTMaterialFluids() {}
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
@@ -92,18 +94,19 @@ public final class GTMaterialFluids {
                         .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
                         .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
                         .sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH))
-                .fluidProperties(properties -> properties.tickRate(Math.max(viscosity / 200, 1)))
+                // The pinned GTFluid overrides the builder's calculated rate for both states.
+                .fluidProperties(properties -> properties.tickRate(5).explosionResistance(10))
                 .noBlock()
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
                 // Main's material tag loader contributes the storage source, not its flowing sibling.
                 .setData(ProviderType.FLUID_TAGS, (context, provider) -> {
                     provider.tag(commonTag).add(sourceKey);
-                    if (gas) provider.tag(Tags.Fluids.GASEOUS).add(sourceKey);
+                    provider.tag(gas ? Tags.Fluids.GASEOUS : LIQUIDS).add(sourceKey);
                 });
         builder.bucket(GTBucketItem::new)
                 .properties(properties -> properties.craftRemainder(Items.BUCKET).stacksTo(1))
                 .setData(ProviderType.LANG, NonNullBiConsumer.noop())
-                .model(() -> (context, provider) -> provider.bucketItem(context, true, false))
+                .model(() -> (context, provider) -> provider.bucketItem(context, gas, false))
                 .register();
         property.bindSource(builder.register()::getSource);
     }
