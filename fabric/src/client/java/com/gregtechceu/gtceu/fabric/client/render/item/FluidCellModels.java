@@ -3,6 +3,7 @@ package com.gregtechceu.gtceu.fabric.client.render.item;
 import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
 import net.fabricmc.fabric.api.renderer.v1.material.BlendMode;
 import net.fabricmc.fabric.api.renderer.v1.material.RenderMaterial;
+import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.fabricmc.fabric.api.transfer.v1.client.fluid.FluidVariantRendering;
@@ -125,7 +126,7 @@ public final class FluidCellModels {
         return sprite == null || MissingTextureAtlasSprite.getLocation().equals(sprite.contents().name());
     }
 
-    private static final class CellBaked extends ForwardingBakedModel {
+    private static final class CellBaked extends ForwardingBakedModel implements FabricBakedModel {
 
         private final List<BakedQuad> window;
         private final List<BakedQuad> cover;

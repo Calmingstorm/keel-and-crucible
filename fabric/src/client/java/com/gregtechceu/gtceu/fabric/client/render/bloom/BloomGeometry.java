@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.fabric.client.render.bloom;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
+import net.fabricmc.fabric.api.renderer.v1.model.FabricBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.model.SpriteFinder;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
@@ -75,7 +76,7 @@ public final class BloomGeometry {
         return model == null || model.isCustomRenderer() ? model : new BloomModel(model);
     }
 
-    private final class BloomModel extends ForwardingBakedModel {
+    private final class BloomModel extends ForwardingBakedModel implements FabricBakedModel {
 
         private BloomModel(BakedModel model) {
             super(model);
