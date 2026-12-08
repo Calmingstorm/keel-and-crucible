@@ -60,11 +60,14 @@ listener and bootstrap marker, shuts the server down, and removes its world.
 ## N02: recipe loading
 
 `kc263test:recipe_reload` exercises the pre-freeze recipe registry and the
-published final `RecipeManager` snapshot at startup and after two reloads.
+published final `RecipeManager` snapshot at startup and across reloads.
 The port generates the original `gtceu:shaped/rubber_sign_stick` recipe
 from the registered items and the incoming `c:rods/wooden` item tag. The
 in-memory `gtceu:dynamic_data` layer goes below the selected datapacks; an
-exact `minecraft:tnt` recipe mask goes above them. The mask ports the
+exact `minecraft:tnt` recipe mask goes above them. Its corresponding
+vanilla recipe-book advancement is masked too: 26.3's `recipe_unlocked`
+criterion holds a recipe reference that must bind before the registry freezes.
+The mask ports the
 default-true option from 1.21.1, not its configuration toggle. These layers
 only exist in the registry loader's resource view, not in `/datapack list`.
 

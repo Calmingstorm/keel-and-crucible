@@ -77,12 +77,11 @@ public final class GTRecipePack implements PackResources {
 
         // A negative entry is not a replacement JSON file. Mask the exact recipe even when a
         // high-priority pack defines it, like the old removal from the winning raw file map.
-        var removed = RECIPES.idToFile(REMOVED_TNT);
-        var patternJson = new JsonObject();
-        patternJson.addProperty("namespace", "^" + Pattern.quote(removed.getNamespace()) + "$");
-        patternJson.addProperty("path", "^" + Pattern.quote(removed.getPath()) + "$");
-        var filters = new ResourceFilterSection(List.of(IdentifierPattern.CODEC.parse(JsonOps.INSTANCE, patternJson)
-                .getOrThrow()));
+        // In 26.3 recipe_unlocked criteria hold a recipe reference that must bind before
+        // the registry freezes. Drop the vanilla recipe-book advancement alongside TNT.
+        var unlock = FileToIdConverter.registry(Registries.ADVANCEMENT)
+                .idToFile(Identifier.withDefaultNamespace("recipes/redstone/tnt"));
+        var filters = new ResourceFilterSection(List.of(exact(RECIPES.idToFile(REMOVED_TNT)), exact(unlock)));
         var removals = new GTRecipePack("gtceu:recipe_removals", Map.of(), filters);
 
         var packs = new ArrayList<PackResources>();
@@ -92,6 +91,13 @@ public final class GTRecipePack implements PackResources {
         // Only the open registry load borrows this view. Never close it: the original
         // ResourceManager owns the backing packs, and both in-memory layers hold no handles.
         return new MultiPackResourceManager(PackType.SERVER_DATA, packs);
+    }
+
+    private static IdentifierPattern exact(Identifier id) {
+        var json = new JsonObject();
+        json.addProperty("namespace", "^" + Pattern.quote(id.getNamespace()) + "$");
+        json.addProperty("path", "^" + Pattern.quote(id.getPath()) + "$");
+        return IdentifierPattern.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
     }
 
     @Override

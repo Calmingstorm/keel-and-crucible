@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.port.recipe.GTRecipeSnapshot;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
@@ -19,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletionException;
 
 final class RecipeReloadGameTests {
 
@@ -60,6 +62,8 @@ final class RecipeReloadGameTests {
             test.assertTrue(server.getPackRepository().isAvailable(PACK), "file pack was not discovered");
             server.reloadResources(enabled).join();
             var overridden = checkGeneration(test, 2, 7);
+            test.assertTrue(server.getResourceManager().getResource(FileToIdConverter.registry(Registries.RECIPE)
+                    .idToFile(TNT)).orElseThrow().sourcePackId().equals(PACK), "valid higher TNT fixture was not selected");
 
             // Keep the pack and its TNT candidate enabled when dropping the sign override.
             Files.delete(sign);
@@ -68,6 +72,29 @@ final class RecipeReloadGameTests {
             test.assertTrue(initial != overridden && overridden != restored, "snapshot object was reused");
             test.assertTrue(restored.byId().keySet().equals(initial.byId().keySet()), "registered IDs drifted on reload");
             test.assertTrue(signCount(initial) == 3 && signCount(overridden) == 7, "old snapshots were mutated");
+
+            Files.writeString(sign, SIGN_OVERRIDE.replaceFirst("\\{", "{\"neoforge:conditions\":[{\"type\":\"neoforge:never\"}],"));
+            server.reloadResources(enabled).join();
+            var masked = GTRecipeSnapshot.current(server).orElseThrow();
+            test.assertTrue(masked.generation() == 4 && !masked.byId().containsKey(SIGN)
+                    && server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, SIGN)).isEmpty(),
+                    "false top condition incorrectly fell back to the generated recipe");
+
+            // A malformed winning resource fails the pre-freeze load before commit.
+            var manager = server.getRecipeManager();
+            Files.writeString(sign, "{\"type\":\"not_a_real_serializer\"}");
+            boolean failed = false;
+            try {
+                server.reloadResources(enabled).join();
+            } catch (CompletionException expected) {
+                failed = true;
+            }
+            test.assertTrue(failed && GTRecipeSnapshot.current(server).orElseThrow() == masked
+                    && server.getRecipeManager() == manager, "failed load advanced or replaced the active snapshot");
+
+            Files.delete(sign);
+            server.reloadResources(enabled).join();
+            checkGeneration(test, 5, 3);
             test.succeed();
         } catch (IOException e) {
             throw new IllegalStateException("Could not stage the disposable world test pack", e);
