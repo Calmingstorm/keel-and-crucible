@@ -46,6 +46,7 @@ EXPECTED = {
     'tagremovalgametest.projectedcharcoalwalls',
     'worldgenregistrationgametest.boundfeaturedispatch',
     'worldgenregistrationgametest.boundplacementdispatch',
+    'worldgenregistrationgametest.nativerawoilworldgendata',
 }
 
 

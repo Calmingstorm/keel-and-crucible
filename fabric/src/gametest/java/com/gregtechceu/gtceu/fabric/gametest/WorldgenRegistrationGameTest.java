@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.common.worldgen.feature.configurations.FluidSproutC
 import com.gregtechceu.gtceu.common.worldgen.feature.configurations.StoneBlobConfiguration;
 import com.gregtechceu.gtceu.common.worldgen.modifier.RubberTreeChancePlacement;
 import com.gregtechceu.gtceu.config.ConfigHolder;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
@@ -15,6 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -54,6 +56,27 @@ public final class WorldgenRegistrationGameTest implements FabricGameTest {
         helper.assertTrue(sprout.feature() == fluid.get() && sprout.config() instanceof FluidSproutConfiguration conf
                 && conf.fluid() == Fluids.WATER && conf.surfaceOffset().getMaxValue() == 2,
                 "Fluid sprout did not use the native feature and configuration");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void nativeRawOilWorldgenData(GameTestHelper helper) {
+        var access = helper.getLevel().registryAccess();
+        var id = FabricRegistryBootstrap.id("raw_oil_sprout");
+        var configured = access.registryOrThrow(Registries.CONFIGURED_FEATURE)
+                .getHolderOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, id));
+        var placed = access.registryOrThrow(Registries.PLACED_FEATURE)
+                .getHolderOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, id));
+        var rawOil = BuiltInRegistries.FLUID.get(FabricRegistryBootstrap.id("raw_oil"));
+        helper.assertTrue(placed.value().feature() == configured && placed.value().placement().size() == 4,
+                "Placed raw oil sprout lost its actual configured holder or native modifiers");
+        helper.assertTrue(configured.value().feature() == GTFeatures.FLUID_SPROUT.get()
+                        && configured.value().config() instanceof FluidSproutConfiguration configuration
+                        && configuration.fluid() == rawOil && rawOil != Fluids.EMPTY
+                        && configuration.size().getMinValue() == 9 && configuration.size().getMaxValue() == 13
+                        && configuration.surfaceOffset().getMinValue() == 6
+                        && configuration.surfaceOffset().getMaxValue() == 9 && configuration.sproutChance() == 0.4f,
+                "Raw oil sprout did not decode its real native fluid and settings");
         helper.succeed();
     }
 
