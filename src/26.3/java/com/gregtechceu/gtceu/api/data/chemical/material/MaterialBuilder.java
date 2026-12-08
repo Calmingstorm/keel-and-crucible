@@ -110,6 +110,17 @@ public class MaterialBuilder {
         return property(PropertyKey.FLUID, new FluidProperty(key, builder.settings()));
     }
 
+    public MaterialBuilder ore() {
+        properties.ensureSet(PropertyKey.ORE);
+        return this;
+    }
+
+    @SafeVarargs
+    public final MaterialBuilder oreByproducts(Holder<Material>... byproducts) {
+        properties.ensureSet(PropertyKey.ORE).setOreByProducts(byproducts);
+        return this;
+    }
+
     public MaterialBuilder dust() {
         return property(PropertyKey.DUST);
     }

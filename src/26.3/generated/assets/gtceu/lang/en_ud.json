@@ -119,6 +119,7 @@
   "material.gtceu.meitnerium": "ɯnıɹǝuʇıǝW",
   "material.gtceu.mendelevium": "ɯnıʌǝןǝpuǝW",
   "material.gtceu.methane": "ǝuɐɥʇǝW",
+  "material.gtceu.molybdenum": "ɯnuǝpqʎןoW",
   "material.gtceu.moscovium": "ɯnıʌoɔsoW",
   "material.gtceu.mutagen": "uǝbɐʇnW",
   "material.gtceu.naphtha": "ɐɥʇɥdɐN",
@@ -199,7 +200,10 @@
   "material.gtceu.yellow_dye": "ǝʎᗡ ʍoןןǝʎ",
   "material.gtceu.ytterbium": "ɯnıqɹǝʇʇʎ",
   "material.gtceu.zirconium": "ɯnıuoɔɹıZ",
+  "tag_prefix.gtceu.block": "%1$s ɟo ʞɔoןᗺ",
   "tag_prefix.gtceu.dust": "ʇsnᗡ %1$s",
+  "tag_prefix.gtceu.ingot": "ʇobuI %1$s",
+  "tag_prefix.gtceu.raw": "%1$s ʍɐᴚ",
   "tag_prefix.gtceu.small_dust": "ʇsnᗡ %1$s ɟo ǝןıԀ ןןɐɯS",
   "tag_prefix.gtceu.tiny_dust": "ʇsnᗡ %1$s ɟo ǝןıԀ ʎuı⟘"
 }

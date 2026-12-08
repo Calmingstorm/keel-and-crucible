@@ -5,6 +5,8 @@ import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.registry.registrate.entry.MaterialRegistryEntry;
 import com.gregtechceu.gtceu.common.data.GTElements;
 
+import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.GENERATE_BOLT_SCREW;
+import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.GENERATE_FOIL;
 
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
@@ -12,6 +14,7 @@ import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 /** Exact elemental declarations from main whose complete property/flag dependencies are active on 26.3. */
 public final class ElementMaterials {
 
+    public static MaterialRegistryEntry Molybdenum;
     public static MaterialRegistryEntry Actinium;
     public static MaterialRegistryEntry Astatine;
     public static MaterialRegistryEntry Barium;
@@ -86,6 +89,16 @@ public final class ElementMaterials {
     private ElementMaterials() {}
 
     public static void register() {
+        Molybdenum = REGISTRATE.material("molybdenum", builder -> builder
+                .ingot()
+                .liquid(2896)
+                .ore()
+                .oreByproducts(Molybdenum)
+                .color(0xc1c1ce).secondaryColor(0x404068).iconSet(SHINY)
+                .element(GTElements.Mo)
+                .flags(GENERATE_FOIL, GENERATE_BOLT_SCREW)
+                .rotorStats(100, 115, 2.0f, 512));
+
         Actinium = REGISTRATE.material("actinium", builder -> builder
                 .color(0xC3D1FF).secondaryColor(0x397090).iconSet(METALLIC)
                 .element(GTElements.Ac));

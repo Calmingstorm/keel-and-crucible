@@ -119,6 +119,7 @@
   "material.gtceu.meitnerium": "Meitnerium",
   "material.gtceu.mendelevium": "Mendelevium",
   "material.gtceu.methane": "Methane",
+  "material.gtceu.molybdenum": "Molybdenum",
   "material.gtceu.moscovium": "Moscovium",
   "material.gtceu.mutagen": "Mutagen",
   "material.gtceu.naphtha": "Naphtha",
@@ -199,7 +200,10 @@
   "material.gtceu.yellow_dye": "Yellow Dye",
   "material.gtceu.ytterbium": "Ytterbium",
   "material.gtceu.zirconium": "Zirconium",
+  "tag_prefix.gtceu.block": "Block of %s",
   "tag_prefix.gtceu.dust": "%s Dust",
+  "tag_prefix.gtceu.ingot": "%s Ingot",
+  "tag_prefix.gtceu.raw": "Raw %s",
   "tag_prefix.gtceu.small_dust": "Small Pile of %s Dust",
   "tag_prefix.gtceu.tiny_dust": "Tiny Pile of %s Dust"
 }

@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.api.data.tag;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.tterrag.registrate.util.entry.RegistryEntry;
@@ -12,15 +13,18 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 
 import java.util.List;
+import java.util.function.Predicate;
 
 import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
-/** The admitted dust forms, with the native prefix metadata. */
+/** The admitted material forms, with the native prefix metadata. */
 public final class TagPrefix {
 
     // One material unit, GTValues.M in main.
@@ -32,28 +36,48 @@ public final class TagPrefix {
             "tiny_dusts", "Tiny Pile of %s Dust", MATERIAL_UNIT / 9, "dust_tiny");
     public static final RegistryEntry<TagPrefix, TagPrefix> dust = registerDust("dust", "%s_dust",
             "dusts", "%s Dust", MATERIAL_UNIT, "dust");
+    public static final RegistryEntry<TagPrefix, TagPrefix> ingot = register("ingot", "%s_ingot",
+            "ingots", "%s Ingot", MATERIAL_UNIT, "ingot", false, material -> material.hasProperty(PropertyKey.INGOT));
+    public static final RegistryEntry<TagPrefix, TagPrefix> block = register("block", "%s_block",
+            "storage_blocks", "Block of %s", MATERIAL_UNIT * 9, "block", true,
+            material -> material.hasProperty(PropertyKey.INGOT) || material.hasProperty(PropertyKey.GEM) ||
+                    material.hasFlag(MaterialFlags.FORCE_GENERATE_BLOCK));
+    public static final RegistryEntry<TagPrefix, TagPrefix> rawOre = register("raw", "raw_%s",
+            "raw_materials", "Raw %s", -1, "raw_ore", false, material -> material.hasProperty(PropertyKey.ORE));
 
     private final Identifier id;
     private final String idPattern;
     private final TagKey<Item> parentTag;
     private final long materialAmount;
     private final String materialIconType;
+    private final boolean generateBlock;
+    private final Predicate<Material> generationCondition;
 
     private TagPrefix(Identifier id, String idPattern, TagKey<Item> parentTag, long materialAmount,
-                      String materialIconType) {
+                      String materialIconType, boolean generateBlock, Predicate<Material> generationCondition) {
         this.id = id;
         this.idPattern = idPattern;
         this.parentTag = parentTag;
         this.materialAmount = materialAmount;
         this.materialIconType = materialIconType;
+        this.generateBlock = generateBlock;
+        this.generationCondition = generationCondition;
     }
 
     private static RegistryEntry<TagPrefix, TagPrefix> registerDust(String name, String idPattern, String tagPath,
                                                                    String lang, long materialAmount, String icon) {
+        return register(name, idPattern, tagPath, lang, materialAmount, icon, false,
+                material -> material.hasProperty(PropertyKey.DUST));
+    }
+
+    private static RegistryEntry<TagPrefix, TagPrefix> register(String name, String idPattern, String tagPath,
+                                                               String lang, long materialAmount, String icon,
+                                                               boolean generateBlock, Predicate<Material> generationCondition) {
         Identifier id = GTCEu.id(name);
         REGISTRATE.addLang("tag_prefix", id, lang);
         return REGISTRATE.simple(name, GTRegistries.Keys.TAG_PREFIX,
-                () -> new TagPrefix(id, idPattern, commonItemTag(tagPath), materialAmount, icon));
+                () -> new TagPrefix(id, idPattern, commonItemTag(tagPath), materialAmount, icon, generateBlock,
+                        generationCondition));
     }
 
     public static void init() {}
@@ -75,11 +99,19 @@ public final class TagPrefix {
     }
 
     public boolean doGenerateItem() {
-        return true;
+        return !generateBlock;
     }
 
     public boolean doGenerateItem(Material material) {
-        return material.hasProperty(PropertyKey.DUST);
+        return doGenerateItem() && generationCondition.test(material);
+    }
+
+    public boolean doGenerateBlock() {
+        return generateBlock;
+    }
+
+    public boolean doGenerateBlock(Material material) {
+        return doGenerateBlock() && generationCondition.test(material);
     }
 
     public long getMaterialAmount(Material material) {
@@ -104,6 +136,16 @@ public final class TagPrefix {
 
     public List<TagKey<Item>> getAllItemTags(Material material) {
         return List.of(materialTag(material), parentTag);
+    }
+
+    public List<TagKey<Block>> getAllBlockTags(Material material) {
+        if (!generateBlock) return List.of();
+        return List.of(TagKey.create(Registries.BLOCK, materialTag(material).location()),
+                TagKey.create(Registries.BLOCK, parentTag.location()));
+    }
+
+    public List<TagKey<Block>> miningToolTag() {
+        return generateBlock ? List.of(BlockTags.MINEABLE_WITH_PICKAXE) : List.of();
     }
 
     private TagKey<Item> materialTag(Material material) {

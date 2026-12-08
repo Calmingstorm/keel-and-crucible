@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.item.TagPrefixItem;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gregtechceu.gtceu.client.model.runtimegen.TagPrefixItemModelGenerator;
 import com.google.common.collect.ImmutableTable;
 import com.tterrag.registrate.providers.ProviderType;
@@ -15,8 +16,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
 import org.jetbrains.annotations.Nullable;
-
-import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
 /** Queues the admitted material forms on their actual Registrate during the item register event. */
 public final class GTMaterialItems {
@@ -30,9 +29,10 @@ public final class GTMaterialItems {
         for (TagPrefix prefix : GTRegistries.TAG_PREFIXES) {
             if (!prefix.doGenerateItem()) continue;
             for (Material material : GTRegistries.MATERIALS) {
-                // Addon materials are registered, but their item forms and owning asset packs are not ported yet.
-                if (!REGISTRATE.getModid().equals(material.getModid()) || !prefix.doGenerateItem(material)) continue;
-                items.put(prefix, material, generateMaterialItem(prefix, material));
+                if (!prefix.doGenerateItem(material)) continue;
+                var owner = GTRegistrate.findBound(material.getModid());
+                if (owner == null) continue;
+                items.put(prefix, material, generateMaterialItem(owner, prefix, material));
             }
         }
         materialItems = items.build();
@@ -42,8 +42,8 @@ public final class GTMaterialItems {
         return materialItems.get(prefix, material);
     }
 
-    private static ItemEntry<TagPrefixItem> generateMaterialItem(TagPrefix prefix, Material material) {
-        var builder = REGISTRATE.item(prefix.idPattern().formatted(material.getName()),
+    private static ItemEntry<TagPrefixItem> generateMaterialItem(GTRegistrate owner, TagPrefix prefix, Material material) {
+        var builder = owner.item(prefix.idPattern().formatted(material.getName()),
                         properties -> new TagPrefixItem(properties, prefix, material))
                 .properties(properties -> {
                     properties.stacksTo(prefix.maxStackSize());
