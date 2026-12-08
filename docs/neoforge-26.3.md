@@ -66,8 +66,8 @@ listener and bootstrap marker, shuts the server down, and removes its world.
 
 The material registry closes to new entries, verifies the live declarations,
 posts `PostMaterialEvent`, and verifies again before native registry freeze.
-The active material is the original Sodium declaration; its dust is generated
-from the real `dust` prefix. `item_material` stores a namespaced registry key
+The original Sodium declaration proved that the real `dust` prefix generates
+its item. `item_material` stores a namespaced registry key
 on disk and a synchronized registry ID on the wire. The test deliberately adds
 it to a stick to exercise transport; it is not a default component of dust.
 
@@ -77,6 +77,42 @@ materials and components still require their real catalog dependencies. The
 `kc263test:material_foundation` GameTest covers the distinct addon's material,
 late registration rejection, post-event mutation, both codecs, dust tags and
 creative rebuilds with both permission settings.
+
+## N10b: first elemental catalog slice
+
+The 26.3 `ElementMaterials` copies 56 of the 130 declarations from pinned
+`origin/main` (`35b1af9b5`; `ElementMaterials.java` blob
+`40a1f1e7ad0fe35e08f35c2f9dc72ef5ead91fa6`). This adds 55 materials beyond
+N10a's Sodium. The 49 element-only declarations have no form properties on
+main either; they are not substitutes for materials with missing dependencies.
+The other seven are Barium, Boron, Caesium, Calcium, Iodine, Phosphorus and
+Sodium. Each generates its normal, small and tiny dust through the native
+material/prefix loop, with the original tag paths, icon sets and amounts of
+one, one quarter and one ninth material unit, respectively. Generated item
+definitions provide the two material tints, leaving shiny overlays untinted.
+
+The 74 other elemental rows stay out whole: they require at least one fluid,
+ore, hazard, or other unsupported declaration dependency. For example, Sulfur
+keeps its ore requirements and `FLAMMABLE` flag on main rather than becoming a
+partial dust row here; none of the 56 admitted rows declares flags. No row in
+this slice has ingot, gem or `FORCE_GENERATE_BLOCK`, so no storage block is
+admitted. Fluids, generated recipes and the Material Items tab are not in this
+slice; that tab's native icon requires an Aluminium ingot.
+
+| Live `gtceu` registry | 26.3 | Main baseline |
+| --- | ---: | ---: |
+| Blocks | 8 | 4,362 |
+| Items | 29 (21 material forms) | 9,332 |
+| Fluids | 0 | 776 |
+| Materials | 56 | 657 |
+| Data component types | 1 | 52 |
+| Creative tabs | 1 | 8 |
+
+`kc263test:material_catalog` checks the exact material and generated-item ID
+sets, the canonical material and prefix on every dust stack, loaded common
+tags, and positive and negative form eligibility. The artifact verifier checks
+packaged translations, item definitions, textures and tags; the separate
+client/server datagen gate checks that the generated resources reproduce.
 
 ## N02: recipe loading
 

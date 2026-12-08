@@ -1,5 +1,11 @@
 {
   "values": [
+    "gtceu:barium_dust",
+    "gtceu:boron_dust",
+    "gtceu:caesium_dust",
+    "gtceu:calcium_dust",
+    "gtceu:iodine_dust",
+    "gtceu:phosphorus_dust",
     "gtceu:sodium_dust"
   ]
 }

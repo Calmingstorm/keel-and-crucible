@@ -105,6 +105,40 @@ def check_assets(jar):
     require(lang.get("block.gtceu.rubber_sign") == "Rubber Sign"
             and lang.get("block.gtceu.rubber_planks") == "Rubber Planks"
             and lang.get("block.gtceu.rubber_wall_sign") == "Rubber Wall Sign", "missing generated translations")
+    check_material_dust_assets(jar, root, lang)
+
+
+def check_material_dust_assets(jar, root, lang):
+    dusts = {"barium": "metallic", "boron": "dull", "caesium": "shiny", "calcium": "metallic",
+             "iodine": "shiny", "phosphorus": "dull", "sodium": "metallic"}
+    for prefix, pattern, tag, icon, name in (
+        ("dust", "{}_dust", "dusts", "dust", "%s Dust"),
+        ("small_dust", "small_{}_dust", "small_dusts", "dust_small", "Small Pile of %s Dust"),
+        ("tiny_dust", "tiny_{}_dust", "tiny_dusts", "dust_tiny", "Tiny Pile of %s Dust"),
+    ):
+        require(lang.get(f"tag_prefix.gtceu.{prefix}") == name, f"wrong translation for {prefix}")
+        parent = f"data/c/tags/item/{tag}"
+        expected = sorted(f"gtceu:{pattern.format(material)}" for material in dusts)
+        require(sorted(document(jar, f"{parent}.json")["values"]) == expected, f"wrong contents for c:{tag}")
+        for material, icon_set in dusts.items():
+            item = pattern.format(material)
+            require(lang.get(f"material.gtceu.{material}") == material.capitalize(), f"wrong translation for {material}")
+            require(document(jar, f"{parent}/{material}.json")["values"] == [f"gtceu:{item}"], f"wrong tag for {item}")
+            model = f"item/material_sets/{icon_set}/{icon}"
+            require(document(jar, f"{root}/items/{item}.json")["model"] == {
+                "type": "minecraft:model",
+                "model": f"gtceu:{model}",
+                "tints": [{"type": "gtceu:material_tint", "layer": i} for i in range(2)],
+            }, f"wrong model or tints for {item}")
+            layers = [model, f"{model}_secondary"]
+            if icon_set == "shiny":
+                layers.append(f"{model}_overlay")  # Native untinted overlay.
+            require(document(jar, f"{root}/models/{model}.json")["textures"] == {
+                f"layer{i}": f"gtceu:{texture}" for i, texture in enumerate(layers)
+            }, f"wrong textures for {model}")
+            for texture in layers:
+                require(jar.read(f"{root}/textures/{texture}.png").startswith(b"\x89PNG\r\n\x1a\n"),
+                        f"bad texture {texture}")
 
 
 def verify(path, peers):

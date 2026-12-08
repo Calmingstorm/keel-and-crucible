@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "gtceu:item/material_sets/dull/dust_tiny",
+    "tints": [
+      {
+        "type": "gtceu:material_tint",
+        "layer": 0
+      },
+      {
+        "type": "gtceu:material_tint",
+        "layer": 1
+      }
+    ]
+  }
+}
