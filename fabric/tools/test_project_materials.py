@@ -25,7 +25,7 @@ class MaterialProjectionTest(unittest.TestCase):
                 native['gtceu:' + name] = (field, name, body)
         materials, exclusions = self.ledger['materials'], self.ledger['excluded_materials']
         self.assertEqual(len(native), 657)
-        self.assertEqual(len(materials), 300)
+        self.assertEqual(len(materials), 299)
         self.assertEqual(materials, [key for key in native if key not in exclusions])
         self.assertEqual(set(native), set(materials) | exclusions.keys())
         for key in materials:
@@ -41,17 +41,21 @@ class MaterialProjectionTest(unittest.TestCase):
 
     def test_projection_has_closed_assets_and_order(self):
         ledger = self.ledger
-        self.assertEqual(ledger['prefixes'], ['gtceu:ingot', 'gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust'])
-        self.assertEqual(len(set(ledger['items'])), 216)
-        self.assertEqual(len(set(ledger['member_tags'])), 218)
+        self.assertEqual(ledger['prefixes'], ['gtceu:ingot', 'gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust', 'gtceu:block'])
+        self.assertEqual(len(set(ledger['items'])), 213)
+        self.assertEqual(len(set(ledger['member_tags'])), 215)
         self.assertEqual(ledger['items'][:2], ['gtceu:antimony_ingot', 'gtceu:bismuth_ingot'])
         self.assertNotIn('gtceu:lead_ingot', ledger['items'])
         masks = json.loads(self.result['resources/data/gtceu/tags/gtceu/tag_prefix/skin_contact_trigger.json'])
         self.assertEqual(set(masks['values']), {'gtceu:small_dust', 'gtceu:tiny_dust', 'gtceu:dust'})
         for item in ledger['items']:
-            parent = json.loads(self.result['resources/assets/gtceu/models/item/' + item.split(':')[1] + '.json'])['parent']
-            model = json.loads(self.result['resources/assets/gtceu/models/' + parent.split(':')[1] + '.json'])
-            for texture in model['textures'].values():
+            self.assertNotIn('resources/assets/gtceu/models/item/' + item.split(':')[1] + '.json', self.result)
+        parents = {path: raw for path, raw in self.result.items()
+                   if path.startswith('resources/assets/gtceu/models/item/material_sets/')}
+        self.assertTrue(parents)
+        for raw in parents.values():
+            model = json.loads(raw)
+            for texture in model.get('textures', {}).values():
                 self.assertIn('resources/assets/gtceu/textures/' + texture.split(':')[1] + '.png', self.result)
             if model['parent'].startswith('gtceu:'):
                 self.assertIn('resources/assets/gtceu/models/' + model['parent'].split(':')[1] + '.json', self.result)
@@ -64,12 +68,15 @@ class MaterialProjectionTest(unittest.TestCase):
                 self.assertNotIn('gtceu:' + name + '_dust', self.ledger['items'])
                 self.assertIn('gtceu:small_' + name + '_dust', self.ledger['items'])
                 self.assertIn('gtceu:tiny_' + name + '_dust', self.ledger['items'])
-        self.assertIn('block.setIgnored(Glowstone, Blocks.GLOWSTONE);', self.ledger['out_of_scope_prefix_edits'])
+        self.assertIn('GTTagPrefixes.block.get().setIgnored(Glowstone, Blocks.GLOWSTONE);', self.java)
+        self.assertIn('GTTagPrefixes.block.get().modifyMaterialAmount(Glowstone, 4);', self.java)
+        self.assertIn({'material': 'gtceu:bone', 'ignored': ['minecraft:bone_block']}, self.ledger['storage_modifications'])
+        self.assertIn('ordered storage replacements', self.ledger['excluded_materials']['gtceu:concrete']['reason'])
 
     def test_native_fluid_declarations_and_assets(self):
         ledger = self.ledger
         specs = ledger['fluid_specs']
-        self.assertEqual(len(specs), 202)
+        self.assertEqual(len(specs), 201)
         self.assertEqual(len({spec['id'] for spec in specs}), len(specs))
         for name in ('oxygen', 'helium'):
             rows = [spec for spec in specs if spec['material'] == 'gtceu:' + name]
@@ -82,8 +89,8 @@ class MaterialProjectionTest(unittest.TestCase):
         self.assertEqual([spec['id'] for spec in specs if spec['block']],
                          ['gtceu:' + name for name in ('creosote', 'oil', 'heavy_oil', 'raw_oil', 'light_oil', 'natural_gas')])
         self.assertEqual({phase: sum(s['phase'] == phase for s in specs) for phase in ('gas', 'liquid', 'plasma')},
-                         {'gas': 52, 'liquid': 146, 'plasma': 4})
-        self.assertEqual(len(ledger['fluid_materials']), 198)
+                         {'gas': 52, 'liquid': 145, 'plasma': 4})
+        self.assertEqual(len(ledger['fluid_materials']), 197)
         self.assertEqual({spec['material'] for spec in specs + ledger['fluid_aliases']}, set(ledger['fluid_materials']))
         self.assertEqual([spec['id'] for spec in ledger['fluid_aliases']], ['minecraft:water', 'minecraft:lava'])
         assets = 'resources/assets/gtceu/'

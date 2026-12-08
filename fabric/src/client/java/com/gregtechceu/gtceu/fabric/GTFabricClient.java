@@ -2,6 +2,7 @@ package com.gregtechceu.gtceu.fabric;
 
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.fabric.client.model.GTModelLoading;
+import com.gregtechceu.gtceu.fabric.client.model.StorageMaterialModels;
 import com.gregtechceu.gtceu.fabric.client.render.ber.GTBlockEntityRenderers;
 import com.gregtechceu.gtceu.fabric.client.render.bloom.GTBloom;
 import com.gregtechceu.gtceu.fabric.client.render.item.GTItemModels;
@@ -22,9 +23,12 @@ public final class GTFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         GTModelLoading.register();
+        StorageMaterialModels.register();
         for (var entry : GTMaterialItems.entries()) {
             var item = entry.get();
             ColorProviderRegistry.ITEM.register((stack, layer) -> item.material.getLayerARGB(layer), item);
+            GTModelLoading.addGeneratedMaterialItem(entry.key().location(), item.material.getMaterialIconSet(),
+                    item.tagPrefix.materialIconType());
         }
         PotionFluidRendering.register();
         MaterialFluidRendering.register();

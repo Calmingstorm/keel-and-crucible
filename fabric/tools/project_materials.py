@@ -5,6 +5,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+from project_storage_blocks import project_storage_icons, storage_edit
 
 from project import REPO, Reject, check_pin, git, json_unique, output_path, publish, read_regular, sha, tokens, tree
 
@@ -20,7 +21,7 @@ GENERATED = 'src/generated/resources/'
 FAMILIES = ('ElementMaterials', 'FirstDegreeMaterials', 'OrganicChemistryMaterials',
             'UnknownCompositionMaterials', 'SecondDegreeMaterials', 'HigherDegreeMaterials', 'GCYMMaterials')
 DUST_PREFIXES = {'small_dust', 'tiny_dust', 'dust'}
-PREFIXES = DUST_PREFIXES | {'ingot'}
+PREFIXES = DUST_PREFIXES | {'ingot', 'block'}
 SOLID_PROPERTIES = {'dust', 'ingot'}
 PHASES = {'fluid': 'liquid', 'liquid': 'liquid', 'gas': 'gas', 'plasma': 'plasma'}
 SUPPORTED_FLAG_PROPERTIES = {'DUST', 'FLUID', 'INGOT'}
@@ -172,6 +173,8 @@ def select_materials(family_sources, flag_names, icon_names, element_names):
     admitted, excluded = {}, {}
     for family, field, name, body in all_decls:
         try:
+            if field == 'Concrete':
+                raise Unsupported('ordered storage replacements require unbound GT concrete blocks')
             spec = material_spec(body, flag_names, icon_names, element_names)
             refs = {ref for ref, _ in spec['components']}
             if refs - all_fields:
@@ -228,6 +231,7 @@ def native_fluid_aliases(text, admitted, excluded):
 
 def prefix_edits(registrations, admitted, prefix_fields, prefix_specs):
     prefix_replacements, edits, outside_prefix_scope, outside_post_scope = [], [], [], []
+    storage_edits = []
     match = re.search(r'void modifyMaterials\(PostMaterialEvent event\) \{(.*?)^    \}', registrations, re.M | re.S)
     if not match:
         raise Reject('Missing native post-material method')
@@ -243,6 +247,12 @@ def prefix_edits(registrations, admitted, prefix_fields, prefix_specs):
         pretty = match[1][parts[start][1]:end]
         start = i + 1
         if not fields:
+            continue
+        storage = storage_edit(statement, pretty, admitted)
+        if storage is not None:
+            edit, row = storage
+            edits.append(edit)
+            storage_edits.append(row)
             continue
         call = re.fullmatch(rf'({NAME})\.setIgnored\(({NAME}),Items\.([A-Z_0-9]+)\);', statement)
         if call and call[1] in prefix_fields:
@@ -262,7 +272,7 @@ def prefix_edits(registrations, admitted, prefix_fields, prefix_specs):
             raise Reject(f'Unsupported post edit affecting admitted material: {pretty}')
     if len({(r['prefix'], r['material']) for r in prefix_replacements}) != len(prefix_replacements):
         raise Reject('Repeated material/prefix replacement')
-    return prefix_replacements, edits, outside_prefix_scope, outside_post_scope
+    return prefix_replacements, edits, outside_prefix_scope, outside_post_scope, storage_edits
 
 
 HEADER = '''// Projected from pinned K&C definitions; LGPL-3.0, see LICENSE.
@@ -332,7 +342,9 @@ def derive(repo):
                  'api/fluids/attribute/FluidAttribute.java', 'api/fluids/attribute/FluidAttributes.java',
                  'api/data/chemical/material/info/MaterialIconSet.java', 'client/TooltipsHandler.java',
                  'common/block/MaterialFluidBlock.java', 'common/item/GTBucketItem.java', 'common/data/GTFluids.java',
-                 'common/data/models/GTModels.java', 'data/tags/BlockTagLoader.java', 'utils/GTUtil.java'):
+                 'common/data/models/GTModels.java', 'data/tags/BlockTagLoader.java', 'utils/GTUtil.java',
+                 'common/data/GTMaterialBlocks.java', 'api/block/MaterialBlock.java', 'api/item/MaterialBlockItem.java',
+                 'client/model/runtimegen/MaterialBlockModelGenerator.java', 'data/recipe/CustomTags.java'):
         source(name)
 
     icons = re.findall(r'Holder<MaterialIconSet> (\w+) = REGISTRATE\.materialIconSet\("(\w+)"(?:, (\w+))?\);',
@@ -388,17 +400,20 @@ def derive(repo):
         expected_lang['tag_prefix.gtceu.' + name] = lang[1] if lang else '%s Ingot' if name == 'ingot' else '%s Dust'
         body = re.sub(r'\n +\.lang\("[^"]+"\)', '', body)
         body = body.replace('MaterialIconType.' + icon[1], json.dumps(model)).replace('GTValues.M', 'M')
+        if name == 'block':
+            body = body.replace('MaterialFlags.FORCE_GENERATE_BLOCK', 'Flag.FORCE_GENERATE_BLOCK')
         prefix_declarations.append(f'    public static final Entry<TagPrefix, TagPrefix> {field} = prefix("{name}", builder -> builder{body});')
     if set(prefix_specs) != PREFIXES:
         raise Reject('Missing native material prefixes')
-    replacements, edits, outside_prefix_scope, outside_post_scope = prefix_edits(registrations, admitted, prefix_fields,
-                                                                                  prefix_specs)
+    replacements, edits, outside_prefix_scope, outside_post_scope, storage_edits = prefix_edits(
+        registrations, admitted, prefix_fields, prefix_specs)
     write(f'java/{PACKAGE}/common/data/GTMaterials.java', HEADER + '''import com.gregtechceu.gtceu.api.data.chemical.material.MaterialBuilder;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
 import com.gregtechceu.gtceu.api.fluids.FluidState;
 import com.gregtechceu.gtceu.api.fluids.attribute.FluidAttributes;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import static com.gregtechceu.gtceu.api.data.chemical.material.Material.Flag.*;
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
 
@@ -419,6 +434,9 @@ public final class GTMaterials {
 }
 ''')
     write(f'java/{PACKAGE}/common/data/GTTagPrefixes.java', HEADER + '''import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
+import com.gregtechceu.gtceu.api.data.chemical.material.Material.Flag;
+import net.minecraft.tags.BlockTags;
 import java.util.function.Predicate;
 
 public final class GTTagPrefixes {
@@ -504,6 +522,8 @@ public final class GTTagPrefixes {
             copy_resource(ASSETS + 'textures/' + texture.removeprefix('gtceu:') + '.png')
 
     for prefix, (pattern, model, tag_pattern) in prefix_specs.items():
+        if prefix == 'block':
+            continue
         for name, _, spec in admitted.values():
             if ('dust' if prefix in DUST_PREFIXES else prefix) not in spec['properties']:
                 continue
@@ -517,9 +537,24 @@ public final class GTTagPrefixes {
             parent_model = icon_asset(spec['icon'], f'models/item/material_sets/{{icon}}/{model}.json')
             parent = parent_model.removeprefix('models/').removesuffix('.json')
             copy_item_model(parent)
-            resource(ASSETS + f'models/item/{item}.json', json.dumps({'parent': 'gtceu:' + parent}) + '\n')
             items.append('gtceu:' + item)
             member_items[tag] = 'gtceu:' + item
+    def storage_resource(path, data):
+        # The compressor projection already owns this shared, byte-identical parent.
+        if path == ASSETS + 'models/block/cube/tinted/default.json':
+            if read_regular(repo, Path('fabric/src/main/resources') / path) != data:
+                raise Reject(f'Shared storage model differs from native: {path}')
+            return
+        resource(path, data)
+
+    def copy_storage_resource(path):
+        raw = native(RESOURCES + path)
+        storage_resource(path, raw)
+        return raw
+
+    storage_models = project_storage_icons(source, native, storage_resource, copy_storage_resource,
+        {spec['icon'] for name, body, spec in admitted.values()
+         if spec['properties'] & {'ingot', 'gem'} or 'FORCE_GENERATE_BLOCK' in java_tokens(body)})
     # project_casings already packages the guarded complete native en_us locale.
 
     skin = 'data/gtceu/tags/gtceu/tag_prefix/skin_contact_trigger.json'
@@ -534,8 +569,10 @@ public final class GTTagPrefixes {
               'excluded_materials': excluded, 'out_of_scope_prefix_edits': outside_prefix_scope,
               'out_of_scope_post_edits': outside_post_scope,
               'prefix_replacements': replacements,
+              'storage_modifications': storage_edits, 'storage_icon_models': storage_models,
               'material_properties': {'gtceu:' + name: sorted(spec['properties']) for name, _, spec in admitted.values()},
-              'parent_tags': ['c:' + tag.rsplit('/', 1)[0] for _, _, tag in prefix_specs.values()]}
+              'parent_tags': ['c:' + tag.rsplit('/', 1)[0]
+                              for prefix, (_, _, tag) in prefix_specs.items() if prefix != 'block']}
     write('ledger.json', json.dumps(ledger, indent=2, sort_keys=True) + '\n')
     return outputs
 

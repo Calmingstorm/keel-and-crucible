@@ -1,6 +1,7 @@
 package com.gregtechceu.gtceu.api.data.tag;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.common.data.GTTagPrefixes;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
 
@@ -11,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
@@ -18,15 +20,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 
-/** Native item-prefix semantics for the admitted non-block generation family. */
+/** Native prefix semantics for the admitted item and storage-block families. */
 public final class TagPrefix {
     public static final Codec<TagPrefix> CODEC = FabricRegistryBootstrap.TAG_PREFIXES.byNameCodec();
     public static final StreamCodec<RegistryFriendlyByteBuf, TagPrefix> STREAM_CODEC =
@@ -41,6 +45,9 @@ public final class TagPrefix {
     private final boolean unificationEnabled;
     private final boolean generateRecycling;
     private final boolean generateItem;
+    private final boolean generateBlock;
+    private final TagKey<Block> miningToolTag;
+    private final Map<Material, Float> materialAmounts = new HashMap<>();
     private final Predicate<Material> generationCondition;
     private final Map<Material, List<Item>> ignoredMaterials = new LinkedHashMap<>();
     private boolean frozen;
@@ -55,6 +62,8 @@ public final class TagPrefix {
         this.unificationEnabled = builder.unificationEnabled;
         this.generateRecycling = builder.generateRecycling;
         this.generateItem = builder.generateItem;
+        this.generateBlock = builder.generateBlock;
+        this.miningToolTag = builder.miningToolTag;
         this.generationCondition = Objects.requireNonNull(builder.generationCondition);
     }
 
@@ -67,9 +76,18 @@ public final class TagPrefix {
     public String materialIconType() { return iconType; }
     public boolean unificationEnabled() { return unificationEnabled; }
     public boolean generateRecycling() { return generateRecycling; }
-    public long getMaterialAmount(Material material) { return amount; }
-    public boolean doGenerateItem() { return generateItem; }
-    public boolean doGenerateItem(Material material) { return generateItem && !isIgnored(material) && generationCondition.test(material); }
+    public long getMaterialAmount(Material material) {
+        Float override = materialAmounts.get(material);
+        return override == null ? amount : (long) (GTTagPrefixes.M * override);
+    }
+    public void modifyMaterialAmount(FabricRegistrations.Entry<Material, Material> material, float amount) {
+        if (frozen) throw new IllegalStateException("Prefix already finalized: " + id);
+        materialAmounts.put(material.get(), amount);
+    }
+    public boolean doGenerateItem() { return generateItem && !generateBlock; }
+    public boolean doGenerateItem(Material material) {
+        return doGenerateItem() && !isIgnored(material) && generationCondition.test(material);
+    }
     public boolean isIgnored(Material material) { return ignoredMaterials.containsKey(material); }
     public List<Item> getIgnoredItems(Material material) {
         return List.copyOf(ignoredMaterials.getOrDefault(material, List.of()));
@@ -93,6 +111,14 @@ public final class TagPrefix {
     public List<TagKey<Item>> getAllItemTags(Material material) {
         return List.of(getItemTags(material).getFirst(), parentTag);
     }
+    public boolean doGenerateBlock() { return generateBlock; }
+    public boolean doGenerateBlock(Material material) {
+        return generateBlock && !isIgnored(material) && generationCondition.test(material);
+    }
+    public TagKey<Block> miningToolTag() { return miningToolTag; }
+    public List<TagKey<Block>> getAllBlockTags(Material material) {
+        return getAllItemTags(material).stream().map(tag -> TagKey.create(Registries.BLOCK, tag.location())).toList();
+    }
     private static TagKey<Item> itemTag(String path) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
     }
@@ -101,7 +127,7 @@ public final class TagPrefix {
         String specific = "item." + material.getModid() + "." + idPattern.formatted(material.getName());
         return Language.getInstance().has(specific) ? specific : getUnlocalizedName();
     }
-    public Component getLocalizedName(Material material) {
+    public MutableComponent getLocalizedName(Material material) {
         return Component.translatable(getUnlocalizedName(material), material.getLocalizedName());
     }
 
@@ -122,6 +148,8 @@ public final class TagPrefix {
         private boolean unificationEnabled = true;
         private boolean generateRecycling;
         private boolean generateItem;
+        private boolean generateBlock;
+        private TagKey<Block> miningToolTag;
         private Predicate<Material> generationCondition;
 
         public Builder(ResourceLocation id) {
@@ -136,6 +164,8 @@ public final class TagPrefix {
         public Builder unificationEnabled(boolean value) { unificationEnabled = value; return this; }
         public Builder enableRecycling() { generateRecycling = true; return this; }
         public Builder generateItem(boolean value) { generateItem = value; return this; }
+        public Builder generateBlock(boolean value) { generateBlock = value; return this; }
+        public Builder miningToolTag(TagKey<Block> value) { miningToolTag = Objects.requireNonNull(value); return this; }
         public Builder generationCondition(Predicate<Material> value) { generationCondition = value; return this; }
         public TagPrefix build() { return new TagPrefix(this); }
     }

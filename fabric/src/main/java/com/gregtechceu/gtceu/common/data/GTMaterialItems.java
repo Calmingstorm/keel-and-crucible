@@ -71,11 +71,12 @@ public final class GTMaterialItems {
     public static List<FabricRegistrations.Entry<Item, TagPrefixItem>> entries() { return orderedItems; }
 
     public static Optional<Holder.Reference<Item>> getItem(TagPrefix prefix, Material material) {
+        if (prefix.doGenerateBlock()) return GTMaterialBlocks.getItem(prefix, material);
         return Optional.ofNullable(items.get(new MaterialEntry(prefix, material)));
     }
 
     public static Optional<MaterialEntry> getMaterialEntry(Item item) {
-        return Optional.ofNullable(materials.get(item));
+        return Optional.ofNullable(materials.get(item)).or(() -> GTMaterialBlocks.getMaterialEntry(item));
     }
 
     /** Native material item tags are appended after all pack definitions on every load. */
