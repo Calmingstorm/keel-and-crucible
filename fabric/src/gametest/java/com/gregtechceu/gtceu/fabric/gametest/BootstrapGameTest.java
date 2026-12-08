@@ -2,6 +2,8 @@ package com.gregtechceu.gtceu.fabric.gametest;
 
 import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.fabric.GTFabric;
+import com.gregtechceu.gtceu.fabric.render.BlockRenderSnapshot;
+import com.gregtechceu.gtceu.fabric.render.RenderSnapshotBlockEntity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -9,11 +11,15 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.level.block.Blocks;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public final class BootstrapGameTest implements FabricGameTest {
@@ -40,6 +46,26 @@ public final class BootstrapGameTest implements FabricGameTest {
     public void widenedCraftingInput(GameTestHelper helper) {
         var input = new CraftingInput(1, 1, List.of(new ItemStack(Items.STICK)));
         helper.assertTrue(input.getItem(0).is(Items.STICK), "Widened vanilla constructor did not work");
+        helper.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void renderSnapshotIsolation(GameTestHelper helper) {
+        var properties = new HashMap<>(Map.of("recipe_logic_status", "working"));
+        var facade = Blocks.STONE.defaultBlockState();
+        var cover = new BlockRenderSnapshot.Cover(null, facade,
+                ResourceLocation.fromNamespaceAndPath("gtceu", "block/cover/pump"), null, false);
+        var covers = new HashMap<>(Map.of(Direction.NORTH, cover));
+        int north = 1 << Direction.NORTH.get3DDataValue();
+        var snapshot = new BlockRenderSnapshot(properties, 0xff7700, north, north, covers, facade);
+        RenderSnapshotBlockEntity publisher = () -> snapshot;
+        properties.put("recipe_logic_status", "idle");
+        covers.clear();
+        helper.assertTrue(publisher.getRenderData() == snapshot && snapshot.connections() == north &&
+                        snapshot.blockedConnections() == north && snapshot.paintColor() == 0xff7700 &&
+                        snapshot.covers().get(Direction.NORTH).facade() == facade &&
+                        "working".equals(snapshot.properties().get("recipe_logic_status")),
+                "Render data changed after publication or required client classes");
         helper.succeed();
     }
 }

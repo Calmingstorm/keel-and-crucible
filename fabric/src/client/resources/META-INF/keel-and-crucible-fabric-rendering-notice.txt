@@ -1,0 +1,15 @@
+Keel & Crucible, Fabric renderer (2026-12-07)
+===========================================
+
+Keel & Crucible contributors adapted the 1.21.1 machine model, pipe model,
+connected textures, covers and tint integration to Fabric Model Loading API
+and the Fabric Renderer API. The fork's source and corresponding license
+terms are identified by NOTICE, LICENSE and COPYING in the distribution.
+
+The connected-texture connection logic incorporates work from
+ConnectedTexturesMod, copyright (c) 2023 Chisel Team. See the source file
+headers for the exact upstream paths and changes. The original work is
+licensed under GNU GPL version 2 or later; the Fabric derivative is
+distributed under GNU GPL version 3 (COPYING).
+
+https://github.com/Chisel-Team/ConnectedTexturesMod/tree/19a58b080ff2d4fec4fd44ffdb426fc078ce853d

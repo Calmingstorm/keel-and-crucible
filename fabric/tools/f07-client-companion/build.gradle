@@ -1,0 +1,33 @@
+plugins { id 'fabric-loom' version '1.10.5' }
+
+version = '0.1.0'
+group = 'net.calmingstorm.kcf07test'
+repositories { mavenCentral() }
+
+def productionJar = providers.gradleProperty('kcProductionJar').map { file(it) }.get()
+def stagedAssets = providers.gradleProperty('kcAssets').map { file(it) }.get()
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1'
+    modImplementation files(productionJar)
+}
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+sourceSets.main.resources.srcDir(stagedAssets)
+tasks.named('processResources') {
+    doFirst {
+        if (!new File(stagedAssets, 'f07-native-assets.json').isFile()) {
+            throw new GradleException('Run f07_client_assets.py before building the disposable companion')
+        }
+    }
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    mods { kc_f07_test { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

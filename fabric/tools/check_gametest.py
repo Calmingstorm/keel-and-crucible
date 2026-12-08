@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 
 EXPECTED = {
     'bootstrapgametest.commoninit',
+    'bootstrapgametest.rendersnapshotisolation',
     'bootstrapgametest.requiredresourceinjection',
     'bootstrapgametest.widenedcraftinginput',
     'casingregistrationgametest.configurablepickaxealias',
