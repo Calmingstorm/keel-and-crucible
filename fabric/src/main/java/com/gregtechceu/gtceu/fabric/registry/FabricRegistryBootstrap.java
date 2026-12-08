@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.common.data.GTCasingBlocks;
 import com.gregtechceu.gtceu.common.data.GTDimensionMarkers;
 import com.gregtechceu.gtceu.common.data.GTElements;
 import com.gregtechceu.gtceu.common.data.GTMaterialFluids;
+import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterialItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTParticleTypes;
@@ -94,6 +95,7 @@ public final class FabricRegistryBootstrap {
         FabricEnergyRouting.bindLookup();
         GTMaterialFluids.registerMaterialFluids();
         GTMaterialItems.generateMaterialItems();
+        GTMaterialBlocks.generateMaterialBlocks();
         PotionFluid.registerTransfer();
         GTDimensionMarkers.registerVanillaMarkers();
         FabricBiomeFeatures.initialize();

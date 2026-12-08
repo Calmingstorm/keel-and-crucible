@@ -35,6 +35,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeNetGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MaterialFluidGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MaterialRegistrationGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.StorageBlockGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.PotionFluidGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RecipeConditionGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RecipeRegistrationGameTest",

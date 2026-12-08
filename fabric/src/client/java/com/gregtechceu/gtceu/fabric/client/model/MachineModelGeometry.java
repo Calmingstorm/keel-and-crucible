@@ -65,6 +65,11 @@ record MachineModelGeometry(@Nullable JsonArray elements, BlendMode blend) {
 
     List<Face> bake(BlockModel model, ModelState state, Function<Material, TextureAtlasSprite> sprites,
                     @Nullable Renderer renderer) {
+        return bake(model, state, sprites, renderer, 0);
+    }
+
+    List<Face> bake(BlockModel model, ModelState state, Function<Material, TextureAtlasSprite> sprites,
+                    @Nullable Renderer renderer, int depthOffset) {
         List<Face> faces = new ArrayList<>();
         List<BlockElement> bakedElements = model.getElements();
         for (int i = 0; i < bakedElements.size(); i++) {
@@ -88,7 +93,7 @@ record MachineModelGeometry(@Nullable JsonArray elements, BlendMode blend) {
                 BakedQuad quad = FACE_BAKERY.bakeQuad(element.from, element.to, bakeFace, sprites.apply(texture),
                         direction, state, element.rotation, element.shade && !metadata.emissive());
                 int rank = metadata.depthRank() == 0 && metadata.emissive() ? 4 : metadata.depthRank();
-                offset(quad, rank);
+                offset(quad, rank + depthOffset);
                 BlendMode faceBlend = rank > 0 && (blend == BlendMode.DEFAULT || blend == BlendMode.SOLID) ?
                         BlendMode.CUTOUT : blend;
                 RenderMaterial material = renderer == null ? null : renderer.materialFinder().blendMode(faceBlend)
