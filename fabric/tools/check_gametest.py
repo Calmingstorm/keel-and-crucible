@@ -6,6 +6,13 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 EXPECTED = {
+    'areamininggametest.filtersineligibleblocksanddoesnotuseanunrelatedhit',
+    'areamininggametest.minesregisteredcasingsthroughvanillaandrelocateseachdrop',
+    'areamininggametest.primaryandsecondaryvetoesdonotbypassfabric',
+    'areamininggametest.sneakingandbrokentooldonotsweep',
+    'armorslotgametest.dispatchesbeforevanillaarmorwear',
+    'armorslotgametest.dispatchesonlycompletednonfoodconsumption',
+    'armorslotgametest.ticksstandingandridingarmorslotsonly',
     'blockdropgametest.canceledanddropdisabledbreaksdonotrelocate',
     'blockdropgametest.partialandfullinventorykeepworldremainder',
     'blockdropgametest.productionlootrelocatesonlyonbreak',
@@ -104,6 +111,9 @@ EXPECTED = {
     'steamcompressorgametest.ventandrecipestatesurvivereload',
     'tagremovalgametest.orderedpackremovals',
     'tagremovalgametest.projectedcharcoalwalls',
+    'toolcombatgametest.gtwearbreakspaststacklimitnotatit',
+    'toolcombatgametest.gtwearrespectscreativeunbreakableandnonpositiveinputs',
+    'toolcombatgametest.shielddisabledispatchesonlyonblockedmelee',
     'worldgenregistrationgametest.boundfeaturedispatch',
     'worldgenregistrationgametest.boundplacementdispatch',
     'worldgenregistrationgametest.nativerawoilworldgendata',

@@ -1,0 +1,15 @@
+{
+  "description": { "text": "F13 deterministic durability test fixture" },
+  "supported_items": "gtceu_fabric_gametest:f13_tool_combat_probe",
+  "weight": 1,
+  "max_level": 1,
+  "min_cost": { "base": 1, "per_level_above_first": 0 },
+  "max_cost": { "base": 1, "per_level_above_first": 0 },
+  "anvil_cost": 0,
+  "slots": ["any"],
+  "effects": {
+    "minecraft:item_damage": [
+      { "effect": { "type": "minecraft:add", "value": -1.0 } }
+    ]
+  }
+}

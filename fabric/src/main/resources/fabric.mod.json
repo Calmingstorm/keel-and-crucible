@@ -16,6 +16,7 @@
   },
   "mixins": [
     "gtceu.fabric.mixins.json",
+    "gtceu.fabric.f13item.mixins.json",
     { "config": "gtceu.fabric.client.mixins.json", "environment": "client" }
   ],
   "accessWidener": "gtceu.fabric.accesswidener",

@@ -1,0 +1,21 @@
+# F13 item, tool, and armor hooks
+
+Fabric 1.21.1, Mojang names. This slice adds item-owned dispatch; it does not register new production items, components, or tags.
+
+| Surface | Fabric binding and evidence |
+| --- | --- |
+| Tool mining / AoE | Normal wear and drops run through `ItemStack.mineBlock` and the vanilla tool rules. `AreaMiningGameModeMixin` extends an approved `ServerPlayerGameMode.destroyBlock` for `AreaMiningTool` items only. The primary must be the tool ray's target and actually change. Secondary blocks use the same game-mode path, including Fabric BEFORE/AFTER events, protection and the F12 loot relocation hook. A veto stops the sweep, sneaking disables it, and a broken or replaced tool stops it. The test-only pick actually mines registered coke-brick casings. |
+| Shield disable | `PlayerShieldDisableMixin` changes only the shield disable predicate and the cooled item in `Player.disableShield`. An opted-in attacker sees distinct, live weapon and shield stacks. Ordinary attacks still use vanilla's predicate. The canonical forwarding aliases the stacks; the canonical `DisableShieldBehavior` is constant-true and does not observe the difference. The tests use actual blocked and unblocked damage against a player, with vanilla items as controls. |
+| GT mechanical tool wear | `GTToolDamage` is called by the opted-in tool, not installed as an `ItemStack` interceptor. It retains the native strict `requested damage > MAX_DAMAGE` break comparison, enchantment durability processing on the server, creative/unbreakable guards, player criteria/stats, and the break notification. `LivingToolBreakInvoker` calls the private vanilla break effect. The tests drive live mining and compare mechanical GT wear with vanilla break-at-max wear. |
+| Armor | `ServerArmorSlotTickMixin` and `PassengerArmorSlotTickMixin` dispatch only from the paths that tick entities; `LivingArmorSlotMixin` has an analogous local-player client hook and a pre-vanilla armor-wear hook. Only equipment implementing `ArmorSlotItem` participates. Live tests cover standing/riding, removal, and real GT electric (ordinary armor) and heat (bypasses armor) damage types with a test-only armor item. The local-client branch is not exercised by dedicated GameTests. |
+| Consumption hazard | `LivingConsumptionHazardMixin` dispatches to opted-in nonfood items on completed server player use. It passes a snapshot of the original consumed stack even when vanilla replaces it. Aborted use and ordinary food do not dispatch. This is a binding for future hazard items, exercised by test fixtures, not a replacement for medical conditions. |
+
+## Deliberate boundaries
+
+- The sweep is primary-first and does not emulate the native routine's manual removal or possible second pass on the primary. A secondary's hardness is compared with the actual original primary, not the per-candidate hit used by the canonical implementation. The fixture tests one horizontal row; tool definition presets, configurable AoE components, client preview, tree felling, sound and extra loot conversions are not provided here.
+- There is no independent item-owner check in the canonical block-break path. Machine ownership is a separate F13 binding. AoE calls the same game-mode method for every block so a machine owner gate at its HEAD applies to primary and secondary; this slice's tests prove Fabric veto handling, not machine owner parity.
+- There are no admitted native material tools, armor item families, tool behaviors, or electric-tool wear bindings on this base. The hooks and the opt-in test items do not constitute a content port. Armor callbacks do not replace vanilla wear or implement module stats, energy, or PPE.
+- Native material hazards are not bound: Fabric's material projection does not admit hazard properties, and no medical-condition tracker or PPE inventory is registered here. The live GT damage-type tests prove damage/armor dispatch, not environmental or inventory exposure, condition progression, or PPE depletion.
+- Machine interaction, use-first, magnet, mob loot, fluid and access audit are not in this slice.
+
+The seven mixins are registered through `gtceu.fabric.f13item.mixins.json` in the production descriptor, without edits to the common mixin config. The fixtures are in the dedicated GameTest descriptor only.
