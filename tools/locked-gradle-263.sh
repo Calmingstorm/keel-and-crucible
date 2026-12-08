@@ -2,7 +2,7 @@
 # Local campaign coordination. CI has its own runner and uses the wrapper directly.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
-export JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-25-openjdk-amd64}
+export JAVA_HOME=${JAVA25_HOME:-/usr/lib/jvm/java-25-openjdk-amd64}
 export PATH="$JAVA_HOME/bin:$PATH"
 exec 9</tmp/kc-jvm.lock2
 flock -w 14400 9

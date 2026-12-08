@@ -31,7 +31,8 @@ uses the real `gtceu` identity, and unported content is not registered.
 
 ## Check
 
-With Java 25 set as `JAVA_HOME`, run on the campaign host:
+The local helper uses the campaign host's Java 25 (or `JAVA25_HOME` if
+set) regardless of the default Java in your shell:
 
 ```sh
 bash tools/locked-gradle-263.sh --no-build-cache clean build verifyGameTests
@@ -44,3 +45,14 @@ network listener. The default selection is `kc263test:bootstrap`; pass
 rejects missing, stale, extra and nonpassing cases rather than trusting
 Gradle's exit status alone. CI runs on the internal `server-2` runner only
 for pull requests from this repository.
+
+For a cold production-JAR smoke on Linux, install the pinned official
+NeoForge server in a clean directory (no mods) and run:
+
+```sh
+bash tools/smoke-263-packaged.sh /path/to/server-template build/libs/*-port.jar /path/to/new-evidence-directory
+```
+
+The harness runs only the packaged mod, not the dev classpath or test mod.
+It creates a fresh world in a loopback-only network namespace, records the
+listener and bootstrap marker, shuts the server down, and removes its world.
