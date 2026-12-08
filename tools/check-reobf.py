@@ -13,6 +13,12 @@ commit named FertilizerBehavior#useOn m_6225_. FertilizerBehavior implements onl
 ComponentItem's useOn overrides both that and Item#useOn. Such a jar would compile, load and silently drop the
 behaviour. The supertypes come from the libraries the tool itself was given (the lib lines of its console log), in
 development names, and from the release jar.
+
+A class can also implement an interface method with a method it inherits, such as a block entity whose interface
+declares getBlockPos(). The renamer renames the inherited Minecraft method (m_58899_) but not the interface's, so a call
+through the interface finds nothing: AbstractMethodError, and a server crash for long-distance pipeline endpoints. The
+same invariant holds for these, unless the interface's method is a default that forwards to the inherited method, which
+the check reads from its bytecode.
 """
 
 import re
@@ -76,6 +82,66 @@ def parse_class(data):
     pos, _ = skip_members(pos, False)
     pos, methods = skip_members(pos, True)
     return class_name(this), class_name(superclass), interfaces, methods
+
+
+def forwarding_target(data, method_name, descriptor):
+    """(name, descriptor) of the method that a method forwards to on `this`, when its whole body is aload_0, an
+    optional checkcast, one invokevirtual, invokespecial or invokeinterface, and a value return; otherwise None."""
+    u2 = lambda p: struct.unpack_from(">H", data, p)[0]
+    u4 = lambda p: struct.unpack_from(">I", data, p)[0]
+    count, pos, pool, i = u2(8), 10, {}, 1
+    while i < count:
+        tag = data[pos]
+        pos += 1
+        if tag == 1:
+            length = u2(pos)
+            pool[i] = data[pos + 2:pos + 2 + length].decode("utf-8", "replace")
+            pos += 2 + length
+        elif tag in (9, 10, 11, 12):
+            pool[i] = (u2(pos), u2(pos + 2))
+            pos += 4
+        elif tag in (3, 4, 17, 18):
+            pos += 4
+        elif tag in (5, 6):
+            pos += 8
+            i += 1
+        elif tag in (7, 8, 16, 19, 20):
+            pos += 2
+        elif tag == 15:
+            pos += 3
+        else:
+            raise ValueError(f"unknown constant pool tag {tag}")
+        i += 1
+    pos += 6
+    pos += 2 + 2 * u2(pos)
+    for member_kind in ("field", "method"):
+        members = u2(pos)
+        pos += 2
+        for _ in range(members):
+            name, desc, attributes = pool[u2(pos + 2)], pool[u2(pos + 4)], u2(pos + 6)
+            pos += 8
+            for _ in range(attributes):
+                attribute, length = pool[u2(pos)], u4(pos + 2)
+                if member_kind == "method" and (name, desc) == (method_name, descriptor) and attribute == "Code":
+                    code = data[pos + 14:pos + 14 + u4(pos + 10)]
+                    p = 0
+                    if code[:1] != b"\x2a":  # aload_0
+                        return None
+                    p = 1
+                    if code[p:p + 1] == b"\xc0":  # checkcast
+                        p += 3
+                    if code[p:p + 1] in (b"\xb6", b"\xb7"):
+                        index, p = struct.unpack_from(">H", code, p + 1)[0], p + 3
+                    elif code[p:p + 1] == b"\xb9":
+                        index, p = struct.unpack_from(">H", code, p + 1)[0], p + 5
+                    else:
+                        return None
+                    if p != len(code) - 1 or not 0xac <= code[p] <= 0xb0:
+                        return None
+                    name_index, desc_index = pool[pool[index][1]]
+                    return pool[name_index], pool[desc_index]
+                pos += 6 + length
+    return None
 
 
 def load_classes(jar_path, into, origin):
@@ -169,7 +235,71 @@ def check(release_jar, dev_jar, console_log, tsrg):
                     if theirs != mine:
                         problems.append(f"{name}#{named}{descriptor} overrides {parent}#{other} in development "
                                         f"names, but is named {mine} where {parent} has {theirs}")
-    print(f"Checked {checked} overrides in {len(dev)} classes against {len(libraries)} libraries")
+    # Inherited dispatch: a class may implement an interface method with a method it inherits from a superclass.
+    # Then the inherited method's production name must equal the interface method's, or calls through the interface
+    # miss it.
+    ACC_INTERFACE, ACC_ABSTRACT = 0x0200, 0x0400
+
+    def interface_methods(name):
+        found, seen, pending = {}, set(), [name]
+        while pending:
+            current = info(pending.pop())
+            if current is None:
+                continue
+            for interface in current[2]:
+                if interface in seen:
+                    continue
+                seen.add(interface)
+                pending.append(interface)
+                interface_info = info(interface)
+                if interface_info is None:
+                    continue
+                for flags, method, descriptor in interface_info[3]:
+                    if not method.startswith("<") and not flags & (ACC_PRIVATE | ACC_STATIC):
+                        found.setdefault((method, descriptor), []).append(interface)
+            if current[1]:
+                pending.append(current[1])
+        return found
+
+    inherited, forwarded = 0, 0
+    release_bytes = zipfile.ZipFile(release_jar)
+    for name in dev:
+        own = {(m, d) for _, m, d in dev[name][3]}
+        for (method, descriptor), owners in interface_methods(name).items():
+            if (method, descriptor) in own:
+                continue  # declared here: the override check above covers it
+            implementer, current = None, info(name)[1]
+            while current:
+                current_info = info(current)
+                if current_info is None:
+                    break
+                if any((m, d) == (method, descriptor) and not f & (ACC_PRIVATE | ACC_STATIC | ACC_ABSTRACT)
+                       for f, m, d in current_info[3]):
+                    implementer = current
+                    break
+                current = current_info[1]
+            if implementer is None:
+                continue
+            inherited += 1
+            theirs = production_name(implementer, method, descriptor)
+            for interface in owners:
+                expected = production_name(interface, method, descriptor)
+                if expected == theirs:
+                    continue
+                # Accepted when the interface's method is a default that forwards to the inherited method's
+                # production name on this object: in production the JVM finds no class method of the interface's
+                # name, so the default answers, and it reaches the inherited method.
+                if interface in dev:
+                    flags = next(f for f, m, d in release[interface][3] if (m, d) == (expected, descriptor))
+                    if not flags & ACC_ABSTRACT and forwarding_target(
+                            release_bytes.read(interface + ".class"), expected, descriptor) == (theirs, descriptor):
+                        forwarded += 1
+                        continue
+                problems.append(f"{name} implements {interface}#{method}{descriptor} with {implementer}'s "
+                                    f"method, which is named {theirs} where {interface} has {expected}")
+    checked += inherited
+    print(f"Checked {checked} overrides ({inherited} through inherited methods, {forwarded} of them reached through a "
+          f"forwarding default) in {len(dev)} classes against {len(libraries)} libraries")
     for problem in sorted(set(problems)):
         print("  " + problem)
     return problems

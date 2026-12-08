@@ -22,6 +22,15 @@ Based on GregTech CEu Modern's `1.20.1` branch at
   reobfuscation had renamed half of `useOn`'s method family, so `ComponentItem` no longer reached them;
   `ComponentItem` now hosts its panel through ModularUI's `IUIHolder`, and `tools/check-reobf.py` checks every
   release jar.
+- 2026-12-07 (Forge 1.20.1): placing a long-distance pipeline endpoint no longer crashes the server. Endpoints
+  inherit `getBlockPos`, `getLevel` and `isRemoved` from `BlockEntity`, and the release jar renamed those but not
+  `ILDEndpoint`'s; the interface's methods are now defaults that forward to the block entity, and
+  `tools/check-reobf.py` also checks methods that a class inherits.
+- For addon authors (Forge 1.20.1 only): `ComponentItem` is no longer an `IItemUIHolder`, so `instanceof
+  IItemUIHolder` is false for it and an assignment compiled against an earlier jar fails to link. To open or build its
+  UI, use it as ModularUI's `IUIHolder<PlayerInventoryGuiData<?>>`, which it implements; to reach the behaviour, take
+  the `IItemUIHolder` from `getComponents()`. An `IItemUIHolder` is also an `IInteractionItem`, and the release jar
+  can't give `ComponentItem#useOn` both Minecraft's and GregTech's name.
 - 2026-12-07: every change below is carried to Minecraft Forge 1.20.1, on upstream's `1.20.1` branch.
 - 2026-11-24: `8.0.0-kc.4` releases the fix below.
 - 2026-11-24: GregTech's generated recipes are the same on every boot: recycling yields and durations,

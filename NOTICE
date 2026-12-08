@@ -60,7 +60,13 @@ addon's namespace, and the kc.2 furnace fix had kept only `gtceu` items.
 reobfuscated jar: ComponentItem hosts its panel through ModularUI's IUIHolder
 instead of being an IInteractionItem, so the terminal's and the programmed
 circuit's use on a block work, and a release check compares every override in
-development and production names.
+development and production names. For addons, ComponentItem is no longer an
+IItemUIHolder; it implements ModularUI's IUIHolder<PlayerInventoryGuiData<?>>,
+and its IItemUIHolder behaviour is among getComponents().
+2026-12-07 (this line only): Long-distance pipeline endpoints no longer crash
+the server when placed: ILDEndpoint's getBlockPos, getLevel and isRemoved
+forward to the block entity's methods, which the reobfuscated jar renames, and
+the release check covers methods that a class inherits.
 2026-12-07: Bumped to 8.0.0-kc.5.
 
 Embedded third-party libraries

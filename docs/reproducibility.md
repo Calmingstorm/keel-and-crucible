@@ -27,7 +27,9 @@ sha256sum build/release/*.jar
 `tools/check-reobf.py build/release/*.jar build/libs/*-dev.jar` then checks that every override in development
 names is still an override in the release jar's production names. AutoRenamingTool, which does the renaming, runs
 on every processor and once renamed half of a method family on a loaded CI runner; CI runs the check after both
-release builds.
+release builds. It also checks interface methods that a class implements with a method it inherits, such as a
+block entity's `getBlockPos()`, which the renamer renames only in the superclass; a default method that forwards to
+the inherited method passes, read from its bytecode.
 
 The Gradle wrapper verifies the distribution ZIP. ModularUI is resolved from its timestamped Maven coordinate
 (build 25 of `modularui-mc1.20.1`), not whichever binary `3.3.1-SNAPSHOT` currently names, and MixinExtras is
