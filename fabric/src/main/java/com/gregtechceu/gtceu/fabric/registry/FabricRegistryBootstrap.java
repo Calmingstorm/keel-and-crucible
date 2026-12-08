@@ -1,13 +1,18 @@
 package com.gregtechceu.gtceu.fabric.registry;
 
 import com.gregtechceu.gtceu.api.data.chemical.Element;
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTCasingBlocks;
 import com.gregtechceu.gtceu.common.data.GTDimensionMarkers;
 import com.gregtechceu.gtceu.common.data.GTElements;
+import com.gregtechceu.gtceu.common.data.GTMaterialItems;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTParticleTypes;
 import com.gregtechceu.gtceu.common.data.GTRecipeSerializers;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
+import com.gregtechceu.gtceu.common.data.GTTagPrefixes;
 import com.gregtechceu.gtceu.common.data.GTValueProviderTypes;
 import com.gregtechceu.gtceu.common.data.item.GTDataComponents;
 import com.gregtechceu.gtceu.common.data.loot.GTLootConditions;
@@ -29,11 +34,15 @@ import org.jetbrains.annotations.Nullable;
 public final class FabricRegistryBootstrap {
 
     public static final ResourceKey<Registry<Element>> ELEMENT = key("element");
+    public static final ResourceKey<Registry<TagPrefix>> TAG_PREFIX = key("tag_prefix");
     public static final ResourceKey<Registry<MaterialIconSet>> MATERIAL_ICON_SET = key("material_icon_set");
+    public static final ResourceKey<Registry<Material>> MATERIAL = key("material");
 
     // Create the real registries in native relative order. Unported registries must not exist as empty stand-ins.
     public static final Registry<Element> ELEMENTS = synced(ELEMENT);
+    public static final Registry<TagPrefix> TAG_PREFIXES = synced(TAG_PREFIX);
     public static final Registry<MaterialIconSet> MATERIAL_ICON_SETS = synced(MATERIAL_ICON_SET);
+    public static final Registry<Material> MATERIALS = synced(MATERIAL);
     public static final FabricRegistrations REGISTRATIONS = new FabricRegistrations(GTFabric.MOD_ID);
 
     private FabricRegistryBootstrap() {}
@@ -41,7 +50,9 @@ public final class FabricRegistryBootstrap {
     public static void initialize() {
         // Force declaration before sealing. Later content must declare in dependency order here.
         GTElements.init();
+        GTTagPrefixes.init();
         MaterialIconSet.init();
+        GTMaterials.init();
         GTSoundEntries.init();
         GTCasingBlocks.init();
         GTDimensionMarkers.init();
@@ -55,6 +66,7 @@ public final class FabricRegistryBootstrap {
         GTIngredientTypes.init();
         GTRecipeSerializers.init();
         REGISTRATIONS.registerAll();
+        GTMaterialItems.generateMaterialItems();
         PotionFluid.registerTransfer();
         GTDimensionMarkers.registerVanillaMarkers();
     }

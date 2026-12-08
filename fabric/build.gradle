@@ -163,6 +163,15 @@ def projectWorldgen = tasks.register('projectWorldgen', Exec) {
 }
 sourceSets.main.java.srcDir(projectWorldgen.map { projectedWorldgen.get().dir('java') })
 
+def projectedMaterials = layout.buildDirectory.dir('projection-materials')
+def projectMaterials = tasks.register('projectMaterials', Exec) {
+    outputs.dir projectedMaterials
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_materials.py', '--out', projectedMaterials.get().asFile
+}
+sourceSets.main.java.srcDir(projectMaterials.map { projectedMaterials.get().dir('java') })
+sourceSets.main.resources.srcDir(projectMaterials.map { projectedMaterials.get().dir('resources') })
+
 def projectedTags = layout.buildDirectory.dir('generated/f08-tags')
 def projectTags = tasks.register('projectTags', Exec) {
     outputs.dir projectedTags

@@ -20,7 +20,7 @@ DEPENDENCIES = (
     'utils/GlobalPosWithRot.java',
 )
 ADMITTED = frozenset('''
-    disallow_container_item relocate_mined_blocks relocate_mob_drops active module_energy_credit
+    disallow_container_item relocate_mined_blocks relocate_mob_drops active item_material module_energy_credit
     netherite_plated fly_mode data_item scanner_mode circuit_config energy_content data_copy_pos data_copy_tag
     computer_monitor_cover_p image_module_url monitor_target ender_redstone_link_transmitter_uuid placeholder_uuid
     creative_machine_info taped lighter_open
@@ -53,6 +53,7 @@ def derive(repo):
     text = '''package com.gregtechceu.gtceu.common.data.item;
 
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.item.datacomponents.CreativeMachineInfo;
 import com.gregtechceu.gtceu.api.item.datacomponents.SimpleEnergyContent;
 import com.gregtechceu.gtceu.common.item.datacomponents.DataItem;
@@ -84,6 +85,12 @@ public final class GTDataComponents {
         builder = builder.replace('ArmorUtils.CREDITS_PER_EU', 'GTValues.M')
         builder = re.sub(r'\s+', ' ', builder)
         builder = builder.replace(' .', '.')
+        if name == 'item_material':
+            native_builder = ('builder -> builder.persistent(GTRegistries.MATERIALS.byNameCodec())'
+                              '.networkSynchronized(ByteBufCodecs.registry(GTRegistries.Keys.MATERIAL))')
+            if builder != native_builder:
+                raise Reject('Native material component codecs differ')
+            builder = 'builder -> builder.persistent(Material.CODEC).networkSynchronized(Material.STREAM_CODEC)'
         text += f'''    public static final FabricRegistrations.Entry<DataComponentType<?>, DataComponentType<{value}>> {field} =
             register("{name}", {builder});
 '''

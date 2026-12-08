@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Project pinned native dust declarations and the assets their models reference."""
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+from project import REPO, Reject, check_pin, git, json_unique, output_path, publish, read_regular, sha, tree
+
+PIN = 'd57b438ce119d802f69c3af4895a7d3d0fb80885'
+PACKAGE = 'com/gregtechceu/gtceu'
+JAVA = 'src/main/java/' + PACKAGE + '/'
+ASSETS = 'assets/gtceu/'
+RESOURCES = 'src/main/resources/'
+GENERATED = 'src/generated/resources/'
+
+# Selection only. The pin supplies definition bodies and order.
+MATERIALS = {
+    'ElementMaterials': set('barium boron caesium calcium iodine phosphorus sodium'.split()),
+    'FirstDegreeMaterials': set('platinum_group_sludge metal_mixture calcium_phosphide ilmenite_slag'.split()),
+    'OrganicChemistryMaterials': set(),
+    'UnknownCompositionMaterials': set('rare_earth collagen gelatin agar meat bauxite_slag '
+                                       'light_rare_earth_sludge heavy_rare_earth_sludge'.split()),
+    'SecondDegreeMaterials': set(),
+    'HigherDegreeMaterials': set(),
+    'GCYMMaterials': set(),
+}
+PREFIXES = {'small_dust', 'tiny_dust', 'dust'}
+DECLARATION = re.compile(r'^        (\w+) = REGISTRATE\.material\("([a-z_0-9]+)", builder -> builder(.*?)\);', re.M | re.S)
+PREFIX = re.compile(r'public static final TagPrefixEntry (\w+) = REGISTRATE\.tagPrefix\("([a-z_]+)"\)(.*?)\.register\(\);', re.S)
+METHOD = re.compile(r'\.([a-z][A-Za-z]*)\(')
+
+HEADER = '''// Projected from pinned K&C definitions; LGPL-3.0, see LICENSE.
+package com.gregtechceu.gtceu.common.data;
+
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.fabric.registry.FabricRegistrations.Entry;
+import java.util.function.UnaryOperator;
+import static com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap.*;
+'''
+
+
+def derive(repo):
+    check_pin(repo, PIN)
+    inputs, outputs = {}, {}
+
+    def native(path):
+        if path in inputs:
+            return inputs[path]
+        raw = git(repo, 'cat-file', 'blob', f'{PIN}:{path}')
+        if (tree(repo, 'HEAD', (path,)) != tree(repo, PIN, (path,))
+                or git(repo, 'diff', '--cached', PIN, '--', path)
+                or read_regular(repo, Path(path)) != raw):
+            raise Reject(f'Native material input drift: {path}')
+        inputs[path] = raw
+        return raw
+
+    def source(path):
+        return native(JAVA + path).decode()
+
+    def write(path, data):
+        if isinstance(data, str):
+            data = data.encode()
+        if path in outputs and outputs[path] != data:
+            raise Reject(f'Conflicting material output: {path}')
+        outputs[path] = data
+
+    def resource(path, data):
+        write('resources/' + path, data)
+
+    def copy_resource(path, root=RESOURCES):
+        raw = native(root + path)
+        resource(path, raw)
+        return raw
+
+    registrations = source('common/data/GTMaterials.java')
+    families = re.findall(r'^        (\w+Materials)\.register\(\);$', registrations, re.M)
+    if families != list(MATERIALS):
+        raise Reject(f'Native material family order differs: {families}')
+    # Guard the native implementation contracts the loader-owned port adapts.
+    for name in ('api/data/chemical/material/Material.java', 'api/data/chemical/material/MaterialBuilder.java',
+                 'api/data/chemical/material/properties/DustProperty.java', 'api/data/chemical/material/registry/MaterialRegistry.java',
+                 'api/data/chemical/material/stack/MaterialStack.java', 'api/data/chemical/material/stack/MaterialEntry.java',
+                 'api/data/chemical/material/ItemMaterialData.java', 'api/data/chemical/material/info/MaterialFlags.java',
+                 'api/data/tag/TagType.java', 'api/item/TagPrefixItem.java', 'api/registry/GTRegistries.java',
+                 'api/registry/registrate/builder/TagPrefixBuilder.java', 'client/model/runtimegen/TagPrefixItemModelGenerator.java',
+                 'common/CommonProxy.java', 'common/data/GTItems.java', 'common/data/GTMaterialItems.java',
+                 'core/MixinHelpers.java', 'data/tags/TagPrefixTagLoader.java'):
+        source(name)
+
+    material_ids, declarations, icon_sets, previous = [], [], {}, set()
+    modifications = registrations[registrations.index('void modifyMaterials'):
+                                  registrations.index('public static MaterialRegistryEntry Aluminium;')]
+    for family in families:
+        seen = set()
+        for field, name, body in DECLARATION.findall(source(f'common/data/materials/{family}.java')):
+            if name not in MATERIALS[family]:
+                continue
+            methods = METHOD.findall(body)
+            if (methods.count('dust') != 1 or name in seen or field in previous
+                    or set(methods) - {'dust', 'color', 'secondaryColor', 'iconSet', 'element', 'components', 'flags'}):
+                raise Reject(f'Unsupported declaration: {name}: {methods}')
+            if re.search(r'\b' + field + r'\b', modifications):
+                raise Reject(f'{name} has a native post-material edit or ignored prefix')
+            if 'components' in methods:
+                composition = re.search(r'\.components\((\w+), (\d+), (\w+), (\d+)\)', body)
+                if composition is None or not {composition[1], composition[3]} <= previous:
+                    raise Reject(f'{name} has unbound or unsupported composition')
+            if 'flags' in methods and not re.search(r'\.flags\(DISABLE_DECOMPOSITION\)', body):
+                raise Reject(f'{name} has unsupported flags')
+            icon = re.search(r'\.iconSet\((\w+)\)', body)
+            icon_sets[name] = icon[1].lower() if icon else 'dull'
+            seen.add(name)
+            previous.add(field)
+            material_ids.append(name)
+            declarations.append(f'    public static final Entry<Material, Material> {field} = material("{name}", builder -> builder{body});')
+        if seen != MATERIALS[family]:
+            raise Reject(f'Missing native {family} declarations: {MATERIALS[family] - seen}')
+
+    write(f'java/{PACKAGE}/common/data/GTMaterials.java', HEADER + '''import com.gregtechceu.gtceu.api.data.chemical.material.MaterialBuilder;
+import static com.gregtechceu.gtceu.api.data.chemical.material.Material.Flag.DISABLE_DECOMPOSITION;
+import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialIconSet.*;
+
+public final class GTMaterials {
+    private GTMaterials() {}
+
+''' + '\n\n'.join(declarations) + '''
+
+    public static void init() {}
+
+    private static Entry<Material, Material> material(String path, UnaryOperator<MaterialBuilder> definition) {
+        return REGISTRATIONS.defer(MATERIALS, path, () -> definition.apply(new MaterialBuilder(id(path))).createMaterial());
+    }
+}
+''')
+
+    amount = re.search(r'public static final long M = (\d+);', source('api/GTValues.java'))
+    if amount is None:
+        raise Reject('Native GTValues.M not found')
+    declarations, prefix_specs, expected_lang = [], {}, {}
+    icon_types = source('api/data/chemical/material/info/MaterialIconType.java')
+    for field, name, body in PREFIX.findall(source('api/data/tag/TagPrefix.java')):
+        if name not in PREFIXES:
+            continue
+        defaults, icon, pattern, lang = (re.search(rx, body) for rx in
+                                        (r'\.defaultTagPath\("([a-z_%s/]+)"\)', r'MaterialIconType\.(\w+)',
+                                         r'\.idPattern\("([a-z_%s]+)"\)', r'\.lang\("([^"]+)"\)'))
+        if name in prefix_specs or defaults is None or icon is None:
+            raise Reject(f'Unsupported prefix declaration: {name}')
+        model = re.sub(r'([A-Z])', lambda c: '_' + c[1].lower(), icon[1])
+        if f'MaterialIconType {icon[1]} = new MaterialIconType("{icon[1]}");' not in icon_types:
+            raise Reject(f'Could not resolve native icon type: {icon[1]}')
+        prefix_specs[name] = (pattern[1] if pattern else '%s_' + name, model, defaults[1])
+        expected_lang['tag_prefix.gtceu.' + name] = lang[1] if lang else '%s Dust'
+        body = re.sub(r'\n +\.lang\("[^"]+"\)', '', body)
+        body = body.replace('MaterialIconType.' + icon[1], json.dumps(model)).replace('GTValues.M', 'M')
+        declarations.append(f'    public static final Entry<TagPrefix, TagPrefix> {field} = prefix("{name}", builder -> builder{body});')
+    if set(prefix_specs) != PREFIXES:
+        raise Reject('Missing native dust prefixes')
+    write(f'java/{PACKAGE}/common/data/GTTagPrefixes.java', HEADER + '''import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import java.util.function.Predicate;
+
+public final class GTTagPrefixes {
+    private GTTagPrefixes() {}
+    public static final long M = ''' + amount[1] + '''L;
+    private static final Predicate<Material> hasDustProperty = material -> material.getDustProperty() != null;
+
+''' + '\n\n'.join(declarations) + '''
+
+    public static void init() {}
+
+    private static Entry<TagPrefix, TagPrefix> prefix(String path, UnaryOperator<TagPrefix.Builder> definition) {
+        return REGISTRATIONS.defer(TAG_PREFIXES, path, () -> definition.apply(new TagPrefix.Builder(id(path))).build());
+    }
+}
+''')
+
+    lang = json_unique(native(GENERATED + ASSETS + 'lang/en_us.json').decode())
+    if not all(f'material.gtceu.{name}' in lang for name in material_ids):
+        raise Reject('Missing native material translation')
+    for key, expected in expected_lang.items():
+        if lang.get(key) != expected:
+            raise Reject(f'Native prefix lang differs from declaration: {key}')
+    items, member_tags = [], []
+    for pattern, model, tag_pattern in prefix_specs.values():
+        for name in material_ids:
+            item = pattern % name
+            parent = f'item/material_sets/{icon_sets[name]}/{model}'
+            parent_path = ASSETS + f'models/{parent}.json'
+            if 'resources/' + parent_path not in outputs:
+                parent_json = json_unique(copy_resource(parent_path).decode())
+                if parent_json.get('parent') not in ('item/generated', 'minecraft:item/generated'):
+                    raise Reject(f'Unsupported native dust model parent: {parent_json}')
+                for texture in parent_json['textures'].values():
+                    if not re.fullmatch(r'gtceu:item/material_sets/[a-z0-9_/]+', texture):
+                        raise Reject(f'Unsupported dust texture: {texture}')
+                    copy_resource(ASSETS + 'textures/' + texture.removeprefix('gtceu:') + '.png')
+            resource(ASSETS + f'models/item/{item}.json', json.dumps({'parent': 'gtceu:' + parent}) + '\n')
+            items.append('gtceu:' + item)
+            member_tags.append('c:' + tag_pattern % name)
+    # project_casings already packages the guarded complete native en_us locale.
+
+    skin = 'data/gtceu/tags/gtceu/tag_prefix/skin_contact_trigger.json'
+    if set(json_unique(copy_resource(skin, GENERATED).decode())['values']) != {'gtceu:' + p for p in PREFIXES}:
+        raise Reject('Native skin contact tag is not closed')
+    ledger = {'native': PIN, 'inputs': {path: sha(raw) for path, raw in inputs.items()},
+              'outputs': {path: sha(raw) for path, raw in outputs.items()},
+              'materials': ['gtceu:' + key for key in material_ids], 'prefixes': ['gtceu:' + key for key in prefix_specs],
+              'items': items, 'member_tags': member_tags,
+              'parent_tags': ['c:' + tag.rsplit('/', 1)[0] for _, _, tag in prefix_specs.values()]}
+    write('ledger.json', json.dumps(ledger, indent=2, sort_keys=True) + '\n')
+    return outputs
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out', required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        results = derive(REPO)
+        print(f'Material projection: {publish(output_path(args.out), results)} {len(results) - 1} outputs')
+    except (Reject, ValueError, OSError, KeyError) as exc:
+        parser.exit(2, f'Material projection failed: {exc}\n')

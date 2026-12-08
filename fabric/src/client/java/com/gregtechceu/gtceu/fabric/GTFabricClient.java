@@ -1,6 +1,9 @@
 package com.gregtechceu.gtceu.fabric;
 
+import com.gregtechceu.gtceu.common.data.GTMaterialItems;
+
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -10,6 +13,10 @@ public final class GTFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        for (var entry : GTMaterialItems.entries()) {
+            var item = entry.get();
+            ColorProviderRegistry.ITEM.register((stack, layer) -> item.material.getLayerARGB(layer), item);
+        }
         PotionFluidRendering.register();
         GTFabric.LOGGER.info("Keel & Crucible Fabric client bootstrap");
     }
