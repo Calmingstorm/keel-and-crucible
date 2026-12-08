@@ -72,8 +72,11 @@ public final class RubberWood {
             RubberWoodModels.configurePipeCores(registrate);
             RubberWoodModels.configureTransferTank(registrate);
             RubberWoodModels.configure(planks, wallSign, wall, standing, item);
+            RubberWoodModels.configureAssemblyLine(registrate);
         }
         sign = item.build().register();
+        // All gtceu translations share the same generated language files.
+        registrate.addRawLang("block.gtceu.assembly_line", "Assembly Line");
 
         // The original blocks used vanilla SignBlockEntity, so keep the saved minecraft:sign type.
         bus.addListener(this::addSignBlocks);

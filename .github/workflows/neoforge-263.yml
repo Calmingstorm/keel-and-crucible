@@ -25,6 +25,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - name: Provide TOML support on Python 3.10 runners
+        shell: bash
+        run: |
+          if python3 -c 'import tomllib' 2>/dev/null; then exit 0; fi
+          dir=$(mktemp -d "$RUNNER_TEMP/kc-toml.XXXXXX")
+          wheel="$dir/tomli-2.2.1-py3-none-any.whl"
+          curl --fail --silent --show-error --retry 3 --proto '=https' \
+            -o "$wheel" 'https://files.pythonhosted.org/packages/6e/c2/61d3e0f47e2b74ef40a68b9e6ad5984f6241a942f7cd3bbfbdbd03861ea9/tomli-2.2.1-py3-none-any.whl'
+          printf '%s  %s\n' cb55c73c5f4408779d0cf3eef9f762b9c9f147a77de7b258bef0a5628adc85cc "$wheel" | sha256sum --check --strict
+          PYTHONPATH="$wheel" python3 -c 'import tomli; assert tomli.loads("x = 1")["x"] == 1'
+          printf 'PYTHONPATH=%s\n' "$wheel" >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: true
@@ -42,6 +53,11 @@ jobs:
             cp build/run/gameTest/gametest.xml "build/gametest-$id.xml"
             cp build/run/gameTest/logs/latest.log "build/gametest-$id.log"
           done
+      - name: Verify the assembly-line block-entity lifecycle
+        run: |
+          ./gradlew --no-daemon --max-workers=4 verifyGameTests -PgameTestId=kc263test:assembly_line
+          cp build/run/gameTest/gametest.xml build/gametest-assembly_line.xml
+          cp build/run/gameTest/logs/latest.log build/gametest-assembly_line.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

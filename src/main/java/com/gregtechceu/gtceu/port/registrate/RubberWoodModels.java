@@ -1,5 +1,6 @@
 package com.gregtechceu.gtceu.port.registrate;
 
+import com.gregtechceu.gtceu.port.assemblyline.AssemblyLineRegistration;
 import com.gregtechceu.gtceu.port.persistence.ItemPipeRegistration;
 import com.gregtechceu.gtceu.port.transfer.TransferTankBlock;
 import com.tterrag.registrate.Registrate;
@@ -8,6 +9,8 @@ import com.tterrag.registrate.builders.BlockBuilder;
 import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import net.minecraft.client.data.models.BlockModelGenerators;
+import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.level.block.Block;
@@ -16,6 +19,16 @@ import net.minecraft.world.level.block.WallSignBlock;
 
 final class RubberWoodModels {
     private RubberWoodModels() {}
+
+    static void configureAssemblyLine(Registrate registrate) {
+        registrate.addDataGenerator(ProviderType.BLOCKSTATE, generator -> {
+            var controller = AssemblyLineRegistration.CONTROLLER.get();
+            var model = ModelLocationUtils.getModelLocation(controller);
+            generator.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(controller,
+                    BlockModelGenerators.plainVariant(model)).with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
+            generator.registerSimpleItemModel(controller, model);
+        });
+    }
 
     // One provider validates all gtceu blocks. Emit static core-only definitions for the N04 save slice;
     // connection geometry, materials and painting are outside this port.

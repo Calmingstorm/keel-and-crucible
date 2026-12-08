@@ -8,8 +8,12 @@ import io
 import json
 from pathlib import Path
 import struct
-import tomllib
 import zipfile
+
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib  # Python 3.10 CI, provisioned by the workflow.
 
 
 GROUP = "com.keel.crucible"
