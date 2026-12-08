@@ -12,6 +12,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -52,6 +54,7 @@ public final class GTMachines {
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
         bus.addListener(GTMachines::registerMetadata);
+        bus.addListener(GTMachines::registerCapabilities);
         REGISTRATE.addLang("block", LV_ELECTROLYZER.id(), "Basic Electrolyzer §r");
         REGISTRATE.addRawLang("gtceu.subtitle.electrolyzer", "Electrolyzer sparking");
     }
@@ -59,5 +62,10 @@ public final class GTMachines {
     private static void registerMetadata(RegisterEvent event) {
         event.register(GTRegistries.Keys.MACHINE, LV_ELECTROLYZER.id(), () -> LV_ELECTROLYZER);
         event.register(Registries.SOUND_EVENT, GTCEu.id("electrolyzer"), () -> ELECTROLYZER_SOUND);
+    }
+
+    private static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.Item.BLOCK, LV_ELECTROLYZER_ENTITY.get(),
+                ElectrolyzerBlockEntity::recipeItems);
     }
 }

@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "structure": "minecraft:empty",
+  "max_ticks": 145,
+  "function": "kc263test:electrolyzer_execution_reload"
+}
