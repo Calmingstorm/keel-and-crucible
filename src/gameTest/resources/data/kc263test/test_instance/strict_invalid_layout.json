@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "kc263test:strict_invalid_layout",
+  "max_ticks": 20,
+  "structure": "minecraft:empty"
+}
