@@ -7,6 +7,7 @@
   "entrypoints": {
     "main": [
       "com.gregtechceu.gtceu.fabric.gametest.RegistrationFixtures",
+      "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrySnapshotEvidence"
     ],
     "fabric-gametest": [
@@ -15,6 +16,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.ConfigurationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.DamageTypeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.DataComponentGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.FluidContainerRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.PotionFluidGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RecipeRegistrationGameTest",

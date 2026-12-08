@@ -78,7 +78,7 @@
       ],
       "output": "java/com/gregtechceu/gtceu/common/data/GTRecipeSerializers.java",
       "owned": "owned/recipes/GTRecipeSerializers.java",
-      "owned_sha256": "38db51cb1e25704019e09042861588390c7208cbac90217240751a56f9336454",
+      "owned_sha256": "1eb8906ee1ad7a82124b0b91117b7aa7b277c5a2a3cb098d9a6b82a27e8b21f4",
       "scope": "Bound shaped crafting serializer slice in native relative order",
       "source_sha256": "152f25c4276fa4cf8bd2f5ce987bfd7b39b4026913c5e8b7ceed75569d39a241"
     },
@@ -128,6 +128,40 @@
       "owned_sha256": "5a712e796c592a6443cbcce645718edafcecd5237c3e58469db014df46dd8b9b",
       "scope": "Native shaped fluid serializer with exact crafting remainders from Fabric Transfer",
       "source_sha256": "89d2b64c66c0798424ec87ca746920377aa8171f1ba5107f3d89b78bf73551be"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/capability/IElectricItem.java": {
+      "id": "recipes.IElectricItem",
+      "kind": "override",
+      "loader_imports": [
+        "net.neoforged.neoforge.energy.IEnergyStorage",
+        "net.neoforged.neoforge.items.IItemHandler",
+        "net.neoforged.neoforge.items.wrapper.EmptyItemHandler"
+      ],
+      "output": "java/com/gregtechceu/gtceu/api/capability/IElectricItem.java",
+      "owned": "owned/recipes/IElectricItem.java",
+      "owned_sha256": "75555788aa39da8237bd19fe10bb5e69f957ef7a89611970f90ae07c374f12da",
+      "scope": "Actual GT electric item EU contract, without NeoForge energy and item adapters",
+      "source_sha256": "e0afe5a472ce4607be9dc06de02a4cc322803972a3a6463036a2b5c5b3525491"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/item/capability/ElectricItem.java": {
+      "id": "recipes.ElectricItem",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/item/capability/ElectricItem.java",
+      "owned": "owned/recipes/ElectricItem.java",
+      "owned_sha256": "3a9bc40d9a23ec941fcbadb5ddddd2cf763fe55b2457a10caf7e7df3862a0ea0",
+      "scope": "Fabric item lookup with per-item GT electrical stats and energy component state",
+      "source_sha256": "106894828dd6d9ef47f7f49cb9e2e2f5c5b60c216846e4c2c56736c112a5a4a0"
+    },
+    "src/main/java/com/gregtechceu/gtceu/api/recipe/ShapedEnergyTransferRecipe.java": {
+      "id": "recipes.ShapedEnergyTransferRecipe",
+      "kind": "override",
+      "loader_imports": [],
+      "output": "java/com/gregtechceu/gtceu/api/recipe/ShapedEnergyTransferRecipe.java",
+      "owned": "owned/recipes/ShapedEnergyTransferRecipe.java",
+      "owned_sha256": "04c3ff01737fc4036524eb4dfc90437b2c0d8aa149528d4720bd66d0406f3048",
+      "scope": "Shaped crafting serialization and transfer of the first indexed GT electric donor",
+      "source_sha256": "1d282d45ae2db715a61969268494fbe9fd8786ac055775be2f38fce6a694bc57"
     }
   },
   "native_commit": "d57b438ce119d802f69c3af4895a7d3d0fb80885"

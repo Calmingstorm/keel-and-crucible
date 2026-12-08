@@ -15,6 +15,8 @@ EXPECTED = {
     'damagetypegametest.nativedefinitions',
     'damagetypegametest.vanillatagmembership',
     'datacomponentgametest.productioncomponents',
+    'energytransferrecipegametest.electricitemprovider',
+    'energytransferrecipegametest.shapedenergytransferdispatch',
     'fluidcontainerrecipegametest.exacttransferamounts',
     'fluidcontainerrecipegametest.shapedfluidcontainerdispatch',
     'potionfluidgametest.holdersandstates',
