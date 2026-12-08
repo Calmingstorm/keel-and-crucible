@@ -2,6 +2,11 @@ name: Build
 
 on:
   pull_request:
+    # A pull request that changes only the Fabric tree leaves this NeoForge build unchanged, and fabric.yml builds it.
+    # Any change outside these paths still runs this build.
+    paths-ignore:
+      - 'fabric/**'
+      - '.github/workflows/fabric.yml'
   push:
     branches: [main]
   workflow_dispatch:
@@ -15,6 +20,9 @@ concurrency:
 
 jobs:
   build:
+    # Pull requests from forks never run on this persistent self-hosted runner; pushes, manual runs and pull requests
+    # from this repository's own branches do. The runner also refuses fork pull requests itself, whatever this file says.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, server-2]
     steps:
       - uses: actions/checkout@v4
