@@ -1,0 +1,8 @@
+{
+  "type": "gtceu:macerator",
+  "category": "gtceu:macerator_recycling",
+  "duration": 200,
+  "inputs": { "gtceu:item": [{ "content": { "count": 1, "ingredient": { "item": "minecraft:bone" } } }] },
+  "outputs": { "gtceu:item": [{ "content": { "count": 5, "ingredient": { "item": "minecraft:bone_meal" } } }] },
+  "tickInputs": { "gtceu:eu": [{ "content": 2 }] }
+}

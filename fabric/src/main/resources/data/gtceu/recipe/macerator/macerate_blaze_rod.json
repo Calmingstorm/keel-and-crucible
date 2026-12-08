@@ -1,0 +1,8 @@
+{
+  "type": "gtceu:macerator",
+  "category": "gtceu:macerator_recycling",
+  "duration": 88,
+  "inputs": { "gtceu:item": [{ "content": { "count": 1, "ingredient": { "item": "minecraft:blaze_rod" } } }] },
+  "outputs": { "gtceu:item": [{ "content": { "count": 4, "ingredient": { "item": "minecraft:blaze_powder" } } }] },
+  "tickInputs": { "gtceu:eu": [{ "content": 2 }] }
+}

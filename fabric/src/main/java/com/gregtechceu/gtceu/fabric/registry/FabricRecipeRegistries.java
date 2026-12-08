@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.recipe.category.GTRecipeCategory;
 import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.content.RecipeContentType;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
+import com.gregtechceu.gtceu.api.recipe.ingredient.SizedFluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.ingredient.SizedItemIngredient;
 import com.gregtechceu.gtceu.fabric.GTFabric;
 
@@ -46,6 +47,8 @@ public final class FabricRecipeRegistries {
 
     public static final FabricRegistrations.Entry<RecipeCapability<?>, RecipeCapability<SizedItemIngredient>> ITEM =
             deferCapability("item", 0xFFD96106, true, 0, RecipeContentType.ITEM);
+    public static final FabricRegistrations.Entry<RecipeCapability<?>, RecipeCapability<SizedFluidIngredient>> FLUID =
+            deferCapability("fluid", 0xFF3C70EE, true, 1, RecipeContentType.FLUID);
     public static final FabricRegistrations.Entry<RecipeCapability<?>, RecipeCapability<EnergyStack>> EU =
             deferCapability("eu", 0xFFFFFF00, false, 2, RecipeContentType.EU);
 

@@ -29,6 +29,10 @@ public final class GTRecipeCategory {
         return new GTRecipeCategory(recipeType.id, recipeType, true, true);
     }
 
+    public static GTRecipeCategory create(ResourceLocation id, GTRecipeType recipeType) {
+        return new GTRecipeCategory(id, recipeType, false, true);
+    }
+
     public ResourceLocation getId() {
         return id;
     }
