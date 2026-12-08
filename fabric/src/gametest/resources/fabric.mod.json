@@ -20,6 +20,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeNetGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.MachineInteractionGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrySnapshotEvidence",
+      "com.gregtechceu.gtceu.fabric.gametest.FabricRecipeSnapshot",
       "com.gregtechceu.gtceu.fabric.gametest.LookupFixtures",
       "com.gregtechceu.gtceu.fabric.gametest.fluid.FluidTestFixtures",
       "com.gregtechceu.gtceu.fabric.gametest.F15MenuFixtures"
