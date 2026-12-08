@@ -1,7 +1,6 @@
 package com.gregtechceu.gtceu.fabric.gametest;
 
 import com.gregtechceu.gtceu.common.data.GTDamageTypes;
-import com.gregtechceu.gtceu.common.item.armor.GTArmorMaterials;
 import com.gregtechceu.gtceu.fabric.item.ArmorSlotItem;
 import com.gregtechceu.gtceu.fabric.item.ConsumptionHazardItem;
 
@@ -24,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -182,7 +182,7 @@ public final class ArmorSlotGameTest implements ModInitializer, FabricGameTest {
     private static final class Probe extends ArmorItem implements ArmorSlotItem {
 
         private Probe() {
-            super(GTArmorMaterials.JETPACK.holder(), Type.CHESTPLATE, new Properties().durability(100));
+            super(ArmorMaterials.LEATHER, Type.CHESTPLATE, new Properties().durability(100));
         }
 
         @Override
