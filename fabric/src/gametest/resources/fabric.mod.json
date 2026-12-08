@@ -6,7 +6,9 @@
   "environment": "server",
   "entrypoints": {
     "main": [
+      "com.gregtechceu.gtceu.fabric.gametest.EnergyRoutingGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrationFixtures",
+      "com.gregtechceu.gtceu.fabric.gametest.EnergyBoundaryGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeBlockGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeNetGameTest",
@@ -15,11 +17,13 @@
       "com.gregtechceu.gtceu.fabric.gametest.fluid.FluidTestFixtures"
     ],
     "fabric-gametest": [
+      "com.gregtechceu.gtceu.fabric.gametest.EnergyRoutingGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.BootstrapGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.CasingRegistrationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.ConfigurationGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.DamageTypeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.DataComponentGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.EnergyBoundaryGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyTransferRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.FluidContainerRecipeGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.LaserPipeBlockGameTest",
