@@ -40,6 +40,7 @@ public final class PortGameTests {
         MaterialFoundationGameTest.register(bus, addon);
         MaterialCatalogGameTest.register(bus);
         MaterialFormsGameTest.register(bus);
+        MaterialStorageGameTest.register(bus);
         RegistrateGameTests.register(bus);
         RecipeReloadGameTests.register(bus);
         PersistenceGameTests.register(bus);
