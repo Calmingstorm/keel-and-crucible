@@ -14,6 +14,7 @@ EXPECTED = {
     'configurationgametest.configurationdefaultsandreload',
     'damagetypegametest.nativedefinitions',
     'damagetypegametest.vanillatagmembership',
+    'datacomponentgametest.productioncomponents',
     'reciperegistrationgametest.componentingredientdispatch',
     'reciperegistrationgametest.rangedingredientdispatch',
     'reciperegistrationgametest.strictshapeddispatch',

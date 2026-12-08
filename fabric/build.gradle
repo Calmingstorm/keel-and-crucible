@@ -146,6 +146,14 @@ def projectDamageTypes = tasks.register('projectDamageTypes', Exec) {
 sourceSets.main.java.srcDir(projectDamageTypes.map { projectedDamageTypes.get().dir('java') })
 sourceSets.main.resources.srcDir(projectDamageTypes.map { projectedDamageTypes.get().dir('resources') })
 
+def projectedComponents = layout.buildDirectory.dir('projection-components')
+def projectComponents = tasks.register('projectComponents', Exec) {
+    outputs.dir projectedComponents
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project_components.py', '--out', projectedComponents.get().asFile
+}
+sourceSets.main.java.srcDir(projectComponents.map { projectedComponents.get().dir('java') })
+
 def projectedTags = layout.buildDirectory.dir('generated/f08-tags')
 def projectTags = tasks.register('projectTags', Exec) {
     outputs.dir projectedTags
