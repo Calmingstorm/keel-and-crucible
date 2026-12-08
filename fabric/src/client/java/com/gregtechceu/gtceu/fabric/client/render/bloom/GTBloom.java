@@ -21,6 +21,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -122,11 +123,13 @@ public final class GTBloom {
             try {
                 mask.setClearColor(0, 0, 0, 0);
                 mask.clear(Minecraft.ON_OSX);
-                mask.copyDepthFrom(target);
                 mask.bindWrite(true);
+                // MainTarget and TextureTarget may allocate different sized depth formats.
+                // Borrow scene depth read-only rather than issuing an illegal depth blit.
+                attachDepth(target.getDepthTextureId());
                 RenderSystem.enableDepthTest();
                 RenderSystem.depthFunc(GL11.GL_LEQUAL);
-                RenderSystem.depthMask(true);
+                RenderSystem.depthMask(false);
                 RenderSystem.enableCull();
                 RenderSystem.disableBlend();
                 RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
@@ -134,7 +137,12 @@ public final class GTBloom {
                 RenderSystem.setShader(() -> shader);
                 // WorldRenderEvents.LAST occurs after the Fabulous transparency combine. Both modes
                 // use the same completed world color/depth, before hand and HUD rendering.
-                BufferUploader.drawWithShader(buffer[0].buildOrThrow());
+                try {
+                    BufferUploader.drawWithShader(buffer[0].buildOrThrow());
+                } finally {
+                    attachDepth(mask.getDepthTextureId());
+                    RenderSystem.depthMask(true);
+                }
 
                 chain.setUniform("DepthNear", 0.05f);
                 chain.setUniform("DepthFar", context.gameRenderer().getDepthFar());
@@ -159,6 +167,11 @@ public final class GTBloom {
                 RenderSystem.defaultBlendFunc();
             }
         }
+    }
+
+    private static void attachDepth(int texture) {
+        GlStateManager._glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_DEPTH_ATTACHMENT,
+                GL11.GL_TEXTURE_2D, texture, 0);
     }
 
     private static BooleanSupplier shaderPackCheck() {
