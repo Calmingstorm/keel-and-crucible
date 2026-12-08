@@ -203,7 +203,7 @@ def phases_for(name, spec, resolve_sprite):
     return phases
 
 
-def native_fluid_aliases(text, admitted):
+def native_fluid_aliases(text, admitted, excluded):
     result = []
     for field, source in re.findall(r'^        handleNonMaterialFluids\(GTMaterials\.(\w+)\.value\(\), (.*?)\);$', text, re.M):
         native_source = {'Fluids.WATER': 'minecraft:water', 'Fluids.LAVA': 'minecraft:lava',
@@ -212,6 +212,14 @@ def native_fluid_aliases(text, admitted):
             raise Reject(f'Unknown native fluid alias API: {source}')
         if field in admitted:
             name, _, spec = admitted[field]
+            if source == 'NeoForgeMod.MILK':
+                if any(field == component for _, _, other in admitted.values()
+                       for component, _ in other['components']):
+                    raise Reject('An admitted declaration depends on unsupported native milk fluid')
+                del admitted[field]
+                excluded['gtceu:' + name] = {'family': 'UnknownCompositionMaterials', 'field': field,
+                                             'reason': 'native NeoForge milk fluid binding unavailable on Fabric'}
+                continue
             if spec['primary'] != 'liquid' or len(spec['phases']) != 1:
                 raise Reject(f'Unexpected native fluid alias phases: {field}')
             result.append({'material': 'gtceu:' + name, 'id': native_source, 'field': field})
@@ -346,7 +354,7 @@ def derive(repo):
     element_names = set(re.findall(r'\b(\w+) = REGISTRATE\.element\(', source('common/data/GTElements.java')))
     admitted, excluded = select_materials(((family, source(f'common/data/materials/{family}.java'))
                                           for family in families), native_flags, icon_names, element_names)
-    aliases = native_fluid_aliases(source('common/data/GTFluids.java'), admitted)
+    aliases = native_fluid_aliases(source('common/data/GTFluids.java'), admitted, excluded)
     alias_fields = {a['field'] for a in aliases}
     material_ids = [name for name, _, _ in admitted.values()]
     fluid_specs, fluid_materials, declarations = [], [], []
