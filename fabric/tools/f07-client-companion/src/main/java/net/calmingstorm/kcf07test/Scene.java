@@ -54,6 +54,9 @@ public final class Scene implements ModInitializer {
     private static final Block MUFFLER = plain("muffler");
     private static final Block EBF = register("ebf", new SnapshotBlock(BlockBehaviour.Properties.of()));
     private static final Block TANK = register("tank", new Block(BlockBehaviour.Properties.of().noOcclusion()));
+    private static final Block BLOOM_LAMP = plain("k11_lamp");
+    private static final Block BLOOM_LAMP_ON = plain("k11_lamp_on");
+    private static final Block BLOOM_LAMP_OFF = plain("k11_lamp_off");
     static final Block PIPE = register("pipe", new SnapshotBlock(BlockBehaviour.Properties.of().noOcclusion()));
     private static final BlockEntityType<SnapshotEntity> ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             id("scene_snapshot"), BlockEntityType.Builder.of(SnapshotEntity::new, EBF, PIPE).build(null));
@@ -68,6 +71,8 @@ public final class Scene implements ModInitializer {
     private static Item registerItem(String name, Item item) { return Registry.register(BuiltInRegistries.ITEM, id(name), item); }
 
     @Override public void onInitialize() {
+        BerFixture.install();
+        K11ItemFixture.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(
                 Commands.literal("f07scene").requires(s -> s.hasPermission(2))
                         .then(Commands.literal("setup").executes(c -> setup(c.getSource())))

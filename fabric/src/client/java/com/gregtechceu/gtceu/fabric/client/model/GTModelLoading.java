@@ -1,5 +1,8 @@
 package com.gregtechceu.gtceu.fabric.client.model;
 
+import com.gregtechceu.gtceu.fabric.client.render.bloom.BloomGeometry;
+import com.gregtechceu.gtceu.fabric.client.render.item.FluidCellModels;
+
 import com.gregtechceu.gtceu.fabric.GTFabric;
 
 import com.google.gson.JsonObject;
@@ -65,7 +68,7 @@ public final class GTModelLoading {
 
     public static void register() {
         PreparableModelLoadingPlugin.register((resources, executor) -> CompletableFuture.supplyAsync(
-                () -> new Reload(resources, CTMModels.prepare(resources)), executor), (reload, plugin) -> {
+                () -> new Reload(resources, CTMModels.prepare(resources), BloomGeometry.prepare(resources)), executor), (reload, plugin) -> {
                     plugin.addModels(COVER_MODELS.stream().sorted().toList());
                     GENERATED_BLOCKS.entrySet().stream().sorted(Map.Entry.comparingByKey(Comparator.naturalOrder()))
                             .filter(entry -> reload.resources.getResource(BLOCKSTATES.idToFile(entry.getKey())).isEmpty())
@@ -79,8 +82,27 @@ public final class GTModelLoading {
                                 });
                             });
                     plugin.resolveModel().register(context -> reload.resolve(context.id(), context::getOrLoadModel));
-                    plugin.modifyModelAfterBake().register(ModelModifier.WRAP_LAST_PHASE, (model, context) ->
-                            context.topLevelId() == null ? model : reload.ctm.wrap(model, context.textureGetter()));
+                    plugin.modifyModelAfterBake().register(ModelModifier.WRAP_LAST_PHASE, (model, context) -> {
+                        var resourceId = context.resourceId();
+                        if (model != null && !model.isCustomRenderer() && resourceId != null &&
+                                resourceId.getPath().startsWith("block/") && resourceId.getNamespace().equals("gtceu") &&
+                                context.sourceModel() instanceof net.minecraft.client.renderer.block.model.BlockModel block &&
+                                !block.getElements().isEmpty()) {
+                            var renderer = net.fabricmc.fabric.api.renderer.v1.RendererAccess.INSTANCE.getRenderer();
+                            var geometry = MachineModelGeometry.read(reload.rawModel(resourceId), reload::rawModel);
+                            if (renderer != null && geometry.needsFabricPass()) {
+                                return new LayeredBlockModel(model, geometry.bake(block, context.settings(), context.textureGetter(), renderer));
+                            }
+                        }
+                        var top = context.topLevelId();
+                        if (top == null) return model;
+                        var connected = reload.ctm.wrap(model, context.textureGetter());
+                        // Do not opt unrelated vanilla blocks into FRAPI solely for bloom.
+                        return !top.variant().equals("inventory") && !top.id().getNamespace().equals("minecraft") &&
+                                (top.id().getNamespace().equals("gtceu") ||
+                                connected != model || (model != null && !model.isVanillaAdapter())) ?
+                                        reload.bloom.wrap(connected) : connected;
+                    });
                 });
     }
 
@@ -90,11 +112,13 @@ public final class GTModelLoading {
 
         private final ResourceManager resources;
         private final CTMModels ctm;
+        private final BloomGeometry bloom;
         private final ConcurrentHashMap<ResourceLocation, Optional<JsonObject>> json = new ConcurrentHashMap<>();
 
-        private Reload(ResourceManager resources, CTMModels ctm) {
+        private Reload(ResourceManager resources, CTMModels ctm, BloomGeometry bloom) {
             this.resources = resources;
             this.ctm = ctm;
+            this.bloom = bloom;
         }
 
         @Nullable
@@ -126,6 +150,7 @@ public final class GTModelLoading {
                     case MACHINE -> MachineModels.read(model, this::rawModel);
                     case PIPE -> PipeModels.read(model, this::rawModel);
                     case FACADE -> PipeModels.readFacade(model);
+                    case "neoforge:fluid_container" -> FluidCellModels.read(model);
                     case "" -> {
                         UnbakedModel alias = pureAlias(id, model, dependency);
                         // Vanilla cannot load defaults that exist only in the generated-model registry.

@@ -9,7 +9,10 @@
     "fabric-gametest": [
       "com.gregtechceu.gtceu.fabric.gametest.BootstrapGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.ConfigurationGameTest",
-      "com.gregtechceu.gtceu.fabric.gametest.RegistrationGameTest"
+      "com.gregtechceu.gtceu.fabric.gametest.RegistrationGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.FluidAreaRotorProjectionGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.MonitorFusionProjectionGameTest",
+      "com.gregtechceu.gtceu.fabric.gametest.TankBoilerProjectionGameTest"
     ]
   },
   "depends": {

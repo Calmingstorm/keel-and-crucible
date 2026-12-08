@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.block.property.GTBlockStateProperties;
 import com.gregtechceu.gtceu.fabric.GTFabric;
 import com.gregtechceu.gtceu.fabric.render.BlockRenderSnapshot;
 import com.gregtechceu.gtceu.fabric.render.RenderSnapshotBlockEntity;
+import com.gregtechceu.gtceu.fabric.render.ber.MachineDetailSnapshot;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -16,13 +17,41 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 public final class BootstrapGameTest implements FabricGameTest {
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void machineDetailSnapshotIsolation(GameTestHelper helper) {
+        var stored = new ItemStack(Items.DIAMOND, 2);
+        var locked = new ItemStack(Items.IRON_INGOT);
+        var chest = new MachineDetailSnapshot.QuantumChest(Direction.NORTH, Direction.UP, stored, 10_000L, locked,
+                false);
+        stored.setCount(0);
+        locked.setCount(0);
+        chest.stored().setCount(0);
+        chest.locked().setCount(0);
+        chest.displayStack().setCount(0);
+        helper.assertTrue(chest.displayStack().is(Items.DIAMOND) && chest.displayStack().getCount() == 2 &&
+                chest.locked().is(Items.IRON_INGOT) && chest.storedAmount() == 10_000L,
+                "Quantum chest render publication aliases gameplay or renderer stacks");
+        var empty = new MachineDetailSnapshot.QuantumChest(Direction.DOWN, Direction.NORTH, ItemStack.EMPTY, 0,
+                new ItemStack(Items.GOLD_INGOT), false);
+        helper.assertTrue(empty.displayStack().is(Items.GOLD_INGOT), "Empty chest did not fall back to locked item");
+
+        var offsets = new ArrayList<>(List.of(new Vec3(1, 2, 3)));
+        var plant = new MachineDetailSnapshot.GrowingPlant(Direction.WEST, true, 0.5, Blocks.WHEAT, null, offsets);
+        offsets.clear();
+        helper.assertTrue(plant.offsets().equals(List.of(new Vec3(1, 2, 3))),
+                "Plant render publication aliases gameplay offsets");
+        helper.succeed();
+    }
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void commonInit(GameTestHelper helper) {

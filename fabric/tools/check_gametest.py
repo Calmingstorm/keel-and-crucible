@@ -7,12 +7,19 @@ from xml.etree import ElementTree as ET
 
 EXPECTED = {
     'bootstrapgametest.commoninit',
+    'bootstrapgametest.machinedetailsnapshotisolation',
     'bootstrapgametest.rendersnapshotisolation',
     'bootstrapgametest.requiredresourceinjection',
     'bootstrapgametest.widenedcraftinginput',
     'configurationgametest.configurationdefaultsandreload',
+    'fluidarearotorprojectiongametest.fluidareaprojection',
+    'fluidarearotorprojectiongametest.rotorholderprojection',
+    'monitorfusionprojectiongametest.fusionprojection',
+    'monitorfusionprojectiongametest.monitorprojection',
     'registrationgametest.keyedvanillaentries',
     'registrationgametest.rejectsinvalidplan',
+    'tankboilerprojectiongametest.boilerrelativefireboxlayer',
+    'tankboilerprojectiongametest.tankwindowandlongamounts',
 }
 
 
