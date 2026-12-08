@@ -22,9 +22,13 @@ class MaterialProjectionTest(unittest.TestCase):
         self.assertEqual(len(set(ledger['member_tags'])), 57)
         self.assertEqual(ledger['items'][::19], ['gtceu:small_barium_dust', 'gtceu:tiny_barium_dust', 'gtceu:barium_dust'])
         for item in ledger['items']:
-            parent = json.loads(self.result['resources/assets/gtceu/models/item/' + item.split(':')[1] + '.json'])['parent']
-            model = json.loads(self.result['resources/assets/gtceu/models/' + parent.split(':')[1] + '.json'])
-            for texture in model['textures'].values():
+            self.assertNotIn('resources/assets/gtceu/models/item/' + item.split(':')[1] + '.json', self.result)
+        parents = {path: raw for path, raw in self.result.items()
+                   if path.startswith('resources/assets/gtceu/models/item/material_sets/')}
+        self.assertTrue(parents)
+        for raw in parents.values():
+            model = json.loads(raw)
+            for texture in model.get('textures', {}).values():
                 self.assertIn('resources/assets/gtceu/textures/' + texture.split(':')[1] + '.png', self.result)
 
     def test_native_fluid_declarations_and_assets(self):

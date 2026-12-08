@@ -25,6 +25,8 @@ public final class GTFabricClient implements ClientModInitializer {
         for (var entry : GTMaterialItems.entries()) {
             var item = entry.get();
             ColorProviderRegistry.ITEM.register((stack, layer) -> item.material.getLayerARGB(layer), item);
+            GTModelLoading.addGeneratedMaterialItem(entry.key().location(), item.material.getMaterialIconSet(),
+                    item.tagPrefix.materialIconType());
         }
         PotionFluidRendering.register();
         MaterialFluidRendering.register();

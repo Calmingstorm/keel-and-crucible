@@ -141,7 +141,7 @@ def derive(repo):
                  'common/data/models/GTModels.java', 'data/tags/BlockTagLoader.java', 'utils/GTUtil.java'):
         source(name)
 
-    material_ids, fluid_specs, declarations, icon_sets, previous = [], {}, [], {}, set()
+    material_ids, fluid_specs, declarations, previous = [], {}, [], set()
     interval = fluid_interval(source(f'common/data/materials/{FLUID_FAMILY}.java'))
     modifications = registrations[registrations.index('void modifyMaterials'):
                                   registrations.index('public static MaterialRegistryEntry Aluminium;')]
@@ -178,8 +178,6 @@ def derive(repo):
                     raise Reject(f'{name} has unbound or unsupported composition')
             if name not in selected_fluids and 'flags' in methods and not re.search(r'\.flags\(DISABLE_DECOMPOSITION\)', body):
                 raise Reject(f'{name} has unsupported flags')
-            icon = re.search(r'\.iconSet\((\w+)\)', body)
-            icon_sets[name] = icon[1].lower() if icon else 'dull'
             seen.add(name)
             previous.add(field)
             material_ids.append(name)
@@ -283,24 +281,37 @@ public final class GTTagPrefixes {
         for key in ('gtceu.fluid.generic', 'item.gtceu.bucket', 'gtceu.fluid.type_acid.tooltip'):
             if key not in lang:
                 raise Reject(f'Missing native fluid translation: {key}')
+    native_item_models = set(git(repo, 'ls-tree', '-r', '--name-only', '-z', PIN, '--',
+                                 RESOURCES + ASSETS + 'models/item/material_sets').decode().split('\0'))
+    native_textures_items = set(git(repo, 'ls-tree', '-r', '--name-only', '-z', PIN, '--',
+                                    RESOURCES + ASSETS + 'textures/item/material_sets').decode().split('\0'))
     for pattern, model, tag_pattern in prefix_specs.values():
         for name in material_ids:
             if name in fluid_specs:
                 continue
             item = pattern % name
-            parent = f'item/material_sets/{icon_sets[name]}/{model}'
-            parent_path = ASSETS + f'models/{parent}.json'
-            if 'resources/' + parent_path not in outputs:
-                parent_json = json_unique(copy_resource(parent_path).decode())
-                if parent_json.get('parent') not in ('item/generated', 'minecraft:item/generated'):
-                    raise Reject(f'Unsupported native dust model parent: {parent_json}')
-                for texture in parent_json['textures'].values():
-                    if not re.fullmatch(r'gtceu:item/material_sets/[a-z0-9_/]+', texture):
-                        raise Reject(f'Unsupported dust texture: {texture}')
-                    copy_resource(ASSETS + 'textures/' + texture.removeprefix('gtceu:') + '.png')
-            resource(ASSETS + f'models/item/{item}.json', json.dumps({'parent': 'gtceu:' + parent}) + '\n')
             items.append('gtceu:' + item)
             member_tags.append('c:' + tag_pattern % name)
+        # A resource pack may override any icon set. Keep the native fallback graph
+        # and its assets independent of which individual items are currently generated.
+        candidates = sorted(path.removeprefix(RESOURCES) for path in native_item_models
+                            if path.endswith(f'/{model}.json'))
+        if ASSETS + f'models/item/material_sets/dull/{model}.json' not in candidates:
+            raise Reject(f'Missing native root icon model for {model}')
+        for parent_path in candidates:
+            parent_json = json_unique(copy_resource(parent_path).decode())
+            parent = parent_json.get('parent')
+            if (parent not in ('item/generated', 'minecraft:item/generated')
+                    and (not isinstance(parent, str) or not parent.startswith('gtceu:item/material_sets/')
+                         or ASSETS + 'models/' + parent.removeprefix('gtceu:') + '.json' not in candidates)):
+                raise Reject(f'Unsupported native material model parent: {parent_json}')
+            for texture in parent_json.get('textures', {}).values():
+                if not re.fullmatch(r'gtceu:item/material_sets/[a-z0-9_/]+', texture):
+                    raise Reject(f'Unsupported material texture: {texture}')
+                texture_path = ASSETS + 'textures/' + texture.removeprefix('gtceu:') + '.png'
+                copy_resource(texture_path)
+                if RESOURCES + texture_path + '.mcmeta' in native_textures_items:
+                    copy_resource(texture_path + '.mcmeta')
     # project_casings already packages the guarded complete native en_us locale.
 
     skin = 'data/gtceu/tags/gtceu/tag_prefix/skin_contact_trigger.json'
