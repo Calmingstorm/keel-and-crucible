@@ -19,6 +19,8 @@ EXPECTED = {
     'energytransferrecipegametest.shapedenergytransferdispatch',
     'fluidcontainerrecipegametest.exacttransferamounts',
     'fluidcontainerrecipegametest.shapedfluidcontainerdispatch',
+    'laserpipenetgametest.nativeworldsaveandtopology',
+    'laserpipenetgametest.sidedtransferandrouteinvalidation',
     'materialfluidgametest.materialfluidbindings',
     'materialfluidgametest.buckettransfer',
     'materialfluidgametest.worldflowandpickup',

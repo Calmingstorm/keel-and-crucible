@@ -163,6 +163,15 @@ def projectWorldgen = tasks.register('projectWorldgen', Exec) {
 }
 sourceSets.main.java.srcDir(projectWorldgen.map { projectedWorldgen.get().dir('java') })
 
+def projectedPipeNet = layout.buildDirectory.dir('projection-pipe-net')
+def projectPipeNet = tasks.register('projectPipeNet', Exec) {
+    outputs.dir projectedPipeNet
+    outputs.upToDateWhen { false }
+    commandLine 'python3', 'tools/project.py', '--repo', '..', '--profile', 'profiles/f08-pipe-net.json',
+            '--out', projectedPipeNet.get().asFile
+}
+sourceSets.main.java.srcDir(projectPipeNet.map { projectedPipeNet.get().dir('java') })
+
 def projectedMaterials = layout.buildDirectory.dir('projection-materials')
 def projectMaterials = tasks.register('projectMaterials', Exec) {
     outputs.dir projectedMaterials
