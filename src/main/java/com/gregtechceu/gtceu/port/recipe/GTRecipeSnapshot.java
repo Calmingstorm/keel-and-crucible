@@ -21,20 +21,40 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 /** Immutable, per-server generation built from the committed manager, never from raw pack files. */
-public record GTRecipeSnapshot(long generation, Map<Identifier, RecipeHolder<?>> byId) {
+public final class GTRecipeSnapshot {
 
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<MinecraftServer, GTRecipeSnapshot> ACTIVE = new IdentityHashMap<>();
 
-    public GTRecipeSnapshot {
-        byId = Map.copyOf(byId);
+    private final long generation;
+    private final Map<Identifier, RecipeHolder<?>> byId;
+    private final GTRecipeLookup lookup;
+
+    private GTRecipeSnapshot(long generation, Map<Identifier, RecipeHolder<?>> registered) {
+        this.generation = generation;
+        this.byId = Collections.unmodifiableMap(new LinkedHashMap<>(registered));
+        this.lookup = new GTRecipeLookup(byId.values());
+    }
+
+    public long generation() {
+        return generation;
+    }
+
+    /** Final manager holders in native registration order. */
+    public Map<Identifier, RecipeHolder<?>> byId() {
+        return byId;
+    }
+
+    public GTRecipeLookup lookup() {
+        return lookup;
     }
 
     public static void register(IEventBus bus) {
@@ -58,7 +78,9 @@ public record GTRecipeSnapshot(long generation, Map<Identifier, RecipeHolder<?>>
     }
 
     private static void publish(MinecraftServer server) {
-        var recipes = new HashMap<Identifier, RecipeHolder<?>>();
+        // The native manager enumerates by recipe registry registration ID. Do not hash-sort
+        // that sequence, or substitute recipe-book order / NeoForge's vanilla match priorities.
+        var recipes = new LinkedHashMap<Identifier, RecipeHolder<?>>();
         for (var holder : server.getRecipeManager().getRecipes()) {
             var id = holder.id().identifier();
             if (recipes.putIfAbsent(id, holder) != null) throw new IllegalStateException("Duplicate recipe " + id);
