@@ -56,6 +56,7 @@ EXPECTED = {
     'materialfluidgametest.expandedfluidcatalog',
     'materialfluidgametest.buckettransfer',
     'materialfluidgametest.worldflowandpickup',
+    'f13bucketgametest.bucketusesthehitcontainer',
     'materialregistrationgametest.itemsandtags',
     'materialregistrationgametest.itemtagpackorder',
     'materialregistrationgametest.materialdeclarations',

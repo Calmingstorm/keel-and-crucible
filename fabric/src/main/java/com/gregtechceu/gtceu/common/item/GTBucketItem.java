@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlockContainer;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import org.jetbrains.annotations.Nullable;
@@ -38,14 +39,26 @@ public final class GTBucketItem extends BucketItem {
         source.getAttributes().forEach(attribute -> attribute.appendFluidTooltips(lines::add));
     }
 
+    public boolean canEmptyInto(@Nullable Player player, Level level, BlockPos pos, BlockState state) {
+        return source.hasBlock() && state.getBlock() instanceof LiquidBlockContainer container
+                && container.canPlaceLiquid(player, level, pos, state, source);
+    }
+
     @Override
     public boolean emptyContents(@Nullable Player player, Level level, BlockPos pos, @Nullable BlockHitResult hit) {
         if (!source.hasBlock()) return false;
-        if (source.getState() == FluidState.LIQUID) return super.emptyContents(player, level, pos, hit);
         var state = level.getBlockState(pos);
-        boolean canEmpty = state.isAir() || state.canBeReplaced(source)
-                || state.getBlock() instanceof LiquidBlockContainer container
-                && container.canPlaceLiquid(player, level, pos, state, source);
+        boolean accepts = canEmptyInto(player, level, pos, state);
+        if (source.getState() == FluidState.LIQUID) {
+            if (!accepts) return super.emptyContents(player, level, pos, hit);
+            var container = (LiquidBlockContainer) state.getBlock();
+            // Vanilla's placement branch is hard-wired to water. Preserve the accepting block
+            // and honor an actual placement refusal instead of consuming the held bucket.
+            if (!container.placeLiquid(level, pos, state, source.getSource(false))) return false;
+            playEmptySound(player, level, pos);
+            return true;
+        }
+        boolean canEmpty = state.isAir() || state.canBeReplaced(source) || accepts;
         if (!canEmpty) {
             return hit != null && emptyContents(player, level, hit.getBlockPos().relative(hit.getDirection()), null);
         }

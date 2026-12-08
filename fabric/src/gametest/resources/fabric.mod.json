@@ -6,6 +6,7 @@
   "environment": "server",
   "entrypoints": {
     "main": [
+      "com.gregtechceu.gtceu.fabric.gametest.F13BucketGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyRoutingGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.RegistrationFixtures",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyBoundaryGameTest",
@@ -19,6 +20,7 @@
       "com.gregtechceu.gtceu.fabric.gametest.F15MenuFixtures"
     ],
     "fabric-gametest": [
+      "com.gregtechceu.gtceu.fabric.gametest.F13BucketGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.EnergyRoutingGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.BootstrapGameTest",
       "com.gregtechceu.gtceu.fabric.gametest.BlockDropGameTest",
