@@ -4,19 +4,23 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.capability.recipe.FluidRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.chance.logic.ChanceLogic;
 import com.gregtechceu.gtceu.api.recipe.ingredient.EnergyStack;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
+import com.gregtechceu.gtceu.port.recipe.GTRecipeSnapshot;
 import com.gregtechceu.gtceu.port.recipe.GTRecipeViewerSnapshot;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
@@ -46,7 +50,10 @@ import java.util.function.Consumer;
 final class RecipeViewerGameTests {
 
     private static final String PACK = "n16-viewer";
-    private static final Set<RecipeType<?>> SCOPE = Set.of(GTRecipeTypes.COMPRESSOR_RECIPES, GTRecipeTypes.EXTRACTOR_RECIPES);
+    private static final ResourceKey<Recipe<?>> ELECTROLYSIS = ResourceKey.create(Registries.RECIPE,
+            GTCEu.id("electrolyzer/bone_meal_electrolysis"));
+    private static final Set<RecipeType<?>> SCOPE = Set.of(GTRecipeTypes.COMPRESSOR_RECIPES,
+            GTRecipeTypes.ELECTROLYZER_RECIPES, GTRecipeTypes.EXTRACTOR_RECIPES);
 
     private RecipeViewerGameTests() {}
 
@@ -103,8 +110,11 @@ final class RecipeViewerGameTests {
             var changed = publications.get(1);
             var changedIds = changed.entries().stream().map(GTRecipeViewerSnapshot.Entry::id).toList();
             test.assertTrue(changedIds.equals(
-                    List.of(GTCEu.id("gtceu:compressor/sandstone"), GTCEu.id("kc263test:addon_compressor"))),
+                    List.of(GTCEu.id("gtceu:compressor/sandstone"), GTCEu.id("kc263test:addon_compressor"),
+                            ELECTROLYSIS.identifier())),
                     "Replacement must remove masked recipes and retain addon IDs of a scoped type: " + changedIds);
+            test.assertTrue(changed.entries().getFirst().equals(original.entries().getFirst()),
+                    "Extractor removal and addon sync must not alter the canonical Compressor row");
             assertCanonical(test, original);
 
             Files.writeString(addon, "{\"type\":\"kc263test:missing_serializer\"}");
@@ -146,7 +156,20 @@ final class RecipeViewerGameTests {
             var recipes = RecipeMap.createClient(decoded.recipes());
             test.assertTrue(recipes.byKey(sign) == null && GTRecipeViewerSnapshot.from(Set.of(), recipes).entries().isEmpty(),
                     "Vanilla crafting or an unrequested type leaked into the viewer slice");
-            return GTRecipeViewerSnapshot.from(decoded.recipeTypes(), recipes);
+            var nativeHolder = manager.byKey(ELECTROLYSIS).orElseThrow();
+            var published = GTRecipeSnapshot.current(server).orElseThrow();
+            test.assertTrue(published.byId().get(ELECTROLYSIS.identifier()) == nativeHolder
+                    && nativeHolder.value() instanceof GTRecipe recipe && ELECTROLYSIS.identifier().equals(recipe.getId())
+                    && recipe.getType() == GTRecipeTypes.ELECTROLYZER_RECIPES,
+                    "Sync must source the Electrolyzer recipe from the committed native generation");
+            var synced = GTRecipeViewerSnapshot.from(decoded.recipeTypes(), recipes);
+            var electrolyzer = synced.entries().stream().filter(entry -> entry.id().equals(ELECTROLYSIS.identifier()))
+                    .findFirst().orElseThrow();
+            var nativeView = GTRecipeViewerSnapshot.from(event.getRecipeTypesToSend(),
+                    RecipeMap.createClient(List.of(nativeHolder))).entries().getFirst();
+            test.assertTrue(electrolyzer.equals(nativeView), "Native Electrolyzer row changed across the reload payload codec");
+            assertElectrolysis(test, electrolyzer);
+            return synced;
         } finally {
             buffer.release();
         }
@@ -154,7 +177,8 @@ final class RecipeViewerGameTests {
 
     private static void assertCanonical(GameTestHelper test, GTRecipeViewerSnapshot snapshot) {
         var entries = snapshot.entries();
-        test.assertTrue(entries.size() == 2, "Expected exactly two viewer entries");
+        test.assertTrue(entries.size() == 3 && entries.get(1).id().equals(ELECTROLYSIS.identifier()),
+                "Expected Compressor, Electrolyzer and Extractor in type order");
         var compressor = entries.getFirst();
         var extractor = entries.getLast();
         var context = SlotDisplayContext.fromLevel(test.getLevel());
@@ -177,5 +201,26 @@ final class RecipeViewerGameTests {
                 && water.display().resolve(context, FluidStackContentsFactory.INSTANCE)
                         .anyMatch(stack -> stack.getFluid() == Fluids.WATER),
                 "Extractor viewer fields lost or incorrect");
+    }
+
+    private static void assertElectrolysis(GameTestHelper test, GTRecipeViewerSnapshot.Entry entry) {
+        test.assertTrue(entry.id().equals(ELECTROLYSIS.identifier()) && entry.type().equals(GTCEu.id("electrolyzer"))
+                && entry.category().equals(entry.type()) && entry.duration() == 96
+                && entry.inputs().size() == 1 && entry.outputs().size() == 1
+                && entry.tickInputs().isEmpty() && entry.tickOutputs().isEmpty()
+                && entry.inputEUt().equals(new EnergyStack(26, 1)) && entry.outputEUt().equals(EnergyStack.EMPTY),
+                "Incorrect native bone meal electrolysis viewer fields: " + entry);
+        var context = SlotDisplayContext.fromLevel(test.getLevel());
+        var maxChance = ChanceLogic.getMaxChancedValue();
+        var input = entry.inputs().getFirst();
+        var output = entry.outputs().getFirst();
+        var calciumDust = BuiltInRegistries.ITEM.get(GTCEu.id("calcium_dust")).orElseThrow().value();
+        test.assertTrue(input.capability().equals(ItemRecipeCapability.CAP.id) && input.amount() == 3
+                && input.display().resolveForFirstStack(context).is(Items.BONE_MEAL)
+                && input.chance() == maxChance && input.maxChance() == maxChance
+                && output.capability().equals(ItemRecipeCapability.CAP.id) && output.amount() == 1
+                && output.display().resolveForFirstStack(context).is(calciumDust)
+                && output.chance() == maxChance && output.maxChance() == maxChance,
+                "Electrolyzer item slots lost or incorrect: " + entry);
     }
 }

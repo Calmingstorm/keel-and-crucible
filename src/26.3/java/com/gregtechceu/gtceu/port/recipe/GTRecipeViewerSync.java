@@ -14,7 +14,8 @@ import java.util.List;
 final class GTRecipeViewerSync {
 
     // Deliberately not all registered recipe types (nor a namespace filter on recipe IDs).
-    static final List<RecipeType<?>> TYPES = List.of(GTRecipeTypes.COMPRESSOR_RECIPES, GTRecipeTypes.EXTRACTOR_RECIPES);
+    static final List<RecipeType<?>> TYPES = List.of(GTRecipeTypes.COMPRESSOR_RECIPES, GTRecipeTypes.ELECTROLYZER_RECIPES,
+            GTRecipeTypes.EXTRACTOR_RECIPES);
 
     @SubscribeEvent
     static void sync(OnDatapackSyncEvent event) {

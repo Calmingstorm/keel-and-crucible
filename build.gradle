@@ -116,6 +116,9 @@ tasks.named('processResources') {
     from('src/main/resources') {
         include 'assets/gtceu/textures/block/casings/voltage/lv/*.png'
         include 'assets/gtceu/textures/block/machines/electric_furnace/overlay_front*.png'
+        // Reuse the authored Electrolyzer idle and active art (including animation metadata).
+        include 'assets/gtceu/textures/block/machines/electrolyzer/overlay_*.png*'
+        include 'assets/gtceu/sounds/electrolyzer.ogg'
     }
 }
 

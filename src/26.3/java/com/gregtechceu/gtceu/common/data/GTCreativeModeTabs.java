@@ -15,6 +15,12 @@ import static com.gregtechceu.gtceu.common.registry.GTRegistration.REGISTRATE;
 
 public class GTCreativeModeTabs {
 
+    public static final RegistryEntry<CreativeModeTab, CreativeModeTab> MACHINE = REGISTRATE.defaultCreativeTab("machine",
+            builder -> builder.displayItems((parameters, output) -> output.accept(GTMachines.LV_ELECTROLYZER.asStack()))
+                    .icon(GTMachines.LV_ELECTROLYZER::asStack)
+                    .title(REGISTRATE.addLang("itemGroup", GTCEu.id("machine"), GTCEu.NAME + " Machines")))
+            .register();
+
     public static final RegistryEntry<CreativeModeTab, CreativeModeTab> ITEM = REGISTRATE.defaultCreativeTab("item",
             builder -> builder.displayItems(new RegistrateDisplayItemsGenerator("item", REGISTRATE))
                     .icon(() -> GTItems.BASIC_TAPE.asStack())
