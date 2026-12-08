@@ -73,6 +73,7 @@ public final class FabricRegistryBootstrap {
         GTMaterialItems.generateMaterialItems();
         PotionFluid.registerTransfer();
         GTDimensionMarkers.registerVanillaMarkers();
+        FabricBiomeFeatures.initialize();
     }
 
     public static ResourceLocation id(String path) {

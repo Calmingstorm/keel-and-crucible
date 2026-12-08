@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.common.worldgen.feature.configurations.StoneBlobCon
 import com.gregtechceu.gtceu.common.worldgen.modifier.RubberTreeChancePlacement;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 import com.gregtechceu.gtceu.fabric.registry.FabricRegistryBootstrap;
+import com.gregtechceu.gtceu.fabric.registry.FabricBiomeFeatures;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
@@ -17,9 +18,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
@@ -66,7 +69,7 @@ public final class WorldgenRegistrationGameTest implements FabricGameTest {
         var configured = access.registryOrThrow(Registries.CONFIGURED_FEATURE)
                 .getHolderOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, id));
         var placed = access.registryOrThrow(Registries.PLACED_FEATURE)
-                .getHolderOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, id));
+                .getHolderOrThrow(FabricBiomeFeatures.RAW_OIL_SPROUT);
         var rawOil = BuiltInRegistries.FLUID.get(FabricRegistryBootstrap.id("raw_oil"));
         helper.assertTrue(placed.value().feature() == configured && placed.value().placement().size() == 4,
                 "Placed raw oil sprout lost its actual configured holder or native modifiers");
@@ -77,6 +80,17 @@ public final class WorldgenRegistrationGameTest implements FabricGameTest {
                         && configuration.surfaceOffset().getMinValue() == 6
                         && configuration.surfaceOffset().getMaxValue() == 9 && configuration.sproutChance() == 0.4f,
                 "Raw oil sprout did not decode its real native fluid and settings");
+        var biomes = access.registryOrThrow(Registries.BIOME);
+        var plains = biomes.getHolderOrThrow(Biomes.PLAINS);
+        var nether = biomes.getHolderOrThrow(Biomes.NETHER_WASTES);
+        int stage = GenerationStep.Decoration.FLUID_SPRINGS.ordinal();
+        var stages = plains.value().getGenerationSettings().features();
+        helper.assertTrue(plains.is(BiomeTags.IS_OVERWORLD) && stage < stages.size()
+                        && stages.get(stage).stream().filter(entry -> entry.is(placed.key())).count() == 1,
+                "Raw oil sprout must appear once in the overworld fluid-springs generation step");
+        helper.assertTrue(!nether.is(BiomeTags.IS_OVERWORLD)
+                        && !nether.value().getGenerationSettings().hasFeature(placed.value()),
+                "Raw oil sprout must not be injected into a non-overworld biome");
         helper.succeed();
     }
 
