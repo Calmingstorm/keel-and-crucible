@@ -1,0 +1,3 @@
+# Exact paths relative to src/main/java. Add a class only with its dependencies and tests.
+com/gregtechceu/gtceu/core/mixins/BlockStateAccessor.java
+com/gregtechceu/gtceu/port/NeoForgePort.java

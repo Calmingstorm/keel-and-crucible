@@ -10,46 +10,5 @@ tasks.named('jar', Jar) {
     from(rootDir) { include 'LICENSE', 'COPYING', 'NOTICE', 'licenses/**' }
 }
 
-// Stage exactly the distributable NeoForge jar, never sources/slim/dev artifacts.
-tasks.register('stageReleaseJar', Sync) {
-    from tasks.named('jar', Jar).flatMap { it.archiveFile }
-    into layout.buildDirectory.dir('release')
-}
-
-tasks.register('slimJar', Jar) {
-    dependsOn("classes")
-    archiveClassifier = "slim"
-    from sourceSets.main.output
-}
-
-// Add sources jar to components.java
-java {
-    withSourcesJar()
-}
-
-// Use delombok'd files for sources
-sourcesJar {
-    exclude {
-        sourceSets.main.allSource.contains it.file
-    }
-    from delombok
-}
-
-base {
-    archivesName = "keel-and-crucible-neoforge-${libs.versions.minecraft.get()}"
-}
-
-afterEvaluate {
-    tasks.withType(org.gradle.jvm.tasks.Jar).configureEach {
-        destinationDirectory = file('build/libs/')
-        manifest.attributes([
-                'MixinConfigs': 'gtceu.mixins.json',
-                'Specification-Title': project.name,
-                'Specification-Version': mod_version,
-                'Specification-Vendor': 'GregTechCEu Team',
-                'Implementation-Title': base.archivesName,
-                'Implementation-Version': version,
-                'Implementation-Vendor': 'GregTechCEu Team',
-        ])
-    }
-}
+// Do not stage or publish releases from the partial port. FML reads the active
+// mixin declaration from neoforge.mods.toml, not a second manifest entry.

@@ -1,0 +1,46 @@
+# NeoForge 26.3 integration branch
+
+This is the root Keel & Crucible project on Java 25, Gradle 9.9.1,
+ModDevGradle 2.0.149 and NeoForge 26.3.0.119. It is **not a playable build**.
+Do not install it over any GTCEu/K&C instance or load an existing world. It
+uses the real `gtceu` identity, and unported content is not registered.
+
+## Boundary
+
+- `gradle/26.3-main-java.txt` is an exact allowlist into the original
+  `src/main/java` tree. Start with the lowest-dependency vertical slice:
+  loader setup, the `gtceu` identifier helper, one original named Minecraft
+  mixin accessor, and the original ItemCollector access transformer. Each
+  was chosen because it has a 26.3 target and can be tested without importing
+  the unported gameplay graph. There is no stub for `CommonProxy`.
+- Only `src/26.3/resources` and the original icon are packaged as runtime
+  resources. The former configs, enum extensions, generated data, Parchment,
+  injected interfaces, refmap assumptions, optional integrations, and
+  legacy datagen/publishing/release wiring are inactive. Original sources
+  and assets remain as migration inventory; the old Gradle scripts not
+  applied by `build.gradle` are references, not supported tasks on this line.
+- The active named AT is validated by MDG. The required Mixin configuration
+  comes only from FML metadata; there is no duplicate manifest declaration
+  and no mapping/remap or refmap step. Both transformations are exercised by
+  the dedicated bootstrap GameTest. Neither result covers the inactive ATs
+  or mixins.
+- `src/gameTest` is a separate FML test mod (`kc263test`), in a different Java
+  package and excluded from the distribution JAR. `src/test` remains the
+  legacy GameTest migration inventory, not an active Gradle input. Use
+  `src/unitTest` for ordinary unit tests when they are ported.
+
+## Check
+
+With Java 25 set as `JAVA_HOME`, run on the campaign host:
+
+```sh
+bash tools/locked-gradle-263.sh --no-build-cache clean build verifyGameTests
+```
+
+The helper acquires `/tmp/kc-jvm.lock2` and checks available memory during
+the run. The GameTest process uses a disposable world and does not open a
+network listener. The default selection is `kc263test:bootstrap`; pass
+`-PgameTestId=kc263test:<id>` for a different registered test. Verification
+rejects missing, stale, extra and nonpassing cases rather than trusting
+Gradle's exit status alone. CI runs on the internal `server-2` runner only
+for pull requests from this repository.

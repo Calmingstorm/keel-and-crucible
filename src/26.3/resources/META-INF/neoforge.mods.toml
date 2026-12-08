@@ -1,0 +1,34 @@
+modLoader = "javafml"
+loaderVersion = "[12,13)"
+license = "LGPL-3.0"
+issueTrackerURL = "https://github.com/Calmingstorm/keel-and-crucible/issues"
+
+[[mods]]
+modId = "gtceu"
+version = "${version}"
+displayName = "Keel & Crucible (26.3 port, not a release)"
+description = "Partial integration build of Keel & Crucible. Do not load existing worlds."
+logoFile = "icon.png"
+displayURL = "https://github.com/Calmingstorm/keel-and-crucible"
+authors = "KilaBash, screret, Mikerooni, serenibyss, Tech22, YoungOnion, Ghostipedia"
+credits = "GregoriusT, Mr_Touchyou, Zerrens, the GT5u authors and maintainers, and the community."
+
+[[dependencies.gtceu]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.gtceu]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version}]"
+ordering = "NONE"
+side = "BOTH"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[mixins]]
+config = "gtceu.26.3.mixins.json"

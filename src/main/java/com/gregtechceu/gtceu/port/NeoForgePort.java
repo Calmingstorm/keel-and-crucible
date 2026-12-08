@@ -1,0 +1,28 @@
+package com.gregtechceu.gtceu.port;
+
+import com.mojang.logging.LogUtils;
+import net.minecraft.resources.Identifier;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import org.slf4j.Logger;
+
+/** Loader entry point for the explicit 26.3 integration slice, not the full GT bootstrap. */
+@Mod(NeoForgePort.MOD_ID)
+public final class NeoForgePort {
+
+    public static final String MOD_ID = "gtceu";
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    public NeoForgePort(IEventBus modBus) {
+        modBus.addListener(NeoForgePort::setup);
+    }
+
+    public static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+    }
+
+    private static void setup(FMLCommonSetupEvent event) {
+        LOGGER.info("K&C 26.3 port bootstrap: {}", id("bootstrap"));
+    }
+}
